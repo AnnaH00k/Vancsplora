@@ -127,7 +127,43 @@ In the Cloudflare dashboard, turn on:
 
 Leave "Remove visitor IP headers" off. The server uses that header to count requests per visitor, and never writes it down.
 
-Last, set `LIVE = true` in `shared/src/commonMain/kotlin/tech/hookin/vancsplora/AppConfig.kt` and build the apps again.
+Last, set `API` and `SITE` in `shared/src/commonMain/kotlin/tech/hookin/vancsplora/AppConfig.kt` to your domain, add it to `connect-src` in `webApp/src/wasmJsMain/resources/index.html`, and build the apps again.
+
+## 3b. Or connect it with Tailscale Funnel
+
+This is how Vancsplora runs now: no domain and no Cloudflare account. Tailscale Funnel gives the laptop a public https
+address, and passes requests under `https://datadino.tailcb612b.ts.net/vancsplora` on to the server on `127.0.0.1:8080`,
+without the `/vancsplora` part. Other apps on the laptop keep their own paths on the same address. As with
+Cloudflare, the laptop calls out and no port on the router is opened. Use this or step 3, not both.
+
+The laptop has to be in your tailnet already (it is: `datadino`). Then:
+
+1. In `/etc/vancsplora/server.env` (`sudo nano /etc/vancsplora/server.env`), keep `HOST=127.0.0.1` and set:
+
+       ALLOWED_ORIGINS=https://annah00k.github.io
+       CLIENT_IP_HEADER=X-Forwarded-For
+
+   The first lets the website on GitHub Pages call the API. The second tells the server where Tailscale writes the
+   visitor's address. Then `sudo systemctl restart vancsplora`.
+
+2. **Laptop**
+
+       sudo tailscale funnel --bg --set-path /vancsplora http://127.0.0.1:8080
+
+   This adds one path and leaves the others alone. If Funnel was never used on this tailnet, it prints a link first:
+   open it, allow Funnel, and run the command again. It stays on after restarts. `tailscale funnel status` shows what
+   is public.
+
+3. Check from your phone, with Wi-Fi off: `https://datadino.tailcb612b.ts.net/vancsplora/v1/health`
+
+Only what `tailscale funnel status` lists is public. SSH and everything else on the laptop stay inside the tailnet. The name
+`datadino.tailcb612b.ts.net` appears in public certificate logs, as every https name does.
+
+To take Vancsplora off the internet at once: `sudo tailscale funnel --set-path /vancsplora off`. This leaves the
+other paths on.
+
+The app's addresses are in `shared/src/commonMain/kotlin/tech/hookin/vancsplora/AppConfig.kt` (`API`, `SITE`). The
+website's page also lists the API in its Content-Security-Policy (`webApp/src/wasmJsMain/resources/index.html`).
 
 ## Everyday commands
 
@@ -141,7 +177,7 @@ Last, set `LIVE = true` in `shared/src/commonMain/kotlin/tech/hookin/vancsplora/
 | Are all feeds fresh? | `curl http://127.0.0.1:8080/v1/health` |
 | Restart | `sudo systemctl restart vancsplora` |
 | Stop the server | `sudo systemctl stop vancsplora` |
-| Cut off the internet at once | `sudo systemctl stop cloudflared` |
+| Cut off the internet at once | `sudo systemctl stop cloudflared`, or with Funnel `sudo tailscale funnel --set-path /vancsplora off` |
 | Logs of the tunnel | `sudo journalctl -u cloudflared -n 50` |
 
 The log has no addresses of visitors in it, and no searched home addresses: the log pattern also removes the query part of any web address, in case a library writes one. Keep `%safeMsg` and `%safeEx` if you ever change `logback.xml`. To keep logs small: `sudo journalctl --vacuum-size=200M`.

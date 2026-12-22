@@ -151,6 +151,14 @@ class ApiTest {
             assertNull(allowed("https://vancsplora.fyi"))
             assertNull(allowed("http://localhost:9999"))
         }
+        // The website on GitHub Pages, named in the settings.
+        api(Config(allowedOrigins = setOf("annah00k.github.io"))) {
+            assertEquals("https://annah00k.github.io", allowed("https://annah00k.github.io"))
+            assertEquals("https://vancsplora.fyi", allowed("https://vancsplora.fyi"))
+            for (other in listOf("http://annah00k.github.io", "https://evil.github.io", "https://annah00k.github.io.evil.example")) {
+                assertNull(allowed(other), other)
+            }
+        }
     }
 
     private suspend fun ApplicationTestBuilder.ask(client: String? = null, path: String = "/v1/health") =
@@ -171,6 +179,17 @@ class ApiTest {
     }
 
     @Test
+    fun visitorsBehindTailscaleFunnelAreCountedByTheLastForwardedAddress() =
+        api(Config(clientHeader = Config.FORWARDED_FOR), limits = Limits(perClient = 2)) {
+            suspend fun forwarded(value: String) = client.get("/v1/health") { header("X-Forwarded-For", value) }.status
+            repeat(2) { assertEquals(HttpStatusCode.OK, forwarded("203.0.113.5")) }
+            assertEquals(HttpStatusCode.TooManyRequests, forwarded("203.0.113.5"))
+            // Making up earlier entries does not give a fresh allowance: the proxy adds the real address last.
+            assertEquals(HttpStatusCode.TooManyRequests, forwarded("198.51.100.1, 203.0.113.5"))
+            assertEquals(HttpStatusCode.OK, forwarded("203.0.113.6"))
+        }
+
+    @Test
     fun wrongPathsCountForTheVisitorButNotForEveryone() = api(limits = Limits(perClient = 5, total = 3)) {
         repeat(5) { assertEquals(HttpStatusCode.NotFound, ask("203.0.113.1", "/nothing")) }
         assertEquals(HttpStatusCode.TooManyRequests, ask("203.0.113.1", "/nothing"))
@@ -188,6 +207,11 @@ class ApiTest {
         for (bad in listOf("", "localhost", "example.com", "1.2.3", "999.1.1.1", "203.0.113.5, 1.1.1.1", "a".repeat(500))) {
             assertEquals("127.0.0.1", clientKey("127.0.0.1", bad, trusted), bad)
         }
+        // X-Forwarded-For: the last entry, and still only from our own proxy.
+        assertEquals("203.0.113.5", clientKey("127.0.0.1", "198.51.100.1, 203.0.113.5", trusted, list = true))
+        assertEquals("203.0.113.5", clientKey("127.0.0.1", "203.0.113.5", trusted, list = true))
+        assertEquals("192.0.2.9", clientKey("192.0.2.9", "203.0.113.5", trusted, list = true))
+        assertEquals("127.0.0.1", clientKey("127.0.0.1", "203.0.113.5, rubbish", trusted, list = true))
         // One home, two addresses.
         assertEquals(clientKey("127.0.0.1", "2001:db8:1:2::1", trusted), clientKey("127.0.0.1", "2001:db8:1:2:ffff::9", trusted))
         assertNotEquals(clientKey("127.0.0.1", "2001:db8:1:2::1", trusted), clientKey("127.0.0.1", "2001:db8:1:3::1", trusted))
@@ -202,7 +226,17 @@ class ApiTest {
         assertEquals("k3y", set.ticketmasterKey)
         assertEquals(setOf("0:0:0:0:0:0:0:1", "172.30.80.1"), set.trustedProxies)
         assertFalse("k3y" in "$set")
-        for (bad in listOf("PORT" to "0", "PORT" to "web", "DOMAIN" to "https://x.y", "TRUSTED_PROXIES" to "example.com")) {
+        assertEquals("CF-Connecting-IP", default.clientHeader)
+        assertEquals(emptySet(), default.allowedOrigins)
+        val funnel = Config.from(mapOf("ALLOWED_ORIGINS" to "https://annah00k.github.io, https://x.example/", "CLIENT_IP_HEADER" to "x-forwarded-for"))
+        assertEquals(setOf("annah00k.github.io", "x.example"), funnel.allowedOrigins)
+        assertEquals("X-Forwarded-For", funnel.clientHeader)
+        assertTrue(funnel.clientHeaderIsList)
+        for (bad in listOf(
+            "PORT" to "0", "PORT" to "web", "DOMAIN" to "https://x.y", "TRUSTED_PROXIES" to "example.com",
+            "ALLOWED_ORIGINS" to "http://x.example", "ALLOWED_ORIGINS" to "https://x.example/app", "ALLOWED_ORIGINS" to "https://1.2.3.4",
+            "ALLOWED_ORIGINS" to "x.example", "CLIENT_IP_HEADER" to "X-Real-IP",
+        )) {
             assertTrue(runCatching { Config.from(mapOf(bad)) }.exceptionOrNull() is IllegalArgumentException, "$bad")
         }
     }

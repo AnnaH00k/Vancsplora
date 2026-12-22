@@ -102,17 +102,18 @@ fun Application.api(
         // Runs first and for every path, so one visitor cannot use up the shared allowance below.
         global {
             rateLimiter(limit = limits.perClient, refillPeriod = 1.minutes)
-            requestKey { clientKey(peer(it), it.request.headers[CLIENT_HEADER], config.trustedProxies) }
+            requestKey { clientKey(peer(it), it.request.headers[config.clientHeader], config.trustedProxies, config.clientHeaderIsList) }
         }
         register(EVERYONE) { rateLimiter(limit = limits.total, refillPeriod = 1.minutes) }
         // Each search costs a turn at the address service, which we ask at most once a second.
         register(ADDRESSES) {
             rateLimiter(limit = limits.geocode, refillPeriod = 10.minutes)
-            requestKey { clientKey(peer(it), it.request.headers[CLIENT_HEADER], config.trustedProxies) }
+            requestKey { clientKey(peer(it), it.request.headers[config.clientHeader], config.trustedProxies, config.clientHeaderIsList) }
         }
     }
     install(CORS) {
         allowHost(config.domain, schemes = listOf("https"), subDomains = listOf("www"))
+        config.allowedOrigins.forEach { allowHost(it, schemes = listOf("https")) }
         if (config.development) DEVELOPMENT_HOSTS.forEach { allowHost(it, schemes = listOf("http")) }
         maxAgeInSeconds = 86_400
     }
@@ -175,7 +176,6 @@ private const val MIN_ADDRESS = 3
 private val NEAR_LAT = 48.0..51.0
 private val NEAR_LON = -125.0..-121.0
 private val NUMBER = Regex("-?\\d{1,3}(\\.\\d{1,10})?")
-private const val CLIENT_HEADER = "CF-Connecting-IP"
 private val DEVELOPMENT_HOSTS = listOf("localhost:8765", "localhost:8081")
 
 /** Only GET and HEAD, and no bodies. CORS has already answered the browser's own OPTIONS questions. */
@@ -198,11 +198,13 @@ private fun Route.read(path: String, handle: suspend RoutingContext.() -> Unit) 
 
 /**
  * Who to count a request for. The header is only believed when it comes through our own tunnel; anyone else could write
- * anything in it. One home gets a whole block of IPv6 addresses, so those count by their first half.
+ * anything in it. With [list] (X-Forwarded-For) only the last entry counts: our proxy adds the real address at the end,
+ * after whatever the visitor sent. One home gets a whole block of IPv6 addresses, so those count by their first half.
  */
-internal fun clientKey(peer: String, header: String?, trusted: Set<String>): String {
+internal fun clientKey(peer: String, header: String?, trusted: Set<String>, list: Boolean = false): String {
     val direct = canonicalAddress(peer) ?: peer
-    val address = if (direct in trusted) header?.trim()?.let(::canonicalAddress) ?: direct else direct
+    val written = if (list) header?.substringAfterLast(',') else header
+    val address = if (direct in trusted) written?.trim()?.let(::canonicalAddress) ?: direct else direct
     return if (':' in address) address.split(':').take(4).joinToString(":") else address
 }
 

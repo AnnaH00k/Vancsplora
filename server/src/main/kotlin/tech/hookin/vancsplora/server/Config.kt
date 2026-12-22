@@ -13,8 +13,12 @@ class Config(
     /** Also lets web pages on this computer call the API. Never set on a public server. */
     val development: Boolean = false,
     val dataDir: Path = Path("data"),
-    /** Addresses whose `CF-Connecting-IP` header we believe. Loopback is where cloudflared connects from. */
+    /** More websites that may call the API from a browser, as host names; always https. For example annah00k.github.io. */
+    val allowedOrigins: Set<String> = emptySet(),
+    /** Addresses whose [clientHeader] we believe. Loopback is where cloudflared and tailscaled connect from. */
     val trustedProxies: Set<String> = setOf("127.0.0.1", "0:0:0:0:0:0:0:1"),
+    /** Where the proxy writes the visitor's address: Cloudflare uses its own header, Tailscale Funnel X-Forwarded-For. */
+    val clientHeader: String = CLOUDFLARE,
     val ticketmasterKey: String? = null,
     /** Ticketmaster event ids to leave out, for when an organiser asks for a removal. */
     val hiddenEvents: Set<String> = emptySet(),
@@ -26,7 +30,13 @@ class Config(
     /** Leaves the key out, so printing this by accident is harmless. */
     override fun toString() = "Config(host=$host, port=$port, domain=$domain, development=$development)"
 
+    /** True when the header is a list that each proxy adds to. Only the last entry was written by our own proxy. */
+    val clientHeaderIsList: Boolean get() = clientHeader == FORWARDED_FOR
+
     companion object {
+        const val CLOUDFLARE = "CF-Connecting-IP"
+        const val FORWARDED_FOR = "X-Forwarded-For"
+
         fun from(env: Map<String, String>): Config {
             fun value(name: String) = env[name]?.trim()?.takeIf { it.isNotEmpty() }
             fun list(name: String) = value(name)?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet()
@@ -40,10 +50,16 @@ class Config(
                     require(Regex("[a-z0-9-]+(\\.[a-z0-9-]+)+").matches(it)) { "DOMAIN must look like example.com" }
                 } ?: default.domain,
                 development = value("DEVELOPMENT") == "true",
+                allowedOrigins = list("ALLOWED_ORIGINS")?.map { origin(it) }?.toSet() ?: default.allowedOrigins,
                 dataDir = value("DATA_DIR")?.let { Path(it) } ?: default.dataDir,
                 trustedProxies = list("TRUSTED_PROXIES")?.map {
                     requireNotNull(canonicalAddress(it)) { "TRUSTED_PROXIES must be IP addresses separated by commas" }
                 }?.toSet() ?: default.trustedProxies,
+                clientHeader = value("CLIENT_IP_HEADER")?.let { name ->
+                    requireNotNull(listOf(CLOUDFLARE, FORWARDED_FOR).firstOrNull { it.equals(name, ignoreCase = true) }) {
+                        "CLIENT_IP_HEADER must be $CLOUDFLARE or $FORWARDED_FOR"
+                    }
+                } ?: default.clientHeader,
                 ticketmasterKey = value("TICKETMASTER_API_KEY"),
                 hiddenEvents = list("HIDDEN_EVENTS") ?: emptySet(),
                 geocoder = when (val url = value("GEOCODER_URL")) {
@@ -65,6 +81,15 @@ class Config(
                 uri.rawQuery == null && uri.rawFragment == null && uri.host?.let(HOST::matches) == true && PATH.matches(path)
             require(fine) { "$name must look like https://example.com or be off" }
             return Endpoint(uri.host, path)
+        }
+
+        /** "https://annah00k.github.io" becomes "annah00k.github.io". Only https, a plain host and nothing after it. */
+        private fun origin(text: String): String {
+            val uri = runCatching { URI(text.trimEnd('/')) }.getOrNull()
+            val fine = uri != null && uri.scheme == "https" && uri.rawUserInfo == null && uri.port == -1 &&
+                uri.rawPath.isNullOrEmpty() && uri.rawQuery == null && uri.rawFragment == null && uri.host?.let(HOST::matches) == true
+            require(fine) { "ALLOWED_ORIGINS must look like https://example.com, several with commas" }
+            return uri.host
         }
 
         /** A name, never a bare IP address: the last part has to start with a letter. */

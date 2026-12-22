@@ -26,3 +26,6 @@ build/
 xcuserdata/
 DerivedData/
 *.xcuserstate
+
+# What the server saves when run from the project folder
+server/data/

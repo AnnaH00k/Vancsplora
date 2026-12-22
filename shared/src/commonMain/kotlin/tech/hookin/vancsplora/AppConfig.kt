@@ -1,16 +1,21 @@
 package tech.hookin.vancsplora
 
-/** The one place that knows the public address. Change [DOMAIN] if a different domain is bought. */
+/**
+ * The one place that knows the public addresses. The server runs on a home laptop behind Tailscale Funnel, under
+ * /vancsplora because other things share that address, and the website is on GitHub Pages. If vancsplora.fyi is
+ * bought, change [API] to `https://api.vancsplora.fyi` and [SITE] to `https://vancsplora.fyi`.
+ */
 object AppConfig {
-    const val DOMAIN = "vancsplora.fyi"
+    const val API = "https://datadino.tailcb612b.ts.net/vancsplora"
+    const val SITE = "https://annah00k.github.io/Vancsplora"
 
-    /** Turn on once the domain points at the server. Until then the apps use a server on this computer. */
-    const val LIVE = false
+    /** Off: the apps use a server on this computer instead, for development. */
+    const val LIVE = true
 
     /** The privacy policy. The web version serves it next to the app. */
-    val privacyUrl: String get() = privacyPath ?: "https://$DOMAIN/privacy.html"
+    val privacyUrl: String get() = privacyPath ?: "$SITE/privacy.html"
 
-    val apiUrl: String get() = if (LIVE) "https://api.$DOMAIN" else "http://$developmentHost:8080"
+    val apiUrl: String get() = if (LIVE) API else "http://$developmentHost:8080"
 }
 
 /** How this platform reaches the computer it is being developed on. */
