@@ -31,7 +31,6 @@ class Bundled<T> private constructor(private val file: String, item: KSerializer
         val trips = Bundled("trips", Trip.serializer())
         val events = Bundled("events", CityEvent.serializer())
         val places = Bundled("places", Place.serializer())
-        val steps = Bundled("steps", Step.serializer())
         val streaming = Bundled("streaming", StreamingService.serializer())
         val neighbourhoods = Bundled("neighbourhoods", Neighbourhood.serializer())
     }

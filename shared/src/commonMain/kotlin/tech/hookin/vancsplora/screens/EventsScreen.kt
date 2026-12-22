@@ -59,7 +59,7 @@ private const val LIVE_DAYS = 90
 
 /** [home] gives events in a known neighbourhood a rough distance. Without it, none is shown. */
 @Composable
-fun EventsScreen(live: Live, home: Home? = null) {
+fun EventsScreen(live: Live, home: Home? = null, onStreaming: () -> Unit = {}) {
     var topic by rememberSaveable { mutableStateOf<Topic?>(null) }
     var dates by rememberSaveable { mutableStateOf(DateFilter.Any) }
     val today = remember { VancouverTime.now().date }
@@ -107,6 +107,13 @@ fun EventsScreen(live: Live, home: Home? = null) {
                     Box(Modifier.fillMaxWidth().height(1.dp).background(Cozy.colors.line))
                 }
             }
+        }
+        // Evenings in count too: where the shows from home are.
+        block(top = 36, key = "streaming") {
+            SectionTitle(stringResource(Res.string.stream_eyebrow))
+            Spacer(Modifier.height(8.dp))
+            Text(stringResource(Res.string.stream_card_body), style = MaterialTheme.typography.bodyMedium, color = Cozy.colors.inkSoft)
+            TextAction(stringResource(Res.string.stream_link), onClick = onStreaming)
         }
     }
 }

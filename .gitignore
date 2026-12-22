@@ -21,3 +21,8 @@ server.env
 
 # Build output in every module
 build/
+
+# Xcode
+xcuserdata/
+DerivedData/
+*.xcuserstate

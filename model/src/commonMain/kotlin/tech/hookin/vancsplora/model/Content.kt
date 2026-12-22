@@ -186,26 +186,7 @@ data class Place(
     val checked: LocalDate? = null,
 )
 
-// ---- New here ----
-
-@Serializable enum class Track { Everyone, Grad, Partner }
-@Serializable enum class Phase { BeforeYouFly, FirstWeek, FirstMonth, Later }
-
-@Serializable
-data class Step(
-    val id: String,
-    val title: String,
-    val summary: String,
-    val track: Track,
-    val phase: Phase,
-    /** What to do, in order. */
-    val how: List<String>,
-    /** Documents or details to have ready. */
-    val bring: List<String> = emptyList(),
-    val goodToKnow: String? = null,
-    val links: List<Link>,
-    val checked: LocalDate,
-)
+// ---- Streaming ----
 
 @Serializable
 data class StreamingService(

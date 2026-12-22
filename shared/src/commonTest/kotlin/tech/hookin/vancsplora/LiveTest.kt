@@ -96,9 +96,12 @@ class LiveTest {
     }
 
     @Test
-    fun ticksSurviveARestart() {
+    fun theIntroIsRememberedUntilReplayed() {
         val settings = MemorySettings()
-        Saved(settings).apply { toggleStep("sin"); toggleStep("msp"); toggleStep("sin") }
-        assertEquals(setOf("msp"), Saved(settings).steps)
+        assertFalse(Saved(settings).introSeen)
+        Saved(settings).finishIntro()
+        assertTrue(Saved(settings).introSeen)
+        Saved(settings).replayIntro()
+        assertFalse(Saved(settings).introSeen)
     }
 }

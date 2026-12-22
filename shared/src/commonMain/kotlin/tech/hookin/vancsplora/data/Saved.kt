@@ -9,9 +9,10 @@ import tech.hookin.vancsplora.model.Geo
 import tech.hookin.vancsplora.model.GeoPoint
 import tech.hookin.vancsplora.model.Home
 
-/** What the reader ticks and keeps, and where they live. It stays on this device and is never sent anywhere. */
+/** What the reader keeps, where they live, and whether they have seen the intro. It stays on this device and is never sent anywhere. */
 class Saved(private val settings: Settings = Settings()) {
-    var steps by mutableStateOf(read(STEPS)); private set
+    /** False until the intro tutorial is finished or skipped. */
+    var introSeen by mutableStateOf(settings.getBoolean(INTRO, false)); private set
     var trips by mutableStateOf(read(TRIPS)); private set
 
     /** Null until someone chooses. Never sent anywhere: the server only ever gets [Api.snap] of it. */
@@ -25,11 +26,20 @@ class Saved(private val settings: Settings = Settings()) {
         if (value == null) settings.remove(HOME) else settings.putString(HOME, Api.json.encodeToString(Home.serializer(), value))
     }
 
+    init {
+        // Ticks from the old settling-in checklist, which is gone.
+        settings.remove("steps.done")
+    }
+
     private fun readHome(): Home? = settings.getStringOrNull(HOME)?.let {
         try { Api.json.decodeFromString(Home.serializer(), it) } catch (_: Exception) { null }
     }
 
-    fun toggleStep(id: String) { steps = steps.toggled(id).also { write(STEPS, it) } }
+    fun finishIntro() { introSeen = true; settings.putBoolean(INTRO, true) }
+
+    /** "How it works": shows the intro again. */
+    fun replayIntro() { introSeen = false; settings.remove(INTRO) }
+
     fun toggleTrip(id: String) { trips = trips.toggled(id).also { write(TRIPS, it) } }
 
     private fun Set<String>.toggled(id: String) = if (id in this) this - id else this + id
@@ -37,7 +47,7 @@ class Saved(private val settings: Settings = Settings()) {
     private fun write(key: String, ids: Set<String>) = settings.putString(key, ids.joinToString(","))
 
     private companion object {
-        const val STEPS = "steps.done"
+        const val INTRO = "intro.seen"
         const val TRIPS = "trips.saved"
         const val HOME = "home"
     }

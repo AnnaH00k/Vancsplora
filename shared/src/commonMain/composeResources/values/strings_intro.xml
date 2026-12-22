@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro_skip">Skip</string>
+    <string name="intro_next">Next</string>
+    <string name="intro_back">Back</string>
+    <string name="intro_start">Get started</string>
+    <string name="intro_page">Page %1$d of %2$d</string>
+
+    <string name="intro_welcome_eyebrow">Welcome</string>
+    <string name="intro_welcome_title">Find your way around Vancouver</string>
+    <string name="intro_welcome_body">Weekend trips as far as the surf on Vancouver Island, events by topic, and the pools, rinks and shops near you. All of Metro Vancouver, in one place.</string>
+    <string name="intro_welcome_offline">Most of it works offline, so it is there on the ferry too.</string>
+    <string name="intro_welcome_map">Map of southwest British Columbia with every trip in this app marked, from Vancouver to Tofino and Manning Park</string>
+
+    <string name="intro_home_eyebrow">Where you live</string>
+    <string name="intro_home_title">Where do you live?</string>
+    <string name="intro_home_body">Distances, walking times and trip times start here. Pick an exact address, just your neighbourhood, or nothing at all.</string>
+    <string name="intro_home_now">Now: %1$s</string>
+    <string name="intro_home_saved">Saved on this device. Press Next when you are ready.</string>
+    <string name="intro_home_later">You can change it any time from Today.</string>
+
+    <string name="intro_trips_eyebrow">Weekend trips</string>
+    <string name="intro_trips_title">Trips start from your door</string>
+    <string name="intro_trips_body">Every trip shows the way there, leg by leg: buses, trains, ferries or the drive, with the time from where you live.</string>
+    <string name="intro_trips_price_title">What it costs</string>
+    <string name="intro_trips_price_body">Prices are rough guides per person. A trip made for two, such as a cabin, shows the price for two and says so.</string>
+    <string name="intro_trips_example">%1$s: ≈ $%2$s per person</string>
+    <string name="intro_trips_example_two">%1$s: ≈ $%2$s for two</string>
+    <string name="intro_trips_map">The route to %1$s, drawn from %2$s</string>
+    <string name="intro_from_home">your home</string>
+    <string name="intro_from_downtown">downtown</string>
+
+    <string name="intro_near_eyebrow">Places and events</string>
+    <string name="intro_near_title">Nearest first</string>
+    <string name="intro_near_body">Pools, ice rinks, libraries and shops are sorted by distance, with walking times and whether they are open now.</string>
+    <string name="intro_near_events">Events come sorted by topic and date: music, food, outdoors, family and more.</string>
+    <string name="intro_near_map">Map of the places within a few kilometres of %1$s, with rings at one and two kilometres</string>
+
+    <string name="intro_done_eyebrow">Ready</string>
+    <string name="intro_done_title">That is all</string>
+    <string name="intro_done_body">No account, no tracking. Where you live and the trips you save stay on this device.</string>
+    <string name="intro_done_again">You can take this tour again from the bottom of Today.</string>
+    <string name="intro_done_streaming">Or first: streaming in Canada, and where HBO shows are</string>
+    <string name="intro_done_map">Map of Metro Vancouver with %1$s marked</string>
+</resources>

@@ -53,8 +53,9 @@ fun TodayScreen(
     onTrips: () -> Unit,
     onEvents: () -> Unit,
     onPlaces: () -> Unit,
-    onSteps: () -> Unit,
+    onStreaming: () -> Unit,
     onHome: () -> Unit,
+    onIntro: () -> Unit,
 ) {
     val now = remember { VancouverTime.now() }
     val wide = LocalWide.current
@@ -62,7 +63,6 @@ fun TodayScreen(
     val places = Bundled.places.current().orEmpty()
     val origin = saved.origin
     val near = remember(places, origin, now) { openNear(places, origin, now) }
-    val steps = Bundled.steps.current().orEmpty().filter { it.track == Track.Everyone }
     val season = sectionEvents(Bundled.events.current().orEmpty(), now.date).flatMap { it.second }.take(3)
     val weather by produceState<Answer<Weather>?>(null, live) { value = live.weather() }
 
@@ -84,7 +84,7 @@ fun TodayScreen(
             }
             block(top = 44, key = "more") {
                 Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
-                    NextStep(steps, saved.steps, onSteps, Modifier.weight(1f))
+                    WatchAtHome(onStreaming, Modifier.weight(1f))
                     // Half a page is too narrow for the events page's two-column rows.
                     CompositionLocalProvider(LocalWide provides false) {
                         InSeason(season, onEvents, Modifier.weight(1.2f))
@@ -95,10 +95,10 @@ fun TodayScreen(
             item("map") { TripMap(trip, saved.home, Modifier.fillMaxWidth().height(300.dp)) }
             block(top = 20, key = "trip") { words(Modifier) }
             block(top = 30, key = "near") { nearHome() }
-            block(top = 34, key = "step") { NextStep(steps, saved.steps, onSteps, Modifier.fillMaxWidth()) }
-            block(top = 30, key = "season") { InSeason(season, onEvents, Modifier.fillMaxWidth()) }
+            block(top = 34, key = "season") { InSeason(season, onEvents, Modifier.fillMaxWidth()) }
+            block(top = 30, key = "watch") { WatchAtHome(onStreaming, Modifier.fillMaxWidth()) }
         }
-        block(top = 36, key = "about") { Footer(weather) }
+        block(top = 36, key = "about") { Footer(weather, onIntro) }
     }
 }
 
@@ -267,20 +267,16 @@ private fun statusWords(status: PlaceStatus, now: LocalDateTime): Pair<String, C
     }
 }
 
+/** For evenings in: where HBO shows and the rest are found in Canada. */
 @Composable
-private fun NextStep(steps: List<Step>, done: Set<String>, onSteps: () -> Unit, modifier: Modifier) = CozyCard(modifier) {
-    val next = steps.firstOrNull { it.id !in done }
-    Eyebrow(stringResource(Res.string.today_next_step))
+private fun WatchAtHome(onStreaming: () -> Unit, modifier: Modifier) = CozyCard(modifier) {
+    Eyebrow(stringResource(Res.string.stream_eyebrow))
     Spacer(Modifier.height(6.dp))
-    Text(next?.title ?: stringResource(Res.string.today_all_done), style = MaterialTheme.typography.titleLarge)
-    if (next != null) {
-        Spacer(Modifier.height(6.dp))
-        Text(next.summary, style = MaterialTheme.typography.bodyMedium, color = Cozy.colors.inkSoft)
-    }
-    Spacer(Modifier.height(16.dp))
-    Progress(steps.count { it.id in done }, steps.size)
+    Text(stringResource(Res.string.stream_title), style = MaterialTheme.typography.titleLarge)
+    Spacer(Modifier.height(6.dp))
+    Text(stringResource(Res.string.stream_card_body), style = MaterialTheme.typography.bodyMedium, color = Cozy.colors.inkSoft)
     Spacer(Modifier.height(4.dp))
-    TextAction(stringResource(Res.string.see_steps), onClick = onSteps)
+    TextAction(stringResource(Res.string.today_stream_open), onClick = onStreaming)
 }
 
 @Composable
@@ -294,12 +290,13 @@ private fun InSeason(season: List<CityEvent>, onEvents: () -> Unit, modifier: Mo
 
 /** The forecast's details and source, then the promise about privacy. Nothing about weather when there is none. */
 @Composable
-private fun Footer(answer: Answer<Weather>?) {
+private fun Footer(answer: Answer<Weather>?, onIntro: () -> Unit) {
     Box(Modifier.fillMaxWidth().height(1.dp).background(Cozy.colors.line))
     Spacer(Modifier.height(14.dp))
     answer?.let { WeatherLine(it); Spacer(Modifier.height(12.dp)) }
     Text(stringResource(Res.string.about_line), style = MaterialTheme.typography.bodySmall, color = Cozy.colors.inkSoft)
     LinkAction(stringResource(Res.string.privacy), AppConfig.privacyUrl)
+    TextAction(stringResource(Res.string.today_how_it_works), onClick = onIntro)
 }
 
 @Composable

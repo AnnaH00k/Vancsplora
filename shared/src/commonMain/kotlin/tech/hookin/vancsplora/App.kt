@@ -44,7 +44,6 @@ enum class Tab(val route: String, val label: StringResource, val icon: ImageVect
     Trips("trips", Res.string.tab_trips, CozyIcons.Trips),
     Events("events", Res.string.tab_events, CozyIcons.Events),
     Places("places", Res.string.tab_places, CozyIcons.Places),
-    NewHere("new-here", Res.string.tab_new, CozyIcons.NewHere),
 }
 
 /** A trip's page sits under the Trips tab, so the tab stays lit. */
@@ -52,6 +51,9 @@ private const val TRIP = "trips"
 
 /** "Where you live" belongs to Today: no tab of its own, so Today stays lit. */
 private const val HOME = "home"
+
+/** Streaming in Canada sits under Events, so that tab stays lit. */
+private const val STREAMING = "events/streaming"
 
 /** [onNavigationReady] lets the web version tie navigation to the address bar and back button. */
 @Composable
@@ -61,6 +63,9 @@ fun App(onNavigationReady: suspend (NavController) -> Unit = {}) = CozyTheme {
     val current = Tab.entries.firstOrNull { entry?.destination?.route?.substringBefore('/') == it.route } ?: Tab.Today
     val saved = remember { Saved() }
     val live = remember { Live() }
+    // The tour shows on first launch, before the tabs; a link at the end of it may name where to go next.
+    val showIntro = !saved.introSeen
+    var afterIntro by remember { mutableStateOf<AfterIntro?>(null) }
 
     fun open(tab: Tab) = nav.navigate(tab.route) {
         popUpTo(nav.graph.findStartDestination().id) { saveState = true }
@@ -74,7 +79,8 @@ fun App(onNavigationReady: suspend (NavController) -> Unit = {}) = CozyTheme {
         BoxWithConstraints {
             val wide = maxWidth >= 800.dp
             CompositionLocalProvider(LocalWide provides wide, LocalReduceMotion provides systemReducesMotion()) {
-                Row(Modifier.fillMaxSize()) {
+                if (showIntro) IntroScreen(saved, live) { then -> afterIntro = then; saved.finishIntro() }
+                else Row(Modifier.fillMaxSize()) {
                     if (wide) SideRail(current, ::open)
                     Column(Modifier.weight(1f).fillMaxHeight()) {
                         NavHost(nav, Tab.Today.route, Modifier.weight(1f).fillMaxWidth()) {
@@ -86,8 +92,9 @@ fun App(onNavigationReady: suspend (NavController) -> Unit = {}) = CozyTheme {
                                     onTrips = { open(Tab.Trips) },
                                     onEvents = { open(Tab.Events) },
                                     onPlaces = { open(Tab.Places) },
-                                    onSteps = { open(Tab.NewHere) },
+                                    onStreaming = { nav.navigate(STREAMING) },
                                     onHome = { nav.navigate(HOME) },
+                                    onIntro = { saved.replayIntro() },
                                 )
                             }
                             composable(HOME) { HomeScreen(saved, live, onBack = { if (!nav.popBackStack()) open(Tab.Today) }) }
@@ -95,9 +102,9 @@ fun App(onNavigationReady: suspend (NavController) -> Unit = {}) = CozyTheme {
                             composable("$TRIP/{id}") { stop ->
                                 TripDetailScreen(stop.savedStateHandle.get<String>("id").orEmpty(), saved, live, onBack = { if (!nav.popBackStack()) open(Tab.Trips) })
                             }
-                            composable(Tab.Events.route) { EventsScreen(live, saved.home) }
+                            composable(Tab.Events.route) { EventsScreen(live, saved.home, onStreaming = { nav.navigate(STREAMING) }) }
+                            composable(STREAMING) { StreamingScreen(onBack = { if (!nav.popBackStack()) open(Tab.Events) }) }
                             composable(Tab.Places.route) { PlacesScreen(live, saved, onChangeHome = { nav.navigate(HOME) }) }
-                            composable(Tab.NewHere.route) { NewHereScreen(saved) }
                         }
                         if (!wide) BottomTabs(current, ::open)
                     }
@@ -105,7 +112,14 @@ fun App(onNavigationReady: suspend (NavController) -> Unit = {}) = CozyTheme {
             }
         }
     }
-    LaunchedEffect(nav) { onNavigationReady(nav) }
+    // The tabs, and with them the navigation graph, exist only once the tour is over.
+    if (!showIntro) {
+        LaunchedEffect(nav) { onNavigationReady(nav) }
+        LaunchedEffect(afterIntro) {
+            if (afterIntro == AfterIntro.Streaming) nav.navigate(STREAMING)
+            afterIntro = null
+        }
+    }
 }
 
 @Composable

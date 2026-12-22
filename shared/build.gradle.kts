@@ -37,6 +37,7 @@ kotlin {
             api(libs.compose.runtime)
             api(libs.compose.foundation)
             api(libs.compose.ui)
+            implementation(libs.compose.backhandler)
             implementation(libs.compose.material3)
             implementation(libs.compose.resources)
             api(libs.navigation.compose)

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stream_eyebrow">Watch at home</string>
+    <string name="stream_title">Streaming in Canada</string>
+    <string name="stream_intro">Catalogues differ from other countries. Start with the show you want.</string>
+    <string name="stream_search">What do you want to watch?</string>
+    <string name="stream_none">No service in this guide lists that. Try the name of a channel or another show.</string>
+    <string name="stream_carries_line">Look here for %1$s</string>
+    <string name="stream_open">Open %1$s</string>
+    <string name="stream_list_separator">, </string>
+    <string name="stream_checked">Checked on %1$s %2$d, %3$d</string>
+    <string name="stream_note">Prices and catalogues change. The service's own page has the last word.</string>
+    <string name="stream_back">Events</string>
+    <string name="stream_link">Streaming in Canada: where to find HBO shows and more</string>
+    <string name="stream_card_body">HBO Max is not sold on its own in Canada. Find where your shows are.</string>
+</resources>

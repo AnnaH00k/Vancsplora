@@ -3,14 +3,12 @@ package tech.hookin.vancsplora.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,20 +49,5 @@ fun SearchField(state: TextFieldState, hint: String) {
                 }
             }
         },
-    )
-}
-
-/** "2 of 4 done" with a bar. */
-@Composable
-fun Progress(count: Int, total: Int) {
-    Text(stringResource(Res.string.today_steps_done, count, total), style = MaterialTheme.typography.labelMedium, color = Cozy.colors.inkSoft)
-    Spacer(Modifier.height(6.dp))
-    LinearProgressIndicator(
-        progress = { if (total == 0) 0f else count.toFloat() / total },
-        modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
-        color = Cozy.colors.cedar,
-        trackColor = Cozy.colors.cedarSoft,
-        gapSize = 0.dp,
-        drawStopIndicator = {},
     )
 }

@@ -59,7 +59,21 @@ private sealed interface Lookup {
  * only the typed address goes to our server, once, when Search is pressed.
  */
 @Composable
-fun HomeScreen(saved: Saved, live: Live, onBack: () -> Unit) {
+fun HomeScreen(saved: Saved, live: Live, onBack: () -> Unit) =
+    HomePicker(saved, live) { home, justSaved, onRemove -> Intro(home, justSaved, onBack, onRemove) }
+
+/**
+ * The choices, map and privacy notes of "Where you live", under a [header] the caller draws: the Where you live page
+ * has a back link, the intro tutorial its own words. [header] gets the home now, whether it was just chosen, and a
+ * way to remove it. [underStatusBar] leaves room for the clock on phones when nothing above the page does.
+ */
+@Composable
+fun HomePicker(
+    saved: Saved,
+    live: Live,
+    underStatusBar: Boolean = true,
+    header: @Composable ColumnScope.(home: Home?, justSaved: Boolean, onRemove: () -> Unit) -> Unit,
+) {
     val home = saved.home
     val wide = LocalWide.current
     var choice by rememberSaveable {
@@ -92,9 +106,7 @@ fun HomeScreen(saved: Saved, live: Live, onBack: () -> Unit) {
         scope.launch { lookup = live.geocode(text)?.let { Lookup.Found(it.take(5)) } ?: Lookup.Offline }
     }
 
-    val intro: @Composable ColumnScope.() -> Unit = {
-        Intro(home, justSaved, onBack, onRemove = { choose(null) })
-    }
+    val intro: @Composable ColumnScope.() -> Unit = { header(home, justSaved) { choose(null) } }
     val map: @Composable (Modifier) -> Unit = { m -> HomeMap(home, m) }
 
     Page {
@@ -107,7 +119,7 @@ fun HomeScreen(saved: Saved, live: Live, onBack: () -> Unit) {
             }
         } else {
             block(key = "top") {
-                Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
+                if (underStatusBar) Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
                 intro()
             }
             item("map") { map(Modifier.padding(top = 18.dp).fillMaxWidth().height(220.dp)) }
