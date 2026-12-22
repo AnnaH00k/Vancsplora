@@ -119,6 +119,26 @@ class GeocodeTest {
     }
 
     @Test
+    fun theCountryIsLeftOffBecauseTheServiceFindsNothingWithIt() = runBlocking<Unit> {
+        // As copied from a map app set to German. The province answers no matches at all when the country is there.
+        assertEquals("3639 W Broadway, Vancouver, BC V6R 2B8", withoutCountry("3639 W Broadway, Vancouver, BC V6R 2B8, Kanada"))
+        assertEquals("800 Robson St, Vancouver, BC", withoutCountry(" 800 Robson St, Vancouver, BC, Canada. "))
+        assertEquals("800 Robson St, Vancouver", withoutCountry("800 Robson St, Vancouver, Canadá"))
+        assertEquals("800 Robson St, Vancouver, BC V6Z 3B7", withoutCountry("800 Robson St, Vancouver, BC V6Z 3B7, CA"))
+        // Nothing else is touched: no comma, or a last part that only starts like a country.
+        assertEquals("800 Robson St Vancouver Canada", withoutCountry("800 Robson St Vancouver Canada"))
+        assertEquals("Canada Place", withoutCountry("Canada Place"))
+        assertEquals("999 Canada Pl, Vancouver", withoutCountry("999 Canada Pl, Vancouver"))
+
+        val upstream = Upstream(json(ROBSON))
+        val geocoder = geocoder(upstream)
+        geocoder.find("800 Robson St, Vancouver, BC, Kanada")
+        assertEquals("800 Robson St, Vancouver, BC", upstream.asked.single().url.parameters["addressString"])
+        geocoder.find("800 Robson St, Vancouver, BC")
+        assertEquals(1, upstream.asked.size)
+    }
+
+    @Test
     fun repeatsComeFromMemory() = runBlocking<Unit> {
         val upstream = Upstream(json(ROBSON))
         val geocoder = geocoder(upstream)

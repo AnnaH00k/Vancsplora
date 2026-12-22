@@ -46,7 +46,8 @@ class Geocoder(
     private val cache = Recent<String, List<GeoMatch>>(CACHE_SIZE, 1.days, time)
 
     /** Best match first, at most [MAX] and all in Metro Vancouver. Throws [Busy] or [FetchProblem]. */
-    suspend fun find(q: String): List<GeoMatch> {
+    suspend fun find(typed: String): List<GeoMatch> {
+        val q = withoutCountry(typed)
         val key = plain(q)
         cache[key]?.let { return it }
         if (waiting.incrementAndGet() > line) {
@@ -97,6 +98,18 @@ class Geocoder(
         /** Below this the match is a guess, such as only the town. */
         const val MIN_SCORE = 60
     }
+}
+
+/** How a map app may end an address it copies: "Canada", or the country in the reader's own language. */
+private val COUNTRY = setOf("canada", "kanada", "ca")
+
+/**
+ * "3639 W Broadway, Vancouver, BC V6R 2B8, Kanada" becomes "3639 W Broadway, Vancouver, BC V6R 2B8". The province's
+ * service finds nothing at all when the address ends in a country, and every address it knows is in Canada anyway.
+ */
+internal fun withoutCountry(address: String): String {
+    val parts = address.trim().trimEnd(',', '.', ' ').split(',')
+    return if (parts.size > 1 && plain(parts.last()) in COUNTRY) parts.dropLast(1).joinToString(",").trim() else address.trim()
 }
 
 @Serializable internal class BcAnswer(val features: List<BcFeature> = emptyList())
