@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy policy · Vancsplora</title>
+  <meta name="description" content="What Vancsplora keeps, what it sends, and what it never collects.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <style>
+    :root { color-scheme: light dark; --paper: #F6F1E7; --card: #FDFAF4; --ink: #22302B; --soft: #56635C; --line: #E0D8C8; --cedar: #2F5D4A; --lantern: #F8E3CC; }
+    @media (prefers-color-scheme: dark) { :root { --paper: #16201D; --card: #1F2B27; --ink: #EDE7DA; --soft: #ABB7AE; --line: #33413B; --cedar: #8FC2A5; --lantern: #45311F; } }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.65 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 42rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+    h1 { font-size: 2.25rem; line-height: 1.15; margin: 0 0 .5rem; letter-spacing: -.01em; }
+    h2 { font-size: 1.3rem; margin: 2.5rem 0 .5rem; }
+    p, ul { margin: 0 0 1rem; }
+    li { margin-bottom: .4rem; }
+    a { color: var(--cedar); text-underline-offset: .2em; }
+    .lead { color: var(--soft); font-size: 1.15rem; }
+    .short { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 1.25rem 1.5rem; margin: 2rem 0; }
+    .short h2 { margin-top: 0; }
+    .todo { background: var(--lantern); border-radius: 6px; padding: 0 .3rem; }
+    footer { color: var(--soft); font-size: .95rem; border-top: 1px solid var(--line); margin-top: 3rem; padding-top: 1rem; }
+  </style>
+</head>
+<body>
+<main>
+  <p><a href="./">Back to Vancsplora</a></p>
+  <h1>Privacy policy</h1>
+  <p class="lead">Vancsplora helps people find their way around Vancouver. It works without an account and does not track you.</p>
+  <p>Last updated: December 21, 2026</p>
+
+  <section class="short">
+    <h2>In short</h2>
+    <ul>
+      <li>No accounts, no adverts, no analytics, no tracking cookies.</li>
+      <li>Your checklist ticks, saved trips and home location stay on your device.</li>
+      <li>To show weather, events and search results, the app asks our server. The server does not record who asked or what you searched for.</li>
+      <li>We never sell or share personal information.</li>
+    </ul>
+  </section>
+
+  <h2>Who runs Vancsplora</h2>
+  <p>Vancsplora is a small, non-commercial project run by <span class="todo">[name and postal address to be added]</span>. Contact: <span class="todo">[email address to be added]</span>.</p>
+
+  <h2>What stays on your device</h2>
+  <p>The app keeps these on your phone, tablet or browser, and nowhere else:</p>
+  <ul>
+    <li>The checklist steps you tick and the trips you save.</li>
+    <li>Your home location, if you set one (see below).</li>
+    <li>The last weather, surf and event information it received, so it still works when you are offline.</li>
+  </ul>
+  <p>On the web this uses your browser's local storage, not cookies. You can remove it at any time: on Android, clear the app's storage or uninstall the app; on iPhone, delete the app; in a browser, clear the site's data.</p>
+  <p>If your Android device backs up app data to your Google account, your ticks and saved trips may be included in that backup. That backup is between you and Google; we cannot see it.</p>
+
+  <h2>What our server receives</h2>
+  <p>When the app shows the weather, surf conditions or events, or when you search for a place, it sends a request to our server at <span class="todo">api.vancsplora.fyi</span>. Like any web request, it includes your IP address and basic technical details such as your browser or app version. A search request also contains the words you typed and any filters you chose, and an address search contains the address you typed.</p>
+  <p>The server uses these only to answer the request and to protect itself from overload:</p>
+  <ul>
+    <li>It does not keep an access log, so it does not store your IP address or your searches.</li>
+    <li>To limit how many requests one visitor can make per minute, it holds a short-lived count per IP address in memory. The count disappears within minutes and is never written to disk.</li>
+    <li>It does not build profiles, set cookies or link one request to another.</li>
+  </ul>
+  <p>Our legal basis for this short processing is our legitimate interest in running a working, secure service (Article 6(1)(f) GDPR).</p>
+
+  <h2>Your home location</h2>
+  <p>You can tell the app where you live, so that distances, nearby places and trip times start from your door. There are three choices:</p>
+  <ul>
+    <li><strong>An exact address.</strong> You type it and press Search. Only then does the app send the text you typed to our server, once. Our server passes it to the <a href="https://www2.gov.bc.ca/gov/content/data/geographic-data-services/location-services/geocoder">BC Address Geocoder</a>, a service run by the Province of British Columbia, and returns up to five matching addresses. The Province receives the address from our server, not from you, so it does not see your IP address. Our server does not keep the address. Nothing is looked up while you are still typing.</li>
+    <li><strong>A neighbourhood.</strong> You pick it from a list that is part of the app. Nothing is sent anywhere to make this choice.</li>
+    <li><strong>Nothing.</strong> Distances start from downtown Vancouver, at Waterfront Station.</li>
+  </ul>
+  <p>The address or neighbourhood you choose is stored only on your device, in the same place as your ticks. You can remove it at any time on the "Where you live" screen, or by clearing the app's data.</p>
+  <p>When the app asks our server for places sorted by distance, it sends only a rough area: your location rounded to a grid square about 500 metres across. The server rounds it again before using it, and does not keep it.</p>
+
+  <h2>Cloudflare</h2>
+  <p>Requests to our server pass through Cloudflare, which protects it and connects it to the internet. Cloudflare processes your IP address and request details to deliver the request and to block attacks, under its own <a href="https://www.cloudflare.com/privacypolicy/">privacy policy</a>. Cloudflare may process this data outside your country, including in the United States and Canada.</p>
+
+  <h2>Where the information in the app comes from</h2>
+  <p>Our server collects public information on its own schedule. Apart from an address you search for, it passes nothing about you to these sources:</p>
+  <ul>
+    <li>Shops, restaurants and other places: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, available under the Open Database Licence.</li>
+    <li>Weather and marine forecasts: <a href="https://open-meteo.com/">Open-Meteo.com</a>, under CC BY 4.0.</li>
+    <li>Address search: the BC Address Geocoder, Province of British Columbia, which only receives an address when you press Search.</li>
+    <li>Event listings: Ticketmaster, when that feed is switched on.</li>
+    <li>Trips, events, pools, rinks and settling-in steps that we research and write ourselves, with links to official pages.</li>
+  </ul>
+
+  <h2>Links to other websites</h2>
+  <p>The app links to official pages, venues, shops and services. When you open one, you leave Vancsplora, and that website's own privacy policy applies.</p>
+
+  <h2>Fonts and other content</h2>
+  <p>The fonts and illustrations are part of the app. Opening Vancsplora does not load fonts, scripts or images from other companies.</p>
+
+  <h2>Children</h2>
+  <p>Vancsplora is meant for adults moving to or visiting Vancouver. It does not knowingly collect information from anyone, including children.</p>
+
+  <h2>Your rights</h2>
+  <p>Because we store no personal information on our server, there is usually nothing for us to show, correct or delete. You still have the right to ask what we hold about you, to object, and to complain to a data protection authority. In Canada, you can contact the <a href="https://www.priv.gc.ca/">Office of the Privacy Commissioner of Canada</a>. In the European Union, you can contact your local data protection authority. To ask us anything about privacy, write to <span class="todo">[email address to be added]</span>.</p>
+
+  <h2>Changes to this policy</h2>
+  <p>If the app starts to handle information differently, we will update this page and the date at the top before the change takes effect.</p>
+
+  <footer>Vancsplora is independent and not affiliated with the City of Vancouver, the University of British Columbia, Ticketmaster or any company named in the app.</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,70 @@
+# Runs the Vancsplora server. Copy to /etc/systemd/system/vancsplora.service
+[Unit]
+Description=Vancsplora server
+After=network-online.target
+Wants=network-online.target
+# Give up after 5 failed starts in 10 minutes instead of trying forever.
+StartLimitIntervalSec=600
+StartLimitBurst=5
+
+[Service]
+User=vancsplora
+Group=vancsplora
+# root reads this file and passes the values on, so the service user never needs access to it.
+EnvironmentFile=/etc/vancsplora/server.env
+Environment=DATA_DIR=/var/lib/vancsplora
+Environment="JAVA_OPTS=-Xms32m -Xmx160m -XX:+UseSerialGC -XX:MaxMetaspaceSize=96m -XX:ReservedCodeCacheSize=48m -Xss512k -XX:+ExitOnOutOfMemoryError -Dfile.encoding=UTF-8"
+ExecStart=/opt/vancsplora/current/bin/server
+Restart=on-failure
+RestartSec=30
+# Java reports a normal stop this way.
+SuccessExitStatus=143
+TimeoutStopSec=15
+
+# Makes /var/lib/vancsplora, the only folder the server can write to.
+StateDirectory=vancsplora
+StateDirectoryMode=0700
+UMask=0077
+
+# Memory and processor. The rest of the laptop stays usable whatever happens here.
+MemoryHigh=360M
+MemoryMax=420M
+MemorySwapMax=0
+TasksMax=100
+CPUQuota=150%
+Nice=5
+
+# No way to gain rights, and almost everything else on the computer is read-only or hidden.
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RemoveIPC=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+# MemoryDenyWriteExecute is left out on purpose: Java compiles while it runs and cannot start with it.
+
+# It may answer this computer and fetch from the internet, but never reach the home network or Tailscale.
+# Loopback covers cloudflared and Ubuntu's own name lookup at 127.0.0.53.
+IPAddressDeny=10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 169.254.0.0/16 100.64.0.0/10 fc00::/7 fe80::/10 multicast
+SocketBindDeny=any
+SocketBindAllow=tcp:8080
+
+[Install]
+WantedBy=multi-user.target

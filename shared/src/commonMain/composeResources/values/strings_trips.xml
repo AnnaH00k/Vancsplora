@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trips_title">Weekend trips</string>
+    <string name="trips_intro">From a short ferry hop to the surf coast of Vancouver Island.</string>
+    <string name="trips_eyebrow_home">Times from your home</string>
+    <string name="trips_eyebrow_downtown">Times from downtown</string>
+    <string name="trips_empty">No trip matches all of these. Remove a filter to see more.</string>
+    <string name="trips_none_saved">You have not saved a trip yet. Choose Save on a trip to keep it here.</string>
+    <plurals name="trips_count">
+        <item quantity="one">%1$d trip</item>
+        <item quantity="other">%1$d trips</item>
+    </plurals>
+    <string name="trips_season_first">Trips that suit the season come first, then the nearest.</string>
+
+    <string name="trips_map_description">Map of trip destinations around Vancouver, with your starting point. %1$d trips match your filters and %2$d are saved. Saved trips are drawn as diamonds, the others as rings.</string>
+    <string name="trips_legend_trip">Trip</string>
+    <string name="trips_legend_saved">Saved</string>
+    <string name="map_label_home">Home</string>
+    <string name="map_label_downtown">Downtown</string>
+    <string name="trips_col_time">One way</string>
+    <string name="trips_col_trip">Trip</string>
+    <string name="trips_col_cost">Cost</string>
+    <string name="trips_col_season">Best in</string>
+
+    <string name="tag_surf">Surf</string>
+    <string name="tag_carfree">Car-free</string>
+    <string name="tag_short">Day trip</string>
+    <string name="tag_snow">Snow</string>
+    <string name="tag_hiking">Hiking</string>
+    <string name="tag_beach">Beach</string>
+    <string name="tag_culture">Culture</string>
+    <string name="tag_wildlife">Wildlife</string>
+
+    <string name="trips_filter_saved">Saved</string>
+    <string name="trips_filter_more">More filters</string>
+    <string name="trips_filter_more_active">More filters, %1$d active</string>
+    <string name="trips_filter_fewer">Hide extra filters</string>
+    <string name="trips_filter_any">Any</string>
+    <string name="trips_filter_about">What you want to do</string>
+    <string name="trips_filter_season">Season</string>
+    <string name="trips_filter_nights">Nights</string>
+    <string name="trips_filter_travel">Travel time, one way</string>
+    <string name="trips_filter_travel_max">Up to %1$d hours</string>
+    <string name="trips_filter_price">Cost per person</string>
+    <string name="trips_filter_under">Under $%1$d</string>
+
+    <string name="season_spring">Spring</string>
+    <string name="season_summer">Summer</string>
+    <string name="season_autumn">Autumn</string>
+    <string name="season_winter">Winter</string>
+    <string name="season_all">All year</string>
+    <string name="nights_none">Day trip</string>
+    <string name="nights_one">One night</string>
+    <string name="nights_two_or_more">Two or more nights</string>
+    <plurals name="nights_count">
+        <item quantity="one">%1$d night</item>
+        <item quantity="other">%1$d nights</item>
+    </plurals>
+
+    <string name="duration_minutes">%1$d min</string>
+    <string name="duration_hours">%1$d h</string>
+    <string name="duration_hours_minutes">%1$d h %2$s</string>
+    <string name="duration_about_hours">%1$s h</string>
+    <string name="price_amount">$%1$s</string>
+    <string name="trip_row_price">≈ $%1$s per person</string>
+    <string name="trip_row_price_two">≈ $%1$s for two</string>
+
+    <string name="trip_open">Open trip</string>
+    <string name="trip_save">Save</string>
+    <string name="trip_saved">Saved</string>
+    <string name="trip_save_spoken">Save %1$s</string>
+    <string name="trip_save_action">Save this trip</string>
+    <string name="trip_saved_action">Saved. Tap to remove</string>
+
+    <string name="trip_unknown_title">We cannot find this trip</string>
+    <string name="trip_unknown_body">It may have been removed or renamed since you got the link.</string>
+    <string name="trip_map_description">Map of the journey from %1$s to %2$s: %3$s.</string>
+    <string name="trip_map_from_home">your home</string>
+    <string name="trip_map_from_downtown">downtown Vancouver</string>
+    <string name="trip_map_then">, then </string>
+    <string name="trip_journey_home">From your home · about %1$s</string>
+    <string name="trip_journey_downtown">From downtown · about %1$s</string>
+    <string name="trip_leg_downtown">Transit to downtown</string>
+    <string name="trip_leg_downtown_note">A rough guess from the distance</string>
+    <string name="trip_steps">Step by step</string>
+    <string name="trip_costs">What it costs</string>
+    <string name="trip_per_person">PER PERSON</string>
+    <string name="trip_for_two">FOR TWO</string>
+    <string name="trip_total">Total</string>
+    <string name="trip_highlights">What to do</string>
+    <string name="trip_tips">Good to know</string>
+    <string name="trip_links">Official pages</string>
+    <string name="trip_links_note">Times, prices and closures change. Check these pages before you go.</string>
+    <string name="trip_checked">Checked on %1$s %2$d, %3$d</string>
+
+    <string name="surf_title">Surfing here</string>
+    <string name="surf_level">Who it suits</string>
+    <string name="surf_months">Best months</string>
+    <string name="surf_gear">What to wear</string>
+    <string name="surf_lessons">Lessons and rentals</string>
+    <string name="surf_safety">Stay safe</string>
+    <string name="surf_now">Waves and water</string>
+    <string name="surf_loading">Looking up the latest numbers.</string>
+    <string name="surf_unavailable">We have no wave or water numbers right now. Use the official marine forecast.</string>
+    <string name="surf_wave">Wave height</string>
+    <string name="surf_wave_value">%1$s m</string>
+    <string name="surf_period">Time between waves</string>
+    <string name="surf_period_value">%1$s seconds</string>
+    <string name="surf_swell">Swell comes from</string>
+    <string name="surf_wind">Wind</string>
+    <string name="surf_wind_value">%1$s km/h</string>
+    <string name="surf_wind_from">%1$s km/h from %2$s</string>
+    <string name="surf_water">Water temperature</string>
+    <string name="surf_water_value">%1$s °C</string>
+    <string name="surf_updated">Updated %1$s %2$d at %3$s, Vancouver time. Source: %4$s.</string>
+    <string name="surf_saved_copy">We could not reach our server. This is a saved copy from %1$s %2$d at %3$s, and conditions have probably changed.</string>
+    <string name="surf_caution">These numbers cannot tell you if the water is safe. Read the marine forecast, ask a local surf shop, and stay out if you are unsure.</string>
+    <string name="surf_marine_forecast">Environment Canada marine forecast</string>
+</resources>

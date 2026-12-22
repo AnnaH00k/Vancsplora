@@ -1,0 +1,12 @@
+# Example for /etc/cloudflared/config.yml. Replace TUNNEL-ID (twice) and, if it differs, the domain.
+# The tunnel calls out to Cloudflare. No port on the router is opened.
+tunnel: TUNNEL-ID
+credentials-file: /etc/cloudflared/TUNNEL-ID.json
+
+ingress:
+  - hostname: api.vancsplora.fyi
+    service: http://127.0.0.1:8080
+    originRequest:
+      connectTimeout: 5s
+  # Everything else gets "not found". Never point a rule at SSH, the router, or any other service at home.
+  - service: http_status:404

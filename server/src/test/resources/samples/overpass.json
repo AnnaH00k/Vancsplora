@@ -1,0 +1,155 @@
+{
+ "version": 0.6,
+ "generator": "Overpass API 0.7.62.11 87bfad18",
+ "osm3s": {
+  "timestamp_osm_base": "2026-05-31T22:37:44Z",
+  "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+ },
+ "elements": [
+  {
+   "type": "way",
+   "id": 689571342,
+   "center": {
+    "lat": 49.0317542,
+    "lon": -123.0805236
+   },
+   "tags": {
+    "addr:city": "Delta",
+    "addr:housenumber": "5188",
+    "addr:street": "Springs Boulevard",
+    "name": "Newman's Fine Foods",
+    "opening_hours": "Mo-Su 10:00-18:00",
+    "phone": "+1 604-948-0677",
+    "shop": "supermarket",
+    "website": "http://www.newmansfinefoods.com/"
+   }
+  },
+  {
+   "type": "node",
+   "id": 12872115441,
+   "lat": 49.0229966,
+   "lon": -123.0701545,
+   "tags": {
+    "addr:city": "Delta",
+    "addr:housenumber": "1143",
+    "addr:street": "56 Street",
+    "amenity": "pharmacy",
+    "name": "Save-On-Foods Pharmacy Counter",
+    "opening_hours": "Mo-Fr 08:00-20:00; Sa 09:00-17:00; Su 10:00-18:00; PH 10:00-18:00"
+   }
+  },
+  {
+   "type": "node",
+   "id": 11486368553,
+   "lat": 49.0360144,
+   "lon": -123.088186,
+   "tags": {
+    "amenity": "cafe",
+    "cuisine": "bubble_tea",
+    "name": "Big Orange",
+    "website": "https://www.bigorange.ca"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6146912348,
+   "lat": 49.035275,
+   "lon": -123.0884974,
+   "tags": {
+    "addr:city": "Delta",
+    "addr:housenumber": "5000",
+    "addr:street": "Canoe Pass Way",
+    "amenity": "restaurant",
+    "cuisine": "pizza",
+    "name": "Boston Pizza",
+    "opening_hours": "Mo-Su 11:00-24:00",
+    "phone": "+1-604-382-5055",
+    "website": "https://bostonpizza.com/en/locations/tsawwassen.html"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1079256453,
+   "center": {
+    "lat": 49.1260874,
+    "lon": -123.1782897
+   },
+   "tags": {
+    "access": "customers",
+    "leisure": "swimming_pool",
+    "name": "Leisure Pool"
+   }
+  },
+  {
+   "type": "node",
+   "id": 4173784519,
+   "lat": 49.0352988,
+   "lon": -123.0663681,
+   "tags": {
+    "addr:city": "Delta",
+    "addr:housenumber": "1720",
+    "addr:street": "56 Street",
+    "leisure": "ice_rink",
+    "name": "Tunnel Town Curling Club",
+    "phone": "+1-604-943-9219",
+    "sport": "curling",
+    "website": "https://tunneltowncurlingclub.com/"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6720694267,
+   "lat": 49.0265835,
+   "lon": -123.0710778,
+   "tags": {
+    "addr:city": "Delta",
+    "addr:housenumber": "1321A",
+    "addr:street": "56 Street",
+    "amenity": "library",
+    "name": "FVRL: Tsawwassen Library",
+    "opening_hours": "Mo-Th 09:00-20:00; Fr-Sa 10:00-17:00; Su 11:00-17:00",
+    "phone": "+1-604-943-2271",
+    "website": "https://www.fvrl.bc.ca/locations/tsawwassen-library"
+   }
+  },
+  {
+   "type": "node",
+   "id": 13141830860,
+   "lat": 49.0368709,
+   "lon": -123.0968204,
+   "tags": {
+    "addr:housenumber": "1871",
+    "addr:street": "Tsawwassen Drive - sc̓əwaθən",
+    "amenity": "community_centre",
+    "name": "siʔem siyal̓əxʷeʔewtxʷ"
+   }
+  },
+  {
+   "type": "node",
+   "id": 12717285895,
+   "lat": 49.032216,
+   "lon": -123.0693059,
+   "tags": {
+    "addr:housenumber": "5575",
+    "addr:street": "16 Avenue",
+    "name": "M Smart eMobility",
+    "opening_hours": "Mo-Sa 09:00-17:30; Su off",
+    "phone": "+1-778-386-9772",
+    "shop": "bicycle",
+    "website": "https://ebikecanada.com/ebike-store-delta-vancouver-bc/"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 8540229,
+   "center": {
+    "lat": 49.0446777,
+    "lon": -122.7795883
+   },
+   "tags": {
+    "name": "Smartcentres South Surrey",
+    "shop": "mall"
+   }
+  }
+ ]
+}

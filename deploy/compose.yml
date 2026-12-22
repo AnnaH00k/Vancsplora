@@ -1,0 +1,44 @@
+# Optional, see Dockerfile. Run from this folder: docker compose up -d --build
+services:
+  server:
+    build:
+      context: ../server/build/install
+      dockerfile: ../../../deploy/Dockerfile
+    image: vancsplora-server
+    restart: on-failure:5
+    # Create it from server.env.example; chmod 600.
+    env_file: server.env
+    environment:
+      # Inside the container it has to listen on all addresses. "ports" below keeps it to this computer.
+      HOST: 0.0.0.0
+      PORT: "8080"
+      # Docker passes requests from this computer on through this address, see "networks" below.
+      TRUSTED_PROXIES: 172.30.80.1
+    ports:
+      # Keep 127.0.0.1 here. Without it Docker opens the port to the whole home network, past the firewall.
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - data:/data
+    networks: [only]
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,mode=1777
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 420m
+    memswap_limit: 420m
+    pids_limit: 100
+    cpus: 1.5
+    logging:
+      driver: json-file
+      options: { max-size: 5m, max-file: "3" }
+
+networks:
+  only:
+    ipam:
+      config:
+        - subnet: 172.30.80.0/28
+          gateway: 172.30.80.1
+
+volumes:
+  data:

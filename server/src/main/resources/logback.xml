@@ -1,0 +1,16 @@
+<!--
+  To the console only; systemd keeps it. There is no access log, so no visitor's address is ever written.
+  safeMsg and safeEx remove the query part of any web address, so a searched home address cannot reach the log
+  even when a library puts a whole URL into an error. Keep them when changing the pattern.
+-->
+<configuration>
+    <conversionRule conversionWord="safeMsg" class="tech.hookin.vancsplora.server.SafeMessage"/>
+    <conversionRule conversionWord="safeEx" class="tech.hookin.vancsplora.server.SafeThrowable"/>
+    <appender name="console" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder><pattern>%-5level %logger{20} %safeMsg%n%safeEx{3}</pattern></encoder>
+    </appender>
+    <logger name="io.netty" level="ERROR"/>
+    <logger name="feed" level="INFO"/>
+    <logger name="vancsplora" level="INFO"/>
+    <root level="WARN"><appender-ref ref="console"/></root>
+</configuration>

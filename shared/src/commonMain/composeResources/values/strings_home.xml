@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_eyebrow">Your home</string>
+    <string name="home_title">Where you live</string>
+    <string name="home_intro">Distances, nearby places and trip times start from here. Choose how exact you want it to be.</string>
+    <string name="home_now">Now starting from</string>
+    <string name="home_now_downtown">Downtown, Waterfront Station</string>
+    <string name="home_remove">Remove</string>
+    <string name="home_choice_address">An address</string>
+    <string name="home_choice_area">A neighbourhood</string>
+    <string name="home_choice_none">Nothing</string>
+    <string name="home_address_body">The most exact. Type a street address with the city, then press Search. Nothing is looked up while you type.</string>
+    <string name="home_address_hint">Street address and city</string>
+    <string name="home_address_search">Search</string>
+    <string name="home_address_searching">Searching</string>
+    <string name="home_address_pick">Pick your address</string>
+    <string name="home_address_none">No address in Metro Vancouver matches. Check the spelling and the city, or pick a neighbourhood instead.</string>
+    <string name="home_address_offline">The address search cannot be reached right now. Try again later, or pick a neighbourhood: it works offline.</string>
+    <string name="home_address_source">Address search: Province of British Columbia</string>
+    <string name="home_area_body">Close enough for distances. Only the centre of the neighbourhood is kept.</string>
+    <string name="home_area_hint">Filter neighbourhoods</string>
+    <string name="home_area_empty">No neighbourhood matches. Try the name of the city.</string>
+    <string name="home_none_body">Distances start from downtown, at Waterfront Station, where most trips begin. Nothing about you is kept.</string>
+    <string name="home_none_use">Use downtown</string>
+    <string name="home_none_chosen">Distances start from downtown.</string>
+    <string name="home_saved">Saved. Distances now start from here.</string>
+    <string name="home_back_today">Back to Today</string>
+    <string name="home_privacy_title">What happens to it</string>
+    <string name="home_privacy_device">Your address or neighbourhood stays on this device. There is no account to store it in.</string>
+    <string name="home_privacy_sort">When places are sorted by distance, our server receives only a rough area, a square about 500 metres across.</string>
+    <string name="home_privacy_search">When you press Search, the text you typed goes once to our server, which asks the Province of British Columbia's address service and keeps nothing.</string>
+    <string name="home_map_description">Map with your home marked at %1$s.</string>
+    <string name="home_map_downtown">Map with downtown Vancouver marked, where distances start.</string>
+    <string name="home_chosen">Chosen</string>
+</resources>

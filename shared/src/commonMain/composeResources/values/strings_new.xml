@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="new_title">New here</string>
+    <string name="new_intro">The first weeks, one step at a time.</string>
+    <string name="new_eyebrow">Settling in</string>
+    <string name="new_track">Checklist for</string>
+    <string name="new_progress">%1$d of %2$d done</string>
+    <string name="new_phase_count">%1$d of %2$d</string>
+    <string name="new_note">Rules, prices and dates can change. If an official page says something else, follow the official page.</string>
+    <string name="track_everyone">Everyone</string>
+    <string name="track_grad">Grad students</string>
+    <string name="track_partner">Partners</string>
+    <string name="phase_before">Before you fly</string>
+    <string name="phase_first_week">First week</string>
+    <string name="phase_first_month">First month</string>
+    <string name="phase_later">When you have settled</string>
+    <string name="step_done">Done: %1$s</string>
+    <string name="step_expanded">Expanded</string>
+    <string name="step_collapsed">Collapsed</string>
+    <string name="step_show">Show details</string>
+    <string name="step_hide">Hide details</string>
+    <string name="step_how">What to do</string>
+    <string name="step_how_short">How</string>
+    <string name="step_number">%1$d.</string>
+    <string name="step_bring">Have ready</string>
+    <string name="step_bullet">•</string>
+    <string name="step_good_to_know">Good to know</string>
+    <string name="step_links">Official pages and sources</string>
+    <string name="new_checked">Checked on %1$s %2$d, %3$d</string>
+    <string name="stream_title">Streaming in Canada</string>
+    <string name="stream_intro">Catalogues differ from other countries. Start with the show you want.</string>
+    <string name="stream_search">What do you want to watch?</string>
+    <string name="stream_none">No service in this guide lists that. Try the name of a channel or another show.</string>
+    <string name="stream_carries_line">Look here for %1$s</string>
+    <string name="stream_open">Open %1$s</string>
+    <string name="stream_list_separator">, </string>
+</resources>

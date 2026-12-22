@@ -1,0 +1,245 @@
+[
+  {
+    "id": "crave",
+    "name": "Crave",
+    "bestFor": "HBO shows. HBO Max is not sold on its own in Canada, so its series are here. Also Canadian series and films.",
+    "carries": [
+      "HBO",
+      "HBO Max",
+      "House of the Dragon",
+      "Game of Thrones",
+      "The Last of Us",
+      "The White Lotus",
+      "The Gilded Age",
+      "Harry Potter and the Philosopher’s Stone (series)",
+      "Friends",
+      "Shoresy",
+      "STARZ",
+      "Warner Bros."
+    ],
+    "cost": "$11.99 a month with ads, $22 a month for Premium, plus tax. STARZ is an add-on.",
+    "howToGet": "Subscribe on the Crave website, or in a bundle with Disney+ and TSN. Paramount and Warner Bros. merged in October 2026. In March, Bell, which owns Crave, said the HBO shows stay for the foreseeable future. It gave no end date.",
+    "url": "https://www.crave.ca/",
+    "checked": "2026-12-20"
+  },
+  {
+    "id": "netflix",
+    "name": "Netflix",
+    "bestFor": "Its own series and films from many countries.",
+    "carries": [
+      "Stranger Things",
+      "Bridgerton",
+      "Squid Game",
+      "Wednesday",
+      "Queen Charlotte"
+    ],
+    "cost": "$7.99 a month with ads, $18.99 Standard, $23.99 Premium. Tax may be added.",
+    "howToGet": "Sign up on the website.",
+    "url": "https://www.netflix.com/ca/",
+    "checked": "2026-12-20"
+  },
+  {
+    "id": "prime",
+    "name": "Prime Video",
+    "bestFor": "Amazon series and films, included with a Prime membership.",
+    "carries": [
+      "Amazon",
+      "The Lord of the Rings: The Rings of Power",
+      "The Boys",
+      "Reacher",
+      "Gen V",
+      "Jack Ryan"
+    ],
+    "cost": "Prime costs $9.99 a month or $99 a year, plus tax. Students pay $4.99 a month or $49 a year, after a six-month trial.",
+    "howToGet": "Join Prime on Amazon.ca. University and college students can choose the student price.",
+    "url": "https://www.amazon.ca/amazonprime",
+    "checked": "2026-12-20"
+  },
+  {
+    "id": "disney",
+    "name": "Disney+",
+    "bestFor": "Family films, Marvel, Star Wars and series from Hulu.",
+    "carries": [
+      "Disney",
+      "Pixar",
+      "Marvel",
+      "Star Wars",
+      "National Geographic",
+      "Hulu",
+      "The Simpsons",
+      "The Bear",
+      "Bluey",
+      "Moana",
+      "The Office"
+    ],
+    "cost": "$8.99 a month with ads, $15.99 Standard, $16.99 Premium",
+    "howToGet": "Subscribe on the website, alone or in a bundle with Crave, TSN or both.",
+    "url": "https://www.disneyplus.com/en-ca",
+    "checked": "2026-12-20"
+  },
+  {
+    "id": "appletv",
+    "name": "Apple TV",
+    "bestFor": "Apple’s own series and films, and Major League Soccer.",
+    "carries": [
+      "Apple TV+",
+      "Severance",
+      "Ted Lasso",
+      "Slow Horses",
+      "Silo",
+      "The Morning Show",
+      "Shrinking",
+      "MLS",
+      "Major League Soccer"
+    ],
+    "cost": "$14.99 a month after a 7-day trial",
+    "howToGet": "Sign up on the website or in the Apple TV app. It also works on many televisions and in a browser.",
+    "url": "https://www.apple.com/ca/apple-tv/",
+    "checked": "2026-12-20"
+  },
+  {
+    "id": "paramount",
+    "name": "Paramount+",
+    "bestFor": "Paramount’s own series and films.",
+    "carries": [
+      "Paramount",
+      "Dutton Ranch"
+    ],
+    "cost": "See the website for current prices",
+    "howToGet": "Subscribe on the website or in the app. Check that the page shows Canada and Canadian dollars.",
+    "url": "https://www.paramountplus.com/ca/",
+    "checked": "2026-12-20"
+  },
+  {
+    "id": "cbc",
+    "name": "CBC Gem",
+    "bestFor": "Canada’s public broadcaster: Canadian series, news, documentaries and children’s shows.",
+    "carries": [
+      "CBC",
+      "Heartland",
+      "Schitt’s Creek",
+      "Murdoch Mysteries",
+      "The Great British Baking Show",
+      "CBC News Network"
+    ],
+    "cost": "Free with ads. Premium costs $5.99 a month plus tax and adds CBC News Network.",
+    "howToGet": "Make a free CBC account, then watch on the website or in the app.",
+    "url": "https://gem.cbc.ca/",
+    "checked": "2026-12-20"
+  },
+  {
+    "id": "ctv",
+    "name": "CTV on Crave",
+    "bestFor": "Recent episodes of CTV shows. They are on Crave, and you can watch them without a paid plan.",
+    "carries": [
+      "CTV",
+      "CTV Movies",
+      "CTV Throwback",
+      "Noovo"
+    ],
+    "cost": "Free with ads",
+    "howToGet": "Make a free Bell Media account and sign in on Crave.",
+    "url": "https://www.crave.ca/",
+    "checked": "2026-12-20"
+  },
+  {
+    "id": "global",
+    "name": "Global TV",
+    "bestFor": "New episodes of shows on the Global channel.",
+    "carries": [
+      "Global",
+      "Survivor"
+    ],
+    "cost": "New episodes are free for 7 days. After that, most need a television subscription.",
+    "howToGet": "Watch on the website or in the Global TV app. Signing in with a TV provider opens more.",
+    "url": "https://www.globaltv.com/faq/",
+    "checked": "2026-12-20"
+  },
+  {
+    "id": "knowledge",
+    "name": "Knowledge Network",
+    "bestFor": "BC’s public broadcaster, with programs on demand and live TV for people in BC.",
+    "carries": [
+      "Knowledge Kids",
+      "Documentaries"
+    ],
+    "cost": "Free",
+    "howToGet": "Watch on the website or in the Knowledge App.",
+    "url": "https://www.knowledge.ca/",
+    "checked": "2026-12-20"
+  },
+  {
+    "id": "vpl",
+    "name": "Kanopy with a library card",
+    "bestFor": "Classic films, world cinema and documentaries through Vancouver Public Library.",
+    "carries": [
+      "Vancouver Public Library",
+      "VPL",
+      "Kanopy",
+      "World cinema",
+      "Documentaries",
+      "Free films"
+    ],
+    "cost": "Free with a library card. You get 10 tickets a month, and longer titles use more.",
+    "howToGet": "Show identification and proof of address at a branch. Without a Canadian card, a permit issued for 6 months or more can do. Then link the card to Kanopy. If you live outside the city, ask your local library.",
+    "url": "https://www.vpl.ca/digital-library/streaming-video",
+    "checked": "2026-12-20"
+  },
+  {
+    "id": "sportsnet",
+    "name": "Sportsnet+",
+    "bestFor": "Hockey, including many Vancouver Canucks games, plus basketball and baseball.",
+    "carries": [
+      "NHL",
+      "Hockey",
+      "Vancouver Canucks",
+      "Stanley Cup",
+      "NBA",
+      "Toronto Raptors",
+      "MLB",
+      "Toronto Blue Jays",
+      "FA Cup"
+    ],
+    "cost": "$34.99 a month Standard, $44.99 Premium, plus tax. A yearly plan costs less per month.",
+    "howToGet": "Subscribe on the website. Standard has games of the Canadian teams. Premium adds hundreds more, such as games between two teams from the United States.",
+    "url": "https://www.sportsnetplus.ca/",
+    "checked": "2026-12-20"
+  },
+  {
+    "id": "tsn",
+    "name": "TSN",
+    "bestFor": "American and Canadian football, Formula 1, golf and tennis.",
+    "carries": [
+      "NFL",
+      "CFL",
+      "Formula 1",
+      "F1",
+      "NBA",
+      "Golf majors",
+      "Tennis Grand Slams",
+      "LaLiga",
+      "PGA Tour"
+    ],
+    "cost": "$24.99 a month, or $29.99 for Premium, plus tax",
+    "howToGet": "Subscribe on the website or in a bundle with Disney+. LaLiga and more NFL games need Premium.",
+    "url": "https://www.tsn.ca/subscribe",
+    "checked": "2026-12-20"
+  },
+  {
+    "id": "dazn",
+    "name": "DAZN",
+    "bestFor": "European soccer, every NFL game and boxing.",
+    "carries": [
+      "UEFA Champions League",
+      "Soccer",
+      "NFL Game Pass",
+      "Serie A",
+      "Premier League",
+      "Boxing"
+    ],
+    "cost": "See the website for current prices",
+    "howToGet": "Compare the plans on the website first. Premier League and Serie A games come through Fubo Sports, so check which plan includes it.",
+    "url": "https://www.dazn.com/en-CA/welcome",
+    "checked": "2026-12-20"
+  }
+]

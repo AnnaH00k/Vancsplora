@@ -1,0 +1,45 @@
+{
+  "_embedded": {
+    "events": [
+      {
+        "name": "The Example Band", "type": "event", "id": "G5vYZ9concert", "test": false,
+        "url": "http://www.ticketmaster.ca/event/1100000000000001", "locale": "en-us",
+        "images": [{ "ratio": "16_9", "url": "https://s1.ticketm.net/dam/a/1.jpg", "width": 1136, "height": 639, "fallback": false }],
+        "sales": { "public": { "startDateTime": "2026-10-02T17:00:00Z", "startTBD": false, "endDateTime": "2027-01-16T03:00:00Z" } },
+        "dates": {
+          "start": { "localDate": "2027-01-15", "localTime": "19:30:00", "dateTime": "2027-01-16T02:30:00Z", "dateTBD": false, "dateTBA": false, "timeTBA": false, "noSpecificTime": false },
+          "timezone": "America/Vancouver", "status": { "code": "onsale" }, "spanMultipleDays": false
+        },
+        "classifications": [{ "primary": true, "segment": { "id": "KZFzniwnSyZfZ7v7nJ", "name": "Music" }, "genre": { "id": "KnvZfZ7vAeA", "name": "Rock" }, "subGenre": { "id": "KZazBEonSMnZfZ7v6F1", "name": "Pop" }, "family": false }],
+        "priceRanges": [{ "type": "standard", "currency": "CAD", "min": 45.5, "max": 120.0 }],
+        "_links": { "self": { "href": "/discovery/v2/events/G5vYZ9concert?locale=en-us" } },
+        "_embedded": { "venues": [{ "name": "Example Theatre", "type": "venue", "id": "KovZ1", "city": { "name": "Vancouver" }, "country": { "name": "Canada", "countryCode": "CA" } }] }
+      },
+      {
+        "name": "The Example Band", "type": "event", "id": "G5vYZ9vippackage", "test": false,
+        "url": "https://www.ticketmaster.ca/event/1100000000000002",
+        "dates": { "start": { "localDate": "2027-01-15", "localTime": "19:30:00" }, "status": { "code": "onsale" } },
+        "classifications": [{ "primary": true, "segment": { "name": "Music" }, "genre": { "name": "Undefined" } }],
+        "_embedded": { "venues": [{ "name": "Example Theatre", "city": { "name": "Vancouver" } }] }
+      },
+      {
+        "name": "Holiday  Skate\nShow", "type": "event", "id": "G5vYZ9family", "test": false,
+        "url": "https://www.ticketmaster.ca/event/1100000000000003",
+        "dates": { "start": { "localDate": "2026-12-22", "timeTBA": true, "localTime": "00:00:00" }, "end": { "localDate": "2026-12-28" }, "status": { "code": "onsale" } },
+        "classifications": [{ "primary": true, "segment": { "name": "Arts & Theatre" }, "genre": { "name": "Children's Theatre" }, "subGenre": { "name": "Holiday" }, "family": true }]
+      },
+      {
+        "name": "Hockey Game", "type": "event", "id": "G5vYZ9cancelled", "test": false,
+        "url": "https://www.ticketmaster.ca/event/1100000000000004",
+        "dates": { "start": { "localDate": "2027-01-02", "localTime": "19:00:00" }, "status": { "code": "cancelled" } },
+        "classifications": [{ "primary": true, "segment": { "name": "Sports" }, "genre": { "name": "Hockey" } }]
+      },
+      {
+        "name": "Date To Come", "type": "event", "id": "G5vYZ9tba", "test": false,
+        "url": "https://www.ticketmaster.ca/event/1100000000000005",
+        "dates": { "start": { "dateTBA": true } }
+      }
+    ]
+  },
+  "page": { "size": 200, "totalElements": 5, "totalPages": 1, "number": 0 }
+}

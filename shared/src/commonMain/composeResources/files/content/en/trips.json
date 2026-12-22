@@ -1,0 +1,6365 @@
+[
+  {
+    "id": "bowen-island",
+    "name": "Bowen Island",
+    "summary": "Walk off the ferry into a small harbour village, then follow forest paths to Killarney Lake. It works all year without a car.",
+    "region": "Howe Sound",
+    "travelMinutes": 100,
+    "travelSummary": "Bus to Horseshoe Bay, then a 20 minute ferry",
+    "travelSteps": [
+      "Take TransLink bus 257 from Dunsmuir Street downtown to Horseshoe Bay. The 250 also goes there, more slowly.",
+      "Buy a foot passenger ticket at the BC Ferries terminal. This route takes no reservations.",
+      "Sail to Snug Cove, about 20 minutes. The village and the park entrance are a short walk from the dock."
+    ],
+    "nights": 0,
+    "tags": [
+      "CarFree",
+      "DayTrip",
+      "Hiking"
+    ],
+    "seasons": [
+      "Spring",
+      "Summer",
+      "Autumn",
+      "Winter"
+    ],
+    "budget": "Low",
+    "highlights": [
+      "The loop around Killarney Lake, about 4 km. Walking there and back from the ferry adds about 5 km.",
+      "Dorman Point, a short steep climb to a viewpoint over Howe Sound.",
+      "Cafés, a bookshop and galleries in Snug Cove."
+    ],
+    "tips": [
+      "Crippen Regional Park closes at 6:00 pm until January 25. Carry a light, because the forest gets dark earlier.",
+      "Maple Trail is closed while a medical centre is built. Use Alder Grove Trail instead.",
+      "Trails are muddy in winter. Wear shoes with grip and bring a rain jacket.",
+      "Look up the last sailing back before you start walking."
+    ],
+    "links": [
+      {
+        "label": "BC Ferries: Bowen Island sailings today",
+        "url": "https://www.bcferries.com/current-conditions-beta/HSB-BOW"
+      },
+      {
+        "label": "Metro Vancouver: Crippen Regional Park",
+        "url": "https://metrovancouver.org/services/regional-parks/park/crippen-regional-park"
+      },
+      {
+        "label": "Destination Vancouver: Bowen day trip",
+        "url": "https://www.destinationvancouver.com/inspirations/outdoors/take-a-day-trip-to-bowen-island"
+      }
+    ],
+    "checked": "2026-12-20",
+    "point": {
+      "lat": 49.3795,
+      "lon": -123.3313
+    },
+    "legs": [
+      {
+        "mode": "Bus",
+        "label": "Bus 257 to Horseshoe Bay",
+        "minutes": 50,
+        "path": [
+          {
+            "lat": 49.2855,
+            "lon": -123.1112
+          },
+          {
+            "lat": 49.285,
+            "lon": -123.1114
+          },
+          {
+            "lat": 49.2877,
+            "lon": -123.1161
+          },
+          {
+            "lat": 49.2875,
+            "lon": -123.1204
+          },
+          {
+            "lat": 49.2904,
+            "lon": -123.1304
+          },
+          {
+            "lat": 49.3031,
+            "lon": -123.145
+          },
+          {
+            "lat": 49.3099,
+            "lon": -123.1436
+          },
+          {
+            "lat": 49.3264,
+            "lon": -123.1272
+          },
+          {
+            "lat": 49.3273,
+            "lon": -123.1347
+          },
+          {
+            "lat": 49.338,
+            "lon": -123.1346
+          },
+          {
+            "lat": 49.3388,
+            "lon": -123.1465
+          },
+          {
+            "lat": 49.3431,
+            "lon": -123.1559
+          },
+          {
+            "lat": 49.3447,
+            "lon": -123.1845
+          },
+          {
+            "lat": 49.3472,
+            "lon": -123.1911
+          },
+          {
+            "lat": 49.3465,
+            "lon": -123.2186
+          },
+          {
+            "lat": 49.3489,
+            "lon": -123.2306
+          },
+          {
+            "lat": 49.3491,
+            "lon": -123.2413
+          },
+          {
+            "lat": 49.351,
+            "lon": -123.2465
+          },
+          {
+            "lat": 49.3516,
+            "lon": -123.2514
+          },
+          {
+            "lat": 49.3602,
+            "lon": -123.2557
+          },
+          {
+            "lat": 49.3619,
+            "lon": -123.2618
+          },
+          {
+            "lat": 49.3609,
+            "lon": -123.2716
+          },
+          {
+            "lat": 49.3622,
+            "lon": -123.2755
+          },
+          {
+            "lat": 49.3757,
+            "lon": -123.2716
+          }
+        ]
+      },
+      {
+        "mode": "Ferry",
+        "label": "BC Ferries to Snug Cove",
+        "minutes": 50,
+        "path": [
+          {
+            "lat": 49.3757,
+            "lon": -123.2718
+          },
+          {
+            "lat": 49.3802,
+            "lon": -123.2713
+          },
+          {
+            "lat": 49.3822,
+            "lon": -123.2714
+          },
+          {
+            "lat": 49.3837,
+            "lon": -123.2724
+          },
+          {
+            "lat": 49.3849,
+            "lon": -123.2742
+          },
+          {
+            "lat": 49.3856,
+            "lon": -123.2764
+          },
+          {
+            "lat": 49.386,
+            "lon": -123.2791
+          },
+          {
+            "lat": 49.3861,
+            "lon": -123.2825
+          },
+          {
+            "lat": 49.3828,
+            "lon": -123.3186
+          },
+          {
+            "lat": 49.3796,
+            "lon": -123.3288
+          },
+          {
+            "lat": 49.3793,
+            "lon": -123.3303
+          },
+          {
+            "lat": 49.3795,
+            "lon": -123.3313
+          }
+        ]
+      }
+    ],
+    "price": {
+      "lines": [
+        {
+          "label": "TransLink bus, 1 zone each way",
+          "low": 6,
+          "high": 7
+        },
+        {
+          "label": "BC Ferries foot passenger, return",
+          "low": 13,
+          "high": 13
+        }
+      ],
+      "note": "TransLink fares are Compass card to cash. The ferry fare is paid once at Horseshoe Bay and covers the trip back.",
+      "checked": "2026-12-21"
+    }
+  },
+  {
+    "id": "deep-cove",
+    "name": "Deep Cove and Quarry Rock",
+    "summary": "A waterfront village at the end of a city bus line, with a short forest hike to a rock above Indian Arm.",
+    "region": "North Shore",
+    "travelMinutes": 60,
+    "travelSummary": "One bus from Burrard Station",
+    "travelSteps": [
+      "Take TransLink bus 211 from Burrard Station. Some trips start at Phibbs Exchange, so check the sign on the bus.",
+      "You can also ride to Phibbs Exchange and change to bus 212 for Deep Cove.",
+      "Get off on Panorama Drive in Deep Cove. The trailhead is a few minutes away on foot."
+    ],
+    "nights": 0,
+    "tags": [
+      "CarFree",
+      "DayTrip",
+      "Hiking"
+    ],
+    "seasons": [
+      "Spring",
+      "Summer",
+      "Autumn",
+      "Winter"
+    ],
+    "budget": "Low",
+    "highlights": [
+      "Quarry Rock, about 4 km there and back with 100 m of climbing. Allow 1.5 hours.",
+      "Views over Indian Arm from the rock on a clear day.",
+      "The waterfront park and small shops in the village."
+    ],
+    "tips": [
+      "Take the bus. Parking in the village is very limited.",
+      "Wet roots and stairs are slippery in winter. Start early enough to be back before dark.",
+      "Dogs must be on a leash on the trail."
+    ],
+    "links": [
+      {
+        "label": "Destination Vancouver: Quarry Rock",
+        "url": "https://www.destinationvancouver.com/inspirations/outdoors/october-2023-vancouver-hike-of-the-month-quarry-rock"
+      },
+      {
+        "label": "District of North Vancouver: park work",
+        "url": "https://www.dnv.org/parks-trails-recreation/park-and-outdoor-recreation-upgrades"
+      },
+      {
+        "label": "TransLink trip planner",
+        "url": "https://www.translink.ca/trip-planner"
+      }
+    ],
+    "checked": "2026-12-20",
+    "point": {
+      "lat": 49.329,
+      "lon": -122.948
+    },
+    "legs": [
+      {
+        "mode": "Walk",
+        "label": "Walk to Burrard Station",
+        "minutes": 5,
+        "path": [
+          {
+            "lat": 49.2856,
+            "lon": -123.1115
+          },
+          {
+            "lat": 49.2856,
+            "lon": -123.1198
+          }
+        ]
+      },
+      {
+        "mode": "Bus",
+        "label": "Bus 211 to Deep Cove",
+        "minutes": 55,
+        "path": [
+          {
+            "lat": 49.2857,
+            "lon": -123.1196
+          },
+          {
+            "lat": 49.2861,
+            "lon": -123.1212
+          },
+          {
+            "lat": 49.2851,
+            "lon": -123.12
+          },
+          {
+            "lat": 49.2877,
+            "lon": -123.1161
+          },
+          {
+            "lat": 49.2833,
+            "lon": -123.1086
+          },
+          {
+            "lat": 49.2824,
+            "lon": -123.1036
+          },
+          {
+            "lat": 49.2821,
+            "lon": -123.087
+          },
+          {
+            "lat": 49.2848,
+            "lon": -123.0654
+          },
+          {
+            "lat": 49.2848,
+            "lon": -123.0441
+          },
+          {
+            "lat": 49.2887,
+            "lon": -123.0441
+          },
+          {
+            "lat": 49.2887,
+            "lon": -123.0395
+          },
+          {
+            "lat": 49.2878,
+            "lon": -123.036
+          },
+          {
+            "lat": 49.2871,
+            "lon": -123.0302
+          },
+          {
+            "lat": 49.2912,
+            "lon": -123.0262
+          },
+          {
+            "lat": 49.3047,
+            "lon": -123.026
+          },
+          {
+            "lat": 49.3052,
+            "lon": -123.0161
+          },
+          {
+            "lat": 49.3075,
+            "lon": -123.0073
+          },
+          {
+            "lat": 49.3088,
+            "lon": -122.9941
+          },
+          {
+            "lat": 49.3104,
+            "lon": -122.9954
+          },
+          {
+            "lat": 49.312,
+            "lon": -122.992
+          },
+          {
+            "lat": 49.3151,
+            "lon": -122.9917
+          },
+          {
+            "lat": 49.3156,
+            "lon": -122.9874
+          },
+          {
+            "lat": 49.3158,
+            "lon": -122.9536
+          },
+          {
+            "lat": 49.3248,
+            "lon": -122.9535
+          },
+          {
+            "lat": 49.3294,
+            "lon": -122.9498
+          }
+        ]
+      }
+    ],
+    "price": {
+      "lines": [
+        {
+          "label": "TransLink bus, 1 zone each way",
+          "low": 6,
+          "high": 7
+        }
+      ],
+      "note": "TransLink fares are Compass card to cash.",
+      "checked": "2026-12-21"
+    }
+  },
+  {
+    "id": "lynn-canyon",
+    "name": "Lynn Canyon",
+    "summary": "A free suspension bridge over a deep canyon, with forest trails on both sides. Good for a half day, even in the rain.",
+    "region": "North Shore",
+    "travelMinutes": 65,
+    "travelSummary": "SeaBus, then a bus to Lynn Valley",
+    "travelSteps": [
+      "Take the SeaBus from Waterfront Station to Lonsdale Quay.",
+      "Take TransLink bus 228 to Lynn Valley Centre, then walk about 15 minutes to the main entrance.",
+      "To walk less, take bus 227 from Lynn Valley Centre or Phibbs Exchange to the entrance."
+    ],
+    "nights": 0,
+    "tags": [
+      "CarFree",
+      "DayTrip",
+      "Hiking"
+    ],
+    "seasons": [
+      "Spring",
+      "Summer",
+      "Autumn",
+      "Winter"
+    ],
+    "budget": "Low",
+    "highlights": [
+      "The suspension bridge, free to cross.",
+      "Trails through tall forest that connect to Rice Lake and Lynn Headwaters.",
+      "The Ecology Centre, open 10 am to 4 pm on weekdays and noon to 4 pm on weekends."
+    ],
+    "tips": [
+      "The park gates close at 6 pm, and at 3 pm on December 25, December 26 and January 1.",
+      "The Ecology Centre is closed December 24 to 26 and January 1.",
+      "Dusk comes early under the trees in winter. Turn back while there is plenty of light.",
+      "Parking is paid."
+    ],
+    "links": [
+      {
+        "label": "Lynn Canyon Ecology Centre",
+        "url": "https://ecologycentre.ca/"
+      },
+      {
+        "label": "How to get there",
+        "url": "https://lynncanyon.ca/directions"
+      },
+      {
+        "label": "Metro Vancouver: nearby trail closures",
+        "url": "https://metrovancouver.org/current-conditions/current-park-advisories"
+      }
+    ],
+    "checked": "2026-12-20",
+    "point": {
+      "lat": 49.3437,
+      "lon": -123.0198
+    },
+    "legs": [
+      {
+        "mode": "SeaBus",
+        "label": "SeaBus to Lonsdale Quay",
+        "minutes": 20,
+        "path": [
+          {
+            "lat": 49.2869,
+            "lon": -123.1094
+          },
+          {
+            "lat": 49.2881,
+            "lon": -123.1061
+          },
+          {
+            "lat": 49.2897,
+            "lon": -123.1029
+          },
+          {
+            "lat": 49.2965,
+            "lon": -123.0937
+          },
+          {
+            "lat": 49.2982,
+            "lon": -123.0922
+          },
+          {
+            "lat": 49.3095,
+            "lon": -123.0839
+          },
+          {
+            "lat": 49.3095,
+            "lon": -123.0839
+          }
+        ]
+      },
+      {
+        "mode": "Bus",
+        "label": "Bus 228 to Lynn Valley Centre",
+        "minutes": 30,
+        "path": [
+          {
+            "lat": 49.3103,
+            "lon": -123.0838
+          },
+          {
+            "lat": 49.3107,
+            "lon": -123.0834
+          },
+          {
+            "lat": 49.3109,
+            "lon": -123.0838
+          },
+          {
+            "lat": 49.3111,
+            "lon": -123.0839
+          },
+          {
+            "lat": 49.3178,
+            "lon": -123.0771
+          },
+          {
+            "lat": 49.3181,
+            "lon": -123.0766
+          },
+          {
+            "lat": 49.3193,
+            "lon": -123.0756
+          },
+          {
+            "lat": 49.32,
+            "lon": -123.0755
+          },
+          {
+            "lat": 49.3198,
+            "lon": -123.0564
+          },
+          {
+            "lat": 49.326,
+            "lon": -123.0563
+          },
+          {
+            "lat": 49.3269,
+            "lon": -123.056
+          },
+          {
+            "lat": 49.3278,
+            "lon": -123.0554
+          },
+          {
+            "lat": 49.3285,
+            "lon": -123.0543
+          },
+          {
+            "lat": 49.336,
+            "lon": -123.0402
+          },
+          {
+            "lat": 49.3358,
+            "lon": -123.0399
+          },
+          {
+            "lat": 49.3354,
+            "lon": -123.0402
+          }
+        ]
+      },
+      {
+        "mode": "Walk",
+        "label": "Walk to the park",
+        "minutes": 15,
+        "path": [
+          {
+            "lat": 49.3354,
+            "lon": -123.0402
+          },
+          {
+            "lat": 49.3358,
+            "lon": -123.0399
+          },
+          {
+            "lat": 49.336,
+            "lon": -123.0402
+          },
+          {
+            "lat": 49.3418,
+            "lon": -123.0293
+          },
+          {
+            "lat": 49.3418,
+            "lon": -123.0291
+          },
+          {
+            "lat": 49.3417,
+            "lon": -123.0288
+          },
+          {
+            "lat": 49.3416,
+            "lon": -123.0199
+          },
+          {
+            "lat": 49.3428,
+            "lon": -123.0198
+          },
+          {
+            "lat": 49.3432,
+            "lon": -123.0193
+          }
+        ]
+      }
+    ],
+    "price": {
+      "lines": [
+        {
+          "label": "TransLink, 2 zones each way",
+          "low": 8,
+          "high": 10
+        }
+      ],
+      "note": "TransLink fares are Compass card to cash. The SeaBus crosses into zone 2.",
+      "checked": "2026-12-21"
+    }
+  },
+  {
+    "id": "steveston",
+    "name": "Steveston",
+    "summary": "A fishing village at the mouth of the Fraser River, flat and easy to walk. The old cannery is a museum you can visit when it rains.",
+    "region": "Richmond",
+    "travelMinutes": 60,
+    "travelSummary": "Canada Line, then a bus",
+    "travelSteps": [
+      "Take the Canada Line to Richmond-Brighouse, the end of the line.",
+      "Take TransLink bus 401, 402 or 406 to Steveston.",
+      "Walk south to the water. The village, the docks and the cannery are close together."
+    ],
+    "nights": 0,
+    "tags": [
+      "CarFree",
+      "DayTrip",
+      "Culture"
+    ],
+    "seasons": [
+      "Spring",
+      "Summer",
+      "Autumn",
+      "Winter"
+    ],
+    "budget": "Low",
+    "highlights": [
+      "The Gulf of Georgia Cannery, a national historic site about the West Coast fishing industry.",
+      "A walk along the waterfront and the fishing docks.",
+      "A late lunch in the village before the bus home."
+    ],
+    "tips": [
+      "The cannery is open daily from 10 am to 5 pm. Adults pay $14.75, and visitors 17 and under are free.",
+      "It closes on December 25, December 26 and January 1, and at 2 pm on December 24 and 31.",
+      "The river mouth is open to the wind. Bring one more layer than you need in the city."
+    ],
+    "links": [
+      {
+        "label": "Gulf of Georgia Cannery: hours and prices",
+        "url": "https://gulfofgeorgiacannery.org/visit/hours-admissions/"
+      },
+      {
+        "label": "How to get to the cannery",
+        "url": "https://gulfofgeorgiacannery.org/visit/getting-here/"
+      },
+      {
+        "label": "TransLink trip planner",
+        "url": "https://www.translink.ca/trip-planner"
+      }
+    ],
+    "checked": "2026-12-20",
+    "point": {
+      "lat": 49.1252,
+      "lon": -123.1836
+    },
+    "legs": [
+      {
+        "mode": "Train",
+        "label": "Canada Line to Richmond-Brighouse",
+        "minutes": 25,
+        "path": [
+          {
+            "lat": 49.286,
+            "lon": -123.1115
+          },
+          {
+            "lat": 49.282,
+            "lon": -123.1189
+          },
+          {
+            "lat": 49.2745,
+            "lon": -123.1219
+          },
+          {
+            "lat": 49.2666,
+            "lon": -123.1157
+          },
+          {
+            "lat": 49.2628,
+            "lon": -123.1145
+          },
+          {
+            "lat": 49.2492,
+            "lon": -123.1159
+          },
+          {
+            "lat": 49.2332,
+            "lon": -123.1166
+          },
+          {
+            "lat": 49.2263,
+            "lon": -123.1161
+          },
+          {
+            "lat": 49.2097,
+            "lon": -123.117
+          },
+          {
+            "lat": 49.1956,
+            "lon": -123.1259
+          },
+          {
+            "lat": 49.184,
+            "lon": -123.1363
+          },
+          {
+            "lat": 49.1746,
+            "lon": -123.1365
+          },
+          {
+            "lat": 49.1681,
+            "lon": -123.1363
+          }
+        ]
+      },
+      {
+        "mode": "Bus",
+        "label": "Bus 401, 402 or 406 to Steveston",
+        "minutes": 25,
+        "path": [
+          {
+            "lat": 49.1681,
+            "lon": -123.1365
+          },
+          {
+            "lat": 49.1688,
+            "lon": -123.1365
+          },
+          {
+            "lat": 49.1688,
+            "lon": -123.1376
+          },
+          {
+            "lat": 49.1687,
+            "lon": -123.1378
+          },
+          {
+            "lat": 49.1677,
+            "lon": -123.1378
+          },
+          {
+            "lat": 49.1677,
+            "lon": -123.1368
+          },
+          {
+            "lat": 49.1672,
+            "lon": -123.1368
+          },
+          {
+            "lat": 49.1672,
+            "lon": -123.1366
+          },
+          {
+            "lat": 49.1335,
+            "lon": -123.1366
+          },
+          {
+            "lat": 49.1335,
+            "lon": -123.159
+          },
+          {
+            "lat": 49.1337,
+            "lon": -123.17
+          },
+          {
+            "lat": 49.1338,
+            "lon": -123.1813
+          },
+          {
+            "lat": 49.1252,
+            "lon": -123.1812
+          },
+          {
+            "lat": 49.1252,
+            "lon": -123.1836
+          }
+        ]
+      },
+      {
+        "mode": "Walk",
+        "label": "Walk to the water",
+        "minutes": 10,
+        "path": [
+          {
+            "lat": 49.1252,
+            "lon": -123.1836
+          },
+          {
+            "lat": 49.1247,
+            "lon": -123.1869
+          }
+        ]
+      }
+    ],
+    "price": {
+      "lines": [
+        {
+          "label": "TransLink, 2 zones each way",
+          "low": 8,
+          "high": 10
+        }
+      ],
+      "note": "TransLink fares are Compass card to cash.",
+      "checked": "2026-12-21"
+    }
+  },
+  {
+    "id": "fort-langley",
+    "name": "Fort Langley",
+    "summary": "A small village beside the Fraser River with a rebuilt fur trade fort. A calm day out for a first look at local history.",
+    "region": "Fraser Valley",
+    "travelMinutes": 95,
+    "travelSummary": "Transit to Langley, then bus 562",
+    "travelSteps": [
+      "Use the TransLink trip planner to reach Langley. The best connection changes with the time of day.",
+      "Take bus 562 to the stop on 96 Avenue at Glover Road.",
+      "Walk through the village to the fort."
+    ],
+    "nights": 0,
+    "tags": [
+      "CarFree",
+      "DayTrip",
+      "Culture"
+    ],
+    "seasons": [
+      "Spring",
+      "Summer",
+      "Autumn",
+      "Winter"
+    ],
+    "budget": "Low",
+    "highlights": [
+      "Fort Langley National Historic Site, with historic buildings to walk through.",
+      "Village streets with cafés and small shops.",
+      "The Fraser River, close to the village."
+    ],
+    "tips": [
+      "The fort is open daily from 10 am to 4:30 pm. It closes December 24, 25, 26 and 31 and January 1.",
+      "Admission is free for youth. Parking at the site is now paid for everyone.",
+      "Check the return bus before you set out, because the last connections matter more here than in the city."
+    ],
+    "links": [
+      {
+        "label": "Parks Canada: hours",
+        "url": "https://parks.canada.ca/lhn-nhs/bc/langley/visit/heures-hours"
+      },
+      {
+        "label": "Parks Canada: plan your visit",
+        "url": "https://parks.canada.ca/lhn-nhs/bc/langley/visit"
+      },
+      {
+        "label": "TransLink trip planner",
+        "url": "https://www.translink.ca/trip-planner"
+      }
+    ],
+    "checked": "2026-12-20",
+    "point": {
+      "lat": 49.1679,
+      "lon": -122.5722
+    },
+    "legs": [
+      {
+        "mode": "Train",
+        "label": "Expo Line to Surrey Central",
+        "minutes": 40,
+        "path": [
+          {
+            "lat": 49.286,
+            "lon": -123.1115
+          },
+          {
+            "lat": 49.2794,
+            "lon": -123.1093
+          },
+          {
+            "lat": 49.2732,
+            "lon": -123.1004
+          },
+          {
+            "lat": 49.2619,
+            "lon": -123.0691
+          },
+          {
+            "lat": 49.2485,
+            "lon": -123.056
+          },
+          {
+            "lat": 49.2442,
+            "lon": -123.0459
+          },
+          {
+            "lat": 49.2384,
+            "lon": -123.0317
+          },
+          {
+            "lat": 49.2298,
+            "lon": -123.0127
+          },
+          {
+            "lat": 49.2258,
+            "lon": -123.0039
+          },
+          {
+            "lat": 49.2201,
+            "lon": -122.9884
+          },
+          {
+            "lat": 49.2121,
+            "lon": -122.9592
+          },
+          {
+            "lat": 49.2,
+            "lon": -122.949
+          },
+          {
+            "lat": 49.2014,
+            "lon": -122.9127
+          },
+          {
+            "lat": 49.2048,
+            "lon": -122.9061
+          },
+          {
+            "lat": 49.2044,
+            "lon": -122.8741
+          },
+          {
+            "lat": 49.1991,
+            "lon": -122.8506
+          },
+          {
+            "lat": 49.1895,
+            "lon": -122.8479
+          }
+        ]
+      },
+      {
+        "mode": "Bus",
+        "label": "Bus to Langley Centre, then 562",
+        "minutes": 45,
+        "path": [
+          {
+            "lat": 49.1895,
+            "lon": -122.8477
+          },
+          {
+            "lat": 49.1916,
+            "lon": -122.8469
+          },
+          {
+            "lat": 49.1915,
+            "lon": -122.7821
+          },
+          {
+            "lat": 49.192,
+            "lon": -122.7784
+          },
+          {
+            "lat": 49.1917,
+            "lon": -122.7771
+          },
+          {
+            "lat": 49.1903,
+            "lon": -122.7744
+          },
+          {
+            "lat": 49.1899,
+            "lon": -122.7697
+          },
+          {
+            "lat": 49.1825,
+            "lon": -122.739
+          },
+          {
+            "lat": 49.1668,
+            "lon": -122.6796
+          },
+          {
+            "lat": 49.1643,
+            "lon": -122.6708
+          },
+          {
+            "lat": 49.1635,
+            "lon": -122.6694
+          },
+          {
+            "lat": 49.16,
+            "lon": -122.668
+          },
+          {
+            "lat": 49.1112,
+            "lon": -122.6688
+          },
+          {
+            "lat": 49.1113,
+            "lon": -122.6663
+          },
+          {
+            "lat": 49.1061,
+            "lon": -122.6536
+          },
+          {
+            "lat": 49.1137,
+            "lon": -122.6435
+          },
+          {
+            "lat": 49.115,
+            "lon": -122.6396
+          },
+          {
+            "lat": 49.1174,
+            "lon": -122.6379
+          },
+          {
+            "lat": 49.1374,
+            "lon": -122.6089
+          },
+          {
+            "lat": 49.1396,
+            "lon": -122.609
+          },
+          {
+            "lat": 49.1426,
+            "lon": -122.6026
+          },
+          {
+            "lat": 49.1524,
+            "lon": -122.5913
+          },
+          {
+            "lat": 49.1588,
+            "lon": -122.5905
+          },
+          {
+            "lat": 49.1671,
+            "lon": -122.5813
+          },
+          {
+            "lat": 49.1666,
+            "lon": -122.5803
+          }
+        ]
+      },
+      {
+        "mode": "Walk",
+        "label": "Walk through the village to the fort",
+        "minutes": 10,
+        "path": [
+          {
+            "lat": 49.1666,
+            "lon": -122.5803
+          },
+          {
+            "lat": 49.1666,
+            "lon": -122.5802
+          },
+          {
+            "lat": 49.1697,
+            "lon": -122.5768
+          },
+          {
+            "lat": 49.1694,
+            "lon": -122.5761
+          },
+          {
+            "lat": 49.1697,
+            "lon": -122.5751
+          },
+          {
+            "lat": 49.1696,
+            "lon": -122.5745
+          },
+          {
+            "lat": 49.1682,
+            "lon": -122.5702
+          },
+          {
+            "lat": 49.1673,
+            "lon": -122.5715
+          }
+        ]
+      }
+    ],
+    "price": {
+      "lines": [
+        {
+          "label": "TransLink, 3 zones each way",
+          "low": 11,
+          "high": 13
+        },
+        {
+          "label": "Fort Langley National Historic Site, adult",
+          "low": 10,
+          "high": 10
+        }
+      ],
+      "note": "TransLink fares are Compass card to cash. A $12.55 DayPass costs less than two 3-zone cash fares. Entry under 18 is free.",
+      "checked": "2026-12-21"
+    }
+  },
+  {
+    "id": "mount-seymour",
+    "name": "Mount Seymour",
+    "summary": "Snow within reach of the SkyTrain. Try snowshoes, a toboggan or a first ski lesson, and be home for dinner.",
+    "region": "North Shore",
+    "travelMinutes": 90,
+    "travelSummary": "SkyTrain, then the resort shuttle",
+    "travelSteps": [
+      "Buy a shuttle ticket online before you leave. The driver does not sell them.",
+      "Take the Millennium Line to Rupert Station. The resort shuttle stops across the street.",
+      "You can also board at Parkgate Community Centre in North Vancouver. Be there 10 to 15 minutes early."
+    ],
+    "nights": 0,
+    "tags": [
+      "CarFree",
+      "DayTrip",
+      "Snow"
+    ],
+    "seasons": [
+      "Winter"
+    ],
+    "budget": "Medium",
+    "highlights": [
+      "Snowshoe trails and a toboggan area, good for a first winter day.",
+      "Ski and snowboard lessons for beginners.",
+      "Night skiing, once full hours start on December 21."
+    ],
+    "tips": [
+      "A return shuttle seat costs $15 from Rupert Station and $10 from Parkgate.",
+      "Drivers need a BC Parks day-use pass between 7 am and 4 pm: daily until January 3, then on weekends and holidays until late March.",
+      "Winter tires are required on the mountain road from October 1 to March 31.",
+      "Wear waterproof boots and gloves. Jeans get wet and cold."
+    ],
+    "links": [
+      {
+        "label": "Mt Seymour: shuttle times and tickets",
+        "url": "https://mtseymour.ca/shuttle-bus"
+      },
+      {
+        "label": "Mt Seymour: getting here",
+        "url": "https://mtseymour.ca/gettinghere"
+      },
+      {
+        "label": "BC Parks: day-use passes",
+        "url": "https://bcparks.ca/reservations/day-use-passes"
+      }
+    ],
+    "checked": "2026-12-20",
+    "point": {
+      "lat": 49.3665,
+      "lon": -122.948
+    },
+    "legs": [
+      {
+        "mode": "Train",
+        "label": "SkyTrain to Rupert",
+        "minutes": 20,
+        "path": [
+          {
+            "lat": 49.286,
+            "lon": -123.1115
+          },
+          {
+            "lat": 49.2794,
+            "lon": -123.1093
+          },
+          {
+            "lat": 49.2732,
+            "lon": -123.1004
+          },
+          {
+            "lat": 49.2619,
+            "lon": -123.0691
+          },
+          {
+            "lat": 49.2589,
+            "lon": -123.0453
+          },
+          {
+            "lat": 49.2607,
+            "lon": -123.0331
+          }
+        ]
+      },
+      {
+        "mode": "Shuttle",
+        "label": "Resort shuttle to the lodge",
+        "minutes": 70,
+        "path": [
+          {
+            "lat": 49.261,
+            "lon": -123.0331
+          },
+          {
+            "lat": 49.2694,
+            "lon": -123.0336
+          },
+          {
+            "lat": 49.2694,
+            "lon": -123.027
+          },
+          {
+            "lat": 49.2757,
+            "lon": -123.0313
+          },
+          {
+            "lat": 49.2849,
+            "lon": -123.0319
+          },
+          {
+            "lat": 49.2912,
+            "lon": -123.0262
+          },
+          {
+            "lat": 49.3044,
+            "lon": -123.0265
+          },
+          {
+            "lat": 49.3088,
+            "lon": -122.9941
+          },
+          {
+            "lat": 49.3151,
+            "lon": -122.9917
+          },
+          {
+            "lat": 49.3159,
+            "lon": -122.969
+          },
+          {
+            "lat": 49.3249,
+            "lon": -122.9719
+          },
+          {
+            "lat": 49.3449,
+            "lon": -122.9466
+          },
+          {
+            "lat": 49.3432,
+            "lon": -122.952
+          },
+          {
+            "lat": 49.3424,
+            "lon": -122.9685
+          },
+          {
+            "lat": 49.3431,
+            "lon": -122.973
+          },
+          {
+            "lat": 49.3448,
+            "lon": -122.9742
+          },
+          {
+            "lat": 49.3465,
+            "lon": -122.9619
+          },
+          {
+            "lat": 49.3554,
+            "lon": -122.9416
+          },
+          {
+            "lat": 49.3559,
+            "lon": -122.9418
+          },
+          {
+            "lat": 49.3529,
+            "lon": -122.9586
+          },
+          {
+            "lat": 49.3573,
+            "lon": -122.949
+          },
+          {
+            "lat": 49.3597,
+            "lon": -122.948
+          },
+          {
+            "lat": 49.3581,
+            "lon": -122.9532
+          },
+          {
+            "lat": 49.3665,
+            "lon": -122.948
+          }
+        ]
+      }
+    ],
+    "price": {
+      "lines": [
+        {
+          "label": "TransLink, 1 zone each way",
+          "low": 6,
+          "high": 7
+        },
+        {
+          "label": "Resort shuttle from Rupert, return",
+          "low": 15,
+          "high": 15
+        },
+        {
+          "label": "Ski or snowboard rental, if you need it",
+          "low": 65,
+          "high": 65
+        }
+      ],
+      "note": "TransLink fares are Compass card to cash. Lift tickets are sold online and the price changes by date, so they are not included. The rental price is the adult package.",
+      "checked": "2026-12-21"
+    }
+  },
+  {
+    "id": "squamish",
+    "name": "Squamish",
+    "summary": "Granite walls, a gondola with snow trails at the top, and bald eagles along the river in early winter. About an hour up the coast by coach.",
+    "region": "Sea to Sky",
+    "travelMinutes": 75,
+    "travelSummary": "Coach from downtown, about an hour",
+    "travelSteps": [
+      "Book a YVR Skylynx coach from Melville Street, next to Burrard Station. Choose a service that stops in Squamish.",
+      "Ride about an hour to the Squamish Adventure Centre. This stop is by reservation only.",
+      "Plan the last part in town before you go. The gondola and the eagle dyke are not beside the coach stop."
+    ],
+    "nights": 0,
+    "tags": [
+      "CarFree",
+      "DayTrip",
+      "Snow",
+      "Hiking",
+      "Wildlife"
+    ],
+    "seasons": [
+      "Spring",
+      "Summer",
+      "Autumn",
+      "Winter"
+    ],
+    "budget": "Medium",
+    "highlights": [
+      "The Sea to Sky Gondola, with winter walking, snowshoeing and tubing at the summit.",
+      "Bald eagles from the Eagle Run dyke in Brackendale. Numbers are highest in November and December, and many stay into January.",
+      "Shannon Falls, just south of town."
+    ],
+    "tips": [
+      "Until mid January the gondola opens from 9 am to 5 pm, and to 3 pm on December 24 and 25. Online tickets cost less.",
+      "Watch eagles from the dyke only. The park across the river is closed from October 1 to March 31 to protect them.",
+      "Crews are repairing trails at Shannon Falls from December 21 to January 15. The viewing platform stays reachable.",
+      "Drivers need winter tires on Highway 99 from October 1 to March 31."
+    ],
+    "links": [
+      {
+        "label": "YVR Skylynx timetable",
+        "url": "https://yvrskylynx.com/timetable/37"
+      },
+      {
+        "label": "Sea to Sky Gondola: hours and prices",
+        "url": "https://www.seatoskygondola.com/hours-and-prices/"
+      },
+      {
+        "label": "BC Parks: Brackendale Eagles",
+        "url": "https://bcparks.ca/brackendale-eagles-park/"
+      },
+      {
+        "label": "BC Parks: Shannon Falls",
+        "url": "https://bcparks.ca/shannon-falls-park/"
+      }
+    ],
+    "checked": "2026-12-20",
+    "point": {
+      "lat": 49.7015,
+      "lon": -123.1558
+    },
+    "legs": [
+      {
+        "mode": "Walk",
+        "label": "Walk to Melville Street",
+        "minutes": 5,
+        "path": [
+          {
+            "lat": 49.2856,
+            "lon": -123.1115
+          },
+          {
+            "lat": 49.2862,
+            "lon": -123.1203
+          }
+        ]
+      },
+      {
+        "mode": "Bus",
+        "label": "YVR Skylynx coach to Squamish",
+        "minutes": 70,
+        "path": [
+          {
+            "lat": 49.286,
+            "lon": -123.1204
+          },
+          {
+            "lat": 49.2939,
+            "lon": -123.1357
+          },
+          {
+            "lat": 49.3038,
+            "lon": -123.1452
+          },
+          {
+            "lat": 49.3264,
+            "lon": -123.1272
+          },
+          {
+            "lat": 49.3273,
+            "lon": -123.1347
+          },
+          {
+            "lat": 49.338,
+            "lon": -123.1346
+          },
+          {
+            "lat": 49.3388,
+            "lon": -123.1465
+          },
+          {
+            "lat": 49.3431,
+            "lon": -123.1559
+          },
+          {
+            "lat": 49.3447,
+            "lon": -123.1845
+          },
+          {
+            "lat": 49.3473,
+            "lon": -123.1913
+          },
+          {
+            "lat": 49.3462,
+            "lon": -123.2137
+          },
+          {
+            "lat": 49.3492,
+            "lon": -123.2415
+          },
+          {
+            "lat": 49.3524,
+            "lon": -123.2531
+          },
+          {
+            "lat": 49.36,
+            "lon": -123.2553
+          },
+          {
+            "lat": 49.3613,
+            "lon": -123.2716
+          },
+          {
+            "lat": 49.3652,
+            "lon": -123.274
+          },
+          {
+            "lat": 49.425,
+            "lon": -123.2318
+          },
+          {
+            "lat": 49.4622,
+            "lon": -123.2363
+          },
+          {
+            "lat": 49.5257,
+            "lon": -123.2602
+          },
+          {
+            "lat": 49.5526,
+            "lon": -123.2342
+          },
+          {
+            "lat": 49.6067,
+            "lon": -123.2157
+          },
+          {
+            "lat": 49.6097,
+            "lon": -123.2072
+          },
+          {
+            "lat": 49.6411,
+            "lon": -123.2127
+          },
+          {
+            "lat": 49.6723,
+            "lon": -123.1602
+          },
+          {
+            "lat": 49.7073,
+            "lon": -123.1458
+          }
+        ]
+      }
+    ],
+    "price": {
+      "lines": [
+        {
+          "label": "YVR Skylynx coach, return",
+          "low": 42,
+          "high": 46
+        },
+        {
+          "label": "Sea to Sky Gondola, adult",
+          "low": 74,
+          "high": 82
+        }
+      ],
+      "note": "Coach fares are Standard to Flexible return. The gondola costs less online.",
+      "checked": "2026-12-21"
+    }
+  },
+  {
+    "id": "whistler",
+    "name": "Whistler",
+    "summary": "A mountain village you can reach by coach, with skiing until spring and lakes and trails in summer. One night lets you slow down.",
+    "region": "Sea to Sky",
+    "travelMinutes": 135,
+    "travelSummary": "Direct coach from downtown, about 2 hours",
+    "travelSteps": [
+      "Book a YVR Skylynx coach from Melville Street, next to Burrard Station. Morning departures are at 6, 8 and 10 am this winter.",
+      "Ride about two hours to the Gateway Loop, beside the visitor centre.",
+      "Walk from there to the village and the lifts."
+    ],
+    "nights": 1,
+    "tags": [
+      "CarFree",
+      "Snow",
+      "Culture",
+      "Hiking"
+    ],
+    "seasons": [
+      "Summer",
+      "Autumn",
+      "Winter"
+    ],
+    "budget": "Medium",
+    "highlights": [
+      "Skiing and snowboarding on Whistler and Blackcomb. Whistler Mountain is due to close on April 18 and Blackcomb on May 16.",
+      "The Peak 2 Peak Gondola between the two mountains, also open to people who do not ski.",
+      "The Squamish Lil'wat Cultural Centre, where both Nations tell their own stories."
+    ],
+    "tips": [
+      "The cultural centre opens Wednesday to Sunday, 10 am to 5 pm. It is closed December 25, December 26 and January 1.",
+      "Going up for the day works too: the last weekday coach back leaves at 7 pm.",
+      "Book a bed well ahead for weekends and school holidays. Midweek is easier.",
+      "Drivers need winter tires on Highway 99 from October 1 to March 31.",
+      "Whistler is on the shared territory of the Squamish and Lil'wat Nations."
+    ],
+    "links": [
+      {
+        "label": "YVR Skylynx timetable",
+        "url": "https://yvrskylynx.com/timetable/37"
+      },
+      {
+        "label": "Whistler Blackcomb: hours and dates",
+        "url": "https://www.whistlerblackcomb.com/explore-the-resort/about-the-resort/hours-of-operation"
+      },
+      {
+        "label": "Squamish Lil'wat Cultural Centre",
+        "url": "https://slcc.ca/visit/"
+      },
+      {
+        "label": "DriveBC road conditions",
+        "url": "https://www.drivebc.ca/"
+      }
+    ],
+    "checked": "2026-12-20",
+    "point": {
+      "lat": 50.1158,
+      "lon": -122.9564
+    },
+    "legs": [
+      {
+        "mode": "Walk",
+        "label": "Walk to Melville Street",
+        "minutes": 5,
+        "path": [
+          {
+            "lat": 49.2856,
+            "lon": -123.1115
+          },
+          {
+            "lat": 49.2862,
+            "lon": -123.1203
+          }
+        ]
+      },
+      {
+        "mode": "Bus",
+        "label": "YVR Skylynx coach to Whistler",
+        "minutes": 130,
+        "path": [
+          {
+            "lat": 49.286,
+            "lon": -123.1204
+          },
+          {
+            "lat": 49.3038,
+            "lon": -123.1452
+          },
+          {
+            "lat": 49.3264,
+            "lon": -123.1272
+          },
+          {
+            "lat": 49.3273,
+            "lon": -123.1347
+          },
+          {
+            "lat": 49.338,
+            "lon": -123.1346
+          },
+          {
+            "lat": 49.3473,
+            "lon": -123.1913
+          },
+          {
+            "lat": 49.3491,
+            "lon": -123.2413
+          },
+          {
+            "lat": 49.3524,
+            "lon": -123.2531
+          },
+          {
+            "lat": 49.3603,
+            "lon": -123.256
+          },
+          {
+            "lat": 49.3625,
+            "lon": -123.2735
+          },
+          {
+            "lat": 49.425,
+            "lon": -123.2318
+          },
+          {
+            "lat": 49.5257,
+            "lon": -123.2602
+          },
+          {
+            "lat": 49.6097,
+            "lon": -123.2072
+          },
+          {
+            "lat": 49.6411,
+            "lon": -123.2127
+          },
+          {
+            "lat": 49.6719,
+            "lon": -123.1606
+          },
+          {
+            "lat": 49.6974,
+            "lon": -123.1436
+          },
+          {
+            "lat": 49.7748,
+            "lon": -123.1395
+          },
+          {
+            "lat": 49.8109,
+            "lon": -123.1214
+          },
+          {
+            "lat": 49.8673,
+            "lon": -123.1611
+          },
+          {
+            "lat": 49.941,
+            "lon": -123.1678
+          },
+          {
+            "lat": 50.0154,
+            "lon": -123.1233
+          },
+          {
+            "lat": 50.0479,
+            "lon": -123.1263
+          },
+          {
+            "lat": 50.0778,
+            "lon": -123.0858
+          },
+          {
+            "lat": 50.09,
+            "lon": -122.9987
+          },
+          {
+            "lat": 50.1159,
+            "lon": -122.9564
+          }
+        ]
+      }
+    ],
+    "price": {
+      "lines": [
+        {
+          "label": "YVR Skylynx coach, return",
+          "low": 42,
+          "high": 50
+        },
+        {
+          "label": "Bed, 1 night",
+          "low": 45,
+          "high": 150
+        }
+      ],
+      "note": "Coach fares run from Standard return to Express Flexible return. Lift tickets change by date and are not included. Beds are a rough guide only, from a hostel bed or campsite up to half a mid-range room, not a quote.",
+      "checked": "2026-12-21"
+    }
+  },
+  {
+    "id": "victoria",
+    "name": "Victoria",
+    "summary": "The provincial capital, easy to see on foot. The ferry through the Gulf Islands is half the trip.",
+    "region": "Vancouver Island",
+    "travelMinutes": 240,
+    "travelSummary": "One coach that rides the ferry with you, about 4 hours",
+    "travelSteps": [
+      "Book the BC Ferries Connector coach from Pacific Central Station. This winter it leaves at 9:30 am and 3:15 pm.",
+      "Or go by transit: Canada Line to Bridgeport, TransLink bus 620 to Tsawwassen, then walk on board.",
+      "Sail to Swartz Bay, about 95 minutes.",
+      "The coach goes on to downtown Victoria. By transit, take BC Transit bus 70 for about an hour."
+    ],
+    "nights": 1,
+    "tags": [
+      "CarFree",
+      "Culture"
+    ],
+    "seasons": [
+      "Spring",
+      "Summer",
+      "Autumn",
+      "Winter"
+    ],
+    "budget": "Medium",
+    "highlights": [
+      "The Royal BC Museum, open daily from 10 am to 5 pm.",
+      "The Inner Harbour and the streets around it, all on foot.",
+      "Christmas lights at The Butchart Gardens until January 6, from 3 to 9 pm."
+    ],
+    "tips": [
+      "The coach costs from $87 one way with the ferry included. Transit is much cheaper but takes longer.",
+      "The museum costs $32, or $19 for students with ID. It is closed December 25 and January 1.",
+      "On holiday weekends aim for an earlier bus 620 than you need.",
+      "Victoria is on the territory of the Lekwungen-speaking peoples of the Songhees and Xwsepsum Nations."
+    ],
+    "links": [
+      {
+        "label": "BC Ferries: Swartz Bay sailings today",
+        "url": "https://www.bcferries.com/current-conditions-beta/TSA-SWB"
+      },
+      {
+        "label": "BC Ferries: coaches and buses",
+        "url": "https://www.bcferries.com/travel-boarding/coach-bus-shuttle"
+      },
+      {
+        "label": "BC Transit Victoria",
+        "url": "https://www.bctransit.com/victoria/"
+      },
+      {
+        "label": "Royal BC Museum",
+        "url": "https://rbcm.ca/visit"
+      },
+      {
+        "label": "Tourism Victoria",
+        "url": "https://www.tourismvictoria.com/"
+      }
+    ],
+    "checked": "2026-12-20",
+    "point": {
+      "lat": 48.423,
+      "lon": -123.368
+    },
+    "legs": [
+      {
+        "mode": "Train",
+        "label": "SkyTrain to Main Street-Science World",
+        "minutes": 5,
+        "path": [
+          {
+            "lat": 49.286,
+            "lon": -123.1115
+          },
+          {
+            "lat": 49.2794,
+            "lon": -123.1093
+          },
+          {
+            "lat": 49.2732,
+            "lon": -123.1004
+          }
+        ]
+      },
+      {
+        "mode": "Walk",
+        "label": "Walk to Pacific Central Station",
+        "minutes": 5,
+        "path": [
+          {
+            "lat": 49.2732,
+            "lon": -123.1004
+          },
+          {
+            "lat": 49.2737,
+            "lon": -123.0979
+          }
+        ]
+      },
+      {
+        "mode": "Bus",
+        "label": "Connector coach to Tsawwassen",
+        "minutes": 60,
+        "path": [
+          {
+            "lat": 49.2737,
+            "lon": -123.0983
+          },
+          {
+            "lat": 49.2744,
+            "lon": -123.0983
+          },
+          {
+            "lat": 49.2707,
+            "lon": -123.1007
+          },
+          {
+            "lat": 49.263,
+            "lon": -123.0997
+          },
+          {
+            "lat": 49.2583,
+            "lon": -123.0942
+          },
+          {
+            "lat": 49.2576,
+            "lon": -123.0928
+          },
+          {
+            "lat": 49.257,
+            "lon": -123.0904
+          },
+          {
+            "lat": 49.2501,
+            "lon": -123.0761
+          },
+          {
+            "lat": 49.1881,
+            "lon": -123.0776
+          },
+          {
+            "lat": 49.1792,
+            "lon": -123.0749
+          },
+          {
+            "lat": 49.1776,
+            "lon": -123.077
+          },
+          {
+            "lat": 49.1775,
+            "lon": -123.0894
+          },
+          {
+            "lat": 49.1745,
+            "lon": -123.0919
+          },
+          {
+            "lat": 49.1729,
+            "lon": -123.0911
+          },
+          {
+            "lat": 49.1713,
+            "lon": -123.088
+          },
+          {
+            "lat": 49.1695,
+            "lon": -123.0868
+          },
+          {
+            "lat": 49.131,
+            "lon": -123.0867
+          },
+          {
+            "lat": 49.1108,
+            "lon": -123.0623
+          },
+          {
+            "lat": 49.108,
+            "lon": -123.0575
+          },
+          {
+            "lat": 49.0527,
+            "lon": -123.0574
+          },
+          {
+            "lat": 49.0466,
+            "lon": -123.0616
+          },
+          {
+            "lat": 49.0277,
+            "lon": -123.0999
+          },
+          {
+            "lat": 49.0072,
+            "lon": -123.1307
+          },
+          {
+            "lat": 49.0067,
+            "lon": -123.1308
+          },
+          {
+            "lat": 49.0068,
+            "lon": -123.1292
+          },
+          {
+            "lat": 49.0062,
+            "lon": -123.1294
+          }
+        ]
+      },
+      {
+        "mode": "Ferry",
+        "label": "BC Ferries to Swartz Bay",
+        "minutes": 125,
+        "path": [
+          {
+            "lat": 49.0062,
+            "lon": -123.1294
+          },
+          {
+            "lat": 49.0031,
+            "lon": -123.1373
+          },
+          {
+            "lat": 48.8945,
+            "lon": -123.2839
+          },
+          {
+            "lat": 48.879,
+            "lon": -123.2994
+          },
+          {
+            "lat": 48.8672,
+            "lon": -123.3077
+          },
+          {
+            "lat": 48.8613,
+            "lon": -123.3104
+          },
+          {
+            "lat": 48.8591,
+            "lon": -123.3136
+          },
+          {
+            "lat": 48.8584,
+            "lon": -123.3175
+          },
+          {
+            "lat": 48.8592,
+            "lon": -123.3283
+          },
+          {
+            "lat": 48.861,
+            "lon": -123.3392
+          },
+          {
+            "lat": 48.8609,
+            "lon": -123.3428
+          },
+          {
+            "lat": 48.8601,
+            "lon": -123.3465
+          },
+          {
+            "lat": 48.8565,
+            "lon": -123.3515
+          },
+          {
+            "lat": 48.8509,
+            "lon": -123.3548
+          },
+          {
+            "lat": 48.8474,
+            "lon": -123.3557
+          },
+          {
+            "lat": 48.8435,
+            "lon": -123.355
+          },
+          {
+            "lat": 48.8335,
+            "lon": -123.347
+          },
+          {
+            "lat": 48.8279,
+            "lon": -123.3439
+          },
+          {
+            "lat": 48.8106,
+            "lon": -123.3426
+          },
+          {
+            "lat": 48.7851,
+            "lon": -123.3493
+          },
+          {
+            "lat": 48.7707,
+            "lon": -123.3555
+          },
+          {
+            "lat": 48.7374,
+            "lon": -123.3942
+          },
+          {
+            "lat": 48.7214,
+            "lon": -123.4204
+          },
+          {
+            "lat": 48.7111,
+            "lon": -123.4403
+          },
+          {
+            "lat": 48.7086,
+            "lon": -123.4417
+          },
+          {
+            "lat": 48.7063,
+            "lon": -123.4413
+          },
+          {
+            "lat": 48.7039,
+            "lon": -123.4391
+          },
+          {
+            "lat": 48.7001,
+            "lon": -123.4293
+          },
+          {
+            "lat": 48.6946,
+            "lon": -123.4102
+          },
+          {
+            "lat": 48.689,
+            "lon": -123.4108
+          }
+        ]
+      },
+      {
+        "mode": "Bus",
+        "label": "Coach on to downtown Victoria",
+        "minutes": 45,
+        "path": [
+          {
+            "lat": 48.6889,
+            "lon": -123.4107
+          },
+          {
+            "lat": 48.6849,
+            "lon": -123.4108
+          },
+          {
+            "lat": 48.6757,
+            "lon": -123.4278
+          },
+          {
+            "lat": 48.6734,
+            "lon": -123.429
+          },
+          {
+            "lat": 48.6719,
+            "lon": -123.428
+          },
+          {
+            "lat": 48.6623,
+            "lon": -123.4169
+          },
+          {
+            "lat": 48.6459,
+            "lon": -123.4053
+          },
+          {
+            "lat": 48.6292,
+            "lon": -123.4121
+          },
+          {
+            "lat": 48.6211,
+            "lon": -123.4081
+          },
+          {
+            "lat": 48.6057,
+            "lon": -123.3965
+          },
+          {
+            "lat": 48.5973,
+            "lon": -123.3969
+          },
+          {
+            "lat": 48.5861,
+            "lon": -123.4014
+          },
+          {
+            "lat": 48.576,
+            "lon": -123.3977
+          },
+          {
+            "lat": 48.5671,
+            "lon": -123.3989
+          },
+          {
+            "lat": 48.5596,
+            "lon": -123.3947
+          },
+          {
+            "lat": 48.5543,
+            "lon": -123.3929
+          },
+          {
+            "lat": 48.5119,
+            "lon": -123.3839
+          },
+          {
+            "lat": 48.494,
+            "lon": -123.3868
+          },
+          {
+            "lat": 48.4877,
+            "lon": -123.3847
+          },
+          {
+            "lat": 48.4819,
+            "lon": -123.3871
+          },
+          {
+            "lat": 48.4586,
+            "lon": -123.3784
+          },
+          {
+            "lat": 48.4579,
+            "lon": -123.3777
+          },
+          {
+            "lat": 48.4554,
+            "lon": -123.3722
+          },
+          {
+            "lat": 48.4512,
+            "lon": -123.37
+          },
+          {
+            "lat": 48.4492,
+            "lon": -123.3734
+          },
+          {
+            "lat": 48.4393,
+            "lon": -123.3675
+          },
+          {
+            "lat": 48.4284,
+            "lon": -123.3671
+          },
+          {
+            "lat": 48.4244,
+            "lon": -123.3697
+          },
+          {
+            "lat": 48.4233,
+            "lon": -123.3692
+          },
+          {
+            "lat": 48.4229,
+            "lon": -123.3681
+          }
+        ]
+      }
+    ],
+    "price": {
+      "lines": [
+        {
+          "label": "TransLink, 2 zones each way",
+          "low": 8,
+          "high": 10
+        },
+        {
+          "label": "BC Ferries foot passenger, return",
+          "low": 32,
+          "high": 44
+        },
+        {
+          "label": "BC Transit in Victoria, return",
+          "low": 6,
+          "high": 6
+        },
+        {
+          "label": "Bed, 1 night",
+          "low": 45,
+          "high": 110
+        }
+      ],
+      "note": "Priced for the transit route: Canada Line and bus 620, then BC Transit route 70. The coach costs more. TransLink fares are Compass card to cash. BC Ferries fares are from its guide effective December 9, 2026, with the 5% fuel surcharge; the low figure is a Saver fare booked ahead. Beds are a rough guide only, from a hostel bed or campsite up to half a mid-range room, not a quote.",
+      "checked": "2026-12-21"
+    }
+  },
+  {
+    "id": "salt-spring-island",
+    "name": "Salt Spring Island",
+    "summary": "Farms, studios and shoreline trails in the southern Gulf Islands. Go for the market from spring, or for quiet in winter.",
+    "region": "Gulf Islands",
+    "travelMinutes": 300,
+    "travelSummary": "Two ferries by way of Swartz Bay, or a direct sailing on some days",
+    "travelSteps": [
+      "Go to Tsawwassen by car, or by Canada Line and TransLink bus 620 from Bridgeport.",
+      "Check for a BC Ferries sailing to Long Harbour. There are only a few, and the trip time varies with the stops.",
+      "If none fits, sail to Swartz Bay (95 minutes) and change to the Fulford Harbour ferry (35 minutes).",
+      "BC Transit buses meet many sailings: route 4 from Long Harbour and route 2 from Fulford, both to Ganges."
+    ],
+    "nights": 2,
+    "tags": [
+      "CarFree",
+      "Culture",
+      "Hiking",
+      "Beach"
+    ],
+    "seasons": [
+      "Spring",
+      "Summer",
+      "Autumn"
+    ],
+    "budget": "Medium",
+    "highlights": [
+      "The Saturday market in Ganges. In 2026 it ran from April 4 to October 31, so it is closed in winter.",
+      "Ruckle Park, with more than 15 km of trails along the shore and past a working farm.",
+      "Galleries and cafés around the harbour in Ganges."
+    ],
+    "tips": [
+      "Reserve a vehicle spot from Tsawwassen. Fares for Gulf Island bookings are paid in full when you book.",
+      "The Ruckle Park bus does not run in winter. The park is 10 km from Fulford Harbour.",
+      "There are no island buses on December 25 and January 1.",
+      "Water taps at Ruckle Park are off from November 1 to March 15."
+    ],
+    "links": [
+      {
+        "label": "BC Ferries: Fulford Harbour sailings today",
+        "url": "https://www.bcferries.com/current-conditions-beta/SWB-FUL"
+      },
+      {
+        "label": "BC Transit Salt Spring Island",
+        "url": "https://www.bctransit.com/salt-spring-island/"
+      },
+      {
+        "label": "Saturday market dates",
+        "url": "https://saltspringmarket.com/"
+      },
+      {
+        "label": "BC Parks: Ruckle Park",
+        "url": "https://bcparks.ca/ruckle-park/"
+      }
+    ],
+    "checked": "2026-12-20",
+    "point": {
+      "lat": 48.854,
+      "lon": -123.5
+    },
+    "legs": [
+      {
+        "mode": "Train",
+        "label": "Canada Line to Bridgeport",
+        "minutes": 20,
+        "path": [
+          {
+            "lat": 49.286,
+            "lon": -123.1115
+          },
+          {
+            "lat": 49.282,
+            "lon": -123.1189
+          },
+          {
+            "lat": 49.2745,
+            "lon": -123.1219
+          },
+          {
+            "lat": 49.2666,
+            "lon": -123.1157
+          },
+          {
+            "lat": 49.2628,
+            "lon": -123.1145
+          },
+          {
+            "lat": 49.2492,
+            "lon": -123.1159
+          },
+          {
+            "lat": 49.2332,
+            "lon": -123.1166
+          },
+          {
+            "lat": 49.2263,
+            "lon": -123.1161
+          },
+          {
+            "lat": 49.2097,
+            "lon": -123.117
+          },
+          {
+            "lat": 49.1956,
+            "lon": -123.1259
+          }
+        ]
+      },
+      {
+        "mode": "Bus",
+        "label": "Bus 620 to Tsawwassen",
+        "minutes": 35,
+        "path": [
+          {
+            "lat": 49.1957,
+            "lon": -123.1254
+          },
+          {
+            "lat": 49.1938,
+            "lon": -123.1244
+          },
+          {
+            "lat": 49.191,
+            "lon": -123.1245
+          },
+          {
+            "lat": 49.1908,
+            "lon": -123.1182
+          },
+          {
+            "lat": 49.1905,
+            "lon": -123.1168
+          },
+          {
+            "lat": 49.1721,
+            "lon": -123.0891
+          },
+          {
+            "lat": 49.1702,
+            "lon": -123.087
+          },
+          {
+            "lat": 49.131,
+            "lon": -123.0867
+          },
+          {
+            "lat": 49.1298,
+            "lon": -123.0857
+          },
+          {
+            "lat": 49.1108,
+            "lon": -123.0623
+          },
+          {
+            "lat": 49.1102,
+            "lon": -123.0615
+          },
+          {
+            "lat": 49.1086,
+            "lon": -123.0581
+          },
+          {
+            "lat": 49.108,
+            "lon": -123.0575
+          },
+          {
+            "lat": 49.0568,
+            "lon": -123.0572
+          },
+          {
+            "lat": 49.0511,
+            "lon": -123.0578
+          },
+          {
+            "lat": 49.0491,
+            "lon": -123.0589
+          },
+          {
+            "lat": 49.0469,
+            "lon": -123.0611
+          },
+          {
+            "lat": 49.0277,
+            "lon": -123.0999
+          },
+          {
+            "lat": 49.0106,
+            "lon": -123.1244
+          },
+          {
+            "lat": 49.01,
+            "lon": -123.1268
+          },
+          {
+            "lat": 49.0072,
+            "lon": -123.1307
+          },
+          {
+            "lat": 49.0067,
+            "lon": -123.1308
+          },
+          {
+            "lat": 49.0068,
+            "lon": -123.1292
+          },
+          {
+            "lat": 49.0062,
+            "lon": -123.1294
+          }
+        ]
+      },
+      {
+        "mode": "Ferry",
+        "label": "BC Ferries to Swartz Bay",
+        "minutes": 130,
+        "path": [
+          {
+            "lat": 49.0062,
+            "lon": -123.1294
+          },
+          {
+            "lat": 49.0031,
+            "lon": -123.1373
+          },
+          {
+            "lat": 48.8945,
+            "lon": -123.2839
+          },
+          {
+            "lat": 48.879,
+            "lon": -123.2994
+          },
+          {
+            "lat": 48.8672,
+            "lon": -123.3077
+          },
+          {
+            "lat": 48.8613,
+            "lon": -123.3104
+          },
+          {
+            "lat": 48.8591,
+            "lon": -123.3136
+          },
+          {
+            "lat": 48.8584,
+            "lon": -123.3175
+          },
+          {
+            "lat": 48.8592,
+            "lon": -123.3283
+          },
+          {
+            "lat": 48.861,
+            "lon": -123.3392
+          },
+          {
+            "lat": 48.8609,
+            "lon": -123.3428
+          },
+          {
+            "lat": 48.8601,
+            "lon": -123.3465
+          },
+          {
+            "lat": 48.8565,
+            "lon": -123.3515
+          },
+          {
+            "lat": 48.8509,
+            "lon": -123.3548
+          },
+          {
+            "lat": 48.8474,
+            "lon": -123.3557
+          },
+          {
+            "lat": 48.8435,
+            "lon": -123.355
+          },
+          {
+            "lat": 48.8335,
+            "lon": -123.347
+          },
+          {
+            "lat": 48.8279,
+            "lon": -123.3439
+          },
+          {
+            "lat": 48.8106,
+            "lon": -123.3426
+          },
+          {
+            "lat": 48.7851,
+            "lon": -123.3493
+          },
+          {
+            "lat": 48.7707,
+            "lon": -123.3555
+          },
+          {
+            "lat": 48.7374,
+            "lon": -123.3942
+          },
+          {
+            "lat": 48.7214,
+            "lon": -123.4204
+          },
+          {
+            "lat": 48.7111,
+            "lon": -123.4403
+          },
+          {
+            "lat": 48.7086,
+            "lon": -123.4417
+          },
+          {
+            "lat": 48.7063,
+            "lon": -123.4413
+          },
+          {
+            "lat": 48.7039,
+            "lon": -123.4391
+          },
+          {
+            "lat": 48.7001,
+            "lon": -123.4293
+          },
+          {
+            "lat": 48.6946,
+            "lon": -123.4102
+          },
+          {
+            "lat": 48.689,
+            "lon": -123.4108
+          }
+        ]
+      },
+      {
+        "mode": "Ferry",
+        "label": "BC Ferries to Fulford Harbour",
+        "minutes": 90,
+        "path": [
+          {
+            "lat": 48.689,
+            "lon": -123.4108
+          },
+          {
+            "lat": 48.6946,
+            "lon": -123.4102
+          },
+          {
+            "lat": 48.6967,
+            "lon": -123.4071
+          },
+          {
+            "lat": 48.6994,
+            "lon": -123.4053
+          },
+          {
+            "lat": 48.7016,
+            "lon": -123.4027
+          },
+          {
+            "lat": 48.7031,
+            "lon": -123.4019
+          },
+          {
+            "lat": 48.7048,
+            "lon": -123.4016
+          },
+          {
+            "lat": 48.7075,
+            "lon": -123.4018
+          },
+          {
+            "lat": 48.7104,
+            "lon": -123.4027
+          },
+          {
+            "lat": 48.7139,
+            "lon": -123.4053
+          },
+          {
+            "lat": 48.7181,
+            "lon": -123.4079
+          },
+          {
+            "lat": 48.7365,
+            "lon": -123.4202
+          },
+          {
+            "lat": 48.7435,
+            "lon": -123.4253
+          },
+          {
+            "lat": 48.7463,
+            "lon": -123.4277
+          },
+          {
+            "lat": 48.7489,
+            "lon": -123.4304
+          },
+          {
+            "lat": 48.768,
+            "lon": -123.453
+          },
+          {
+            "lat": 48.7687,
+            "lon": -123.4531
+          },
+          {
+            "lat": 48.7692,
+            "lon": -123.4525
+          },
+          {
+            "lat": 48.7694,
+            "lon": -123.4518
+          },
+          {
+            "lat": 48.7694,
+            "lon": -123.4511
+          }
+        ]
+      },
+      {
+        "mode": "Bus",
+        "label": "BC Transit route 2 to Ganges",
+        "minutes": 25,
+        "path": [
+          {
+            "lat": 48.7694,
+            "lon": -123.4511
+          },
+          {
+            "lat": 48.7698,
+            "lon": -123.449
+          },
+          {
+            "lat": 48.7714,
+            "lon": -123.4496
+          },
+          {
+            "lat": 48.7712,
+            "lon": -123.453
+          },
+          {
+            "lat": 48.772,
+            "lon": -123.4587
+          },
+          {
+            "lat": 48.7726,
+            "lon": -123.4607
+          },
+          {
+            "lat": 48.7714,
+            "lon": -123.4625
+          },
+          {
+            "lat": 48.7737,
+            "lon": -123.4716
+          },
+          {
+            "lat": 48.7749,
+            "lon": -123.4744
+          },
+          {
+            "lat": 48.7768,
+            "lon": -123.4767
+          },
+          {
+            "lat": 48.778,
+            "lon": -123.4813
+          },
+          {
+            "lat": 48.7808,
+            "lon": -123.4867
+          },
+          {
+            "lat": 48.7813,
+            "lon": -123.489
+          },
+          {
+            "lat": 48.7824,
+            "lon": -123.4913
+          },
+          {
+            "lat": 48.7875,
+            "lon": -123.4994
+          },
+          {
+            "lat": 48.7949,
+            "lon": -123.495
+          },
+          {
+            "lat": 48.7969,
+            "lon": -123.4902
+          },
+          {
+            "lat": 48.7969,
+            "lon": -123.483
+          },
+          {
+            "lat": 48.7977,
+            "lon": -123.4803
+          },
+          {
+            "lat": 48.8095,
+            "lon": -123.4784
+          },
+          {
+            "lat": 48.8184,
+            "lon": -123.4834
+          },
+          {
+            "lat": 48.8252,
+            "lon": -123.476
+          },
+          {
+            "lat": 48.8296,
+            "lon": -123.4782
+          },
+          {
+            "lat": 48.8328,
+            "lon": -123.4842
+          },
+          {
+            "lat": 48.8402,
+            "lon": -123.4947
+          },
+          {
+            "lat": 48.8493,
+            "lon": -123.5019
+          },
+          {
+            "lat": 48.8523,
+            "lon": -123.4994
+          },
+          {
+            "lat": 48.854,
+            "lon": -123.5003
+          }
+        ]
+      }
+    ],
+    "price": {
+      "lines": [
+        {
+          "label": "TransLink, 2 zones each way",
+          "low": 8,
+          "high": 10
+        },
+        {
+          "label": "BC Ferries foot passenger, return",
+          "low": 33,
+          "high": 57
+        },
+        {
+          "label": "Salt Spring bus, return",
+          "low": 5,
+          "high": 6
+        },
+        {
+          "label": "Bed, 2 nights",
+          "low": 100,
+          "high": 240
+        }
+      ],
+      "note": "TransLink fares are Compass card to cash. The low ferry figure is the Thru Fare by way of Swartz Bay; the high one buys each ferry separately, with the 5% fuel surcharge. Beds are a rough guide only, from a hostel bed or campsite up to half a mid-range room, not a quote.",
+      "checked": "2026-12-21"
+    }
+  },
+  {
+    "id": "galiano-island",
+    "name": "Galiano Island",
+    "summary": "The Gulf Island nearest to Vancouver, long and thin, with ridge walks and white shell beaches. Quiet, with few services.",
+    "region": "Gulf Islands",
+    "travelMinutes": 180,
+    "travelSummary": "Ferry from Tsawwassen to Sturdies Bay",
+    "travelSteps": [
+      "Drive to Tsawwassen, or take the Canada Line and TransLink bus 620 from Bridgeport.",
+      "Take the BC Ferries sailing for the Southern Gulf Islands and get off at Sturdies Bay. The time varies, because the ferry may stop at other islands first.",
+      "Montague Harbour is about 10 km from the dock. A car or an electric bike makes the island much easier."
+    ],
+    "nights": 1,
+    "tags": [
+      "Hiking",
+      "Beach",
+      "Wildlife"
+    ],
+    "seasons": [
+      "Spring",
+      "Summer",
+      "Autumn"
+    ],
+    "budget": "Medium",
+    "highlights": [
+      "Bodega Ridge and Mount Galiano, for views across the islands.",
+      "White shell beaches at Montague Harbour, part of a midden more than 3,000 years old.",
+      "Bluffs Park, looked after by islanders since 1948."
+    ],
+    "tips": [
+      "Only a few ferries run each day in winter. Plan the return first and reserve if you bring a car.",
+      "Do not dig in the shell banks or take shells. Middens are protected by law.",
+      "At Montague Harbour the southern lagoon trail is closed because the bank is unstable. Use the northern route to Gray Peninsula.",
+      "Call ahead in winter to check which places to eat are open."
+    ],
+    "links": [
+      {
+        "label": "BC Ferries: departures from Tsawwassen",
+        "url": "https://www.bcferries.com/current-conditions/departures?terminalCode=TSA"
+      },
+      {
+        "label": "BC Ferries: Gulf Islands ideas",
+        "url": "https://www.bcferries.com/trip-planning/sail-and-drive/gulf-islands"
+      },
+      {
+        "label": "BC Parks: Montague Harbour",
+        "url": "https://bcparks.ca/montague-harbour-marine-park/"
+      },
+      {
+        "label": "Galiano Chamber of Commerce",
+        "url": "https://galianoisland.com/"
+      }
+    ],
+    "checked": "2026-12-20",
+    "point": {
+      "lat": 48.8766,
+      "lon": -123.3149
+    },
+    "legs": [
+      {
+        "mode": "Train",
+        "label": "Canada Line to Bridgeport",
+        "minutes": 20,
+        "path": [
+          {
+            "lat": 49.286,
+            "lon": -123.1115
+          },
+          {
+            "lat": 49.282,
+            "lon": -123.1189
+          },
+          {
+            "lat": 49.2745,
+            "lon": -123.1219
+          },
+          {
+            "lat": 49.2666,
+            "lon": -123.1157
+          },
+          {
+            "lat": 49.2628,
+            "lon": -123.1145
+          },
+          {
+            "lat": 49.2492,
+            "lon": -123.1159
+          },
+          {
+            "lat": 49.2332,
+            "lon": -123.1166
+          },
+          {
+            "lat": 49.2263,
+            "lon": -123.1161
+          },
+          {
+            "lat": 49.2097,
+            "lon": -123.117
+          },
+          {
+            "lat": 49.1956,
+            "lon": -123.1259
+          }
+        ]
+      },
+      {
+        "mode": "Bus",
+        "label": "Bus 620 to Tsawwassen",
+        "minutes": 35,
+        "path": [
+          {
+            "lat": 49.1957,
+            "lon": -123.1254
+          },
+          {
+            "lat": 49.1938,
+            "lon": -123.1244
+          },
+          {
+            "lat": 49.191,
+            "lon": -123.1245
+          },
+          {
+            "lat": 49.1908,
+            "lon": -123.1182
+          },
+          {
+            "lat": 49.1905,
+            "lon": -123.1168
+          },
+          {
+            "lat": 49.1721,
+            "lon": -123.0891
+          },
+          {
+            "lat": 49.1702,
+            "lon": -123.087
+          },
+          {
+            "lat": 49.131,
+            "lon": -123.0867
+          },
+          {
+            "lat": 49.1298,
+            "lon": -123.0857
+          },
+          {
+            "lat": 49.1108,
+            "lon": -123.0623
+          },
+          {
+            "lat": 49.1102,
+            "lon": -123.0615
+          },
+          {
+            "lat": 49.1086,
+            "lon": -123.0581
+          },
+          {
+            "lat": 49.108,
+            "lon": -123.0575
+          },
+          {
+            "lat": 49.0568,
+            "lon": -123.0572
+          },
+          {
+            "lat": 49.0511,
+            "lon": -123.0578
+          },
+          {
+            "lat": 49.0491,
+            "lon": -123.0589
+          },
+          {
+            "lat": 49.0469,
+            "lon": -123.0611
+          },
+          {
+            "lat": 49.0277,
+            "lon": -123.0999
+          },
+          {
+            "lat": 49.0106,
+            "lon": -123.1244
+          },
+          {
+            "lat": 49.01,
+            "lon": -123.1268
+          },
+          {
+            "lat": 49.0072,
+            "lon": -123.1307
+          },
+          {
+            "lat": 49.0067,
+            "lon": -123.1308
+          },
+          {
+            "lat": 49.0068,
+            "lon": -123.1292
+          },
+          {
+            "lat": 49.0062,
+            "lon": -123.1294
+          }
+        ]
+      },
+      {
+        "mode": "Ferry",
+        "label": "BC Ferries to Sturdies Bay",
+        "minutes": 125,
+        "path": [
+          {
+            "lat": 49.0062,
+            "lon": -123.1294
+          },
+          {
+            "lat": 49.0041,
+            "lon": -123.1297
+          },
+          {
+            "lat": 49.0033,
+            "lon": -123.1313
+          },
+          {
+            "lat": 48.8943,
+            "lon": -123.2836
+          },
+          {
+            "lat": 48.8761,
+            "lon": -123.302
+          },
+          {
+            "lat": 48.8755,
+            "lon": -123.3029
+          },
+          {
+            "lat": 48.875,
+            "lon": -123.3041
+          },
+          {
+            "lat": 48.8747,
+            "lon": -123.3055
+          },
+          {
+            "lat": 48.8745,
+            "lon": -123.3071
+          },
+          {
+            "lat": 48.8749,
+            "lon": -123.3087
+          },
+          {
+            "lat": 48.8755,
+            "lon": -123.3103
+          },
+          {
+            "lat": 48.8766,
+            "lon": -123.3149
+          }
+        ]
+      }
+    ],
+    "price": {
+      "lines": [
+        {
+          "label": "TransLink, 2 zones each way",
+          "low": 8,
+          "high": 10
+        },
+        {
+          "label": "BC Ferries foot passenger, return",
+          "low": 32,
+          "high": 32
+        },
+        {
+          "label": "Bed, 1 night",
+          "low": 50,
+          "high": 130
+        }
+      ],
+      "note": "Priced on foot. TransLink fares are Compass card to cash. The ferry is $20 out and $10.30 back, plus the 5% fuel surcharge. A car on board adds a vehicle fare. Beds are a rough guide only, from a hostel bed or campsite up to half a mid-range room, not a quote.",
+      "checked": "2026-12-21"
+    }
+  },
+  {
+    "id": "sunshine-coast",
+    "name": "Sunshine Coast",
+    "summary": "A string of small seaside towns reached by one short ferry. Stay in Gibsons or Sechelt and walk to the tidal rapids at Skookumchuck.",
+    "region": "Sunshine Coast",
+    "travelMinutes": 150,
+    "travelSummary": "Bus, a 40 minute ferry, then a local bus to Gibsons",
+    "travelSteps": [
+      "Take TransLink bus 257 from downtown to Horseshoe Bay.",
+      "Sail with BC Ferries to Langdale, about 40 minutes.",
+      "Take BC Transit route 90 or route 1 from the terminal to Gibsons, Roberts Creek or Sechelt. Both are timed around the ferry.",
+      "Bring a car if you want to reach Skookumchuck. It is past Sechelt, near Egmont."
+    ],
+    "nights": 1,
+    "tags": [
+      "CarFree",
+      "Beach",
+      "Hiking",
+      "Culture"
+    ],
+    "seasons": [
+      "Spring",
+      "Summer",
+      "Autumn",
+      "Winter"
+    ],
+    "budget": "Medium",
+    "highlights": [
+      "The harbour and lower village in Gibsons.",
+      "Skookumchuck Narrows, where the tide turns into rapids. The walk is flat, about an hour each way.",
+      "Roberts Creek, a small community known for its artists."
+    ],
+    "tips": [
+      "Pick your day by the tide table for Skookumchuck. At the wrong hour the water is calm.",
+      "Between February 3 and 23 work at the Langdale dock changes the schedule. Drivers should reserve.",
+      "Route 90 runs every 30 minutes on weekdays from 6 am to 6 pm. Check the weekend times.",
+      "You are on the territories of the shíshálh and Squamish Nations."
+    ],
+    "links": [
+      {
+        "label": "BC Ferries: Langdale sailings today",
+        "url": "https://www.bcferries.com/current-conditions-beta/HSB-LNG"
+      },
+      {
+        "label": "BC Transit Sunshine Coast",
+        "url": "https://www.bctransit.com/sunshine-coast/"
+      },
+      {
+        "label": "Skookumchuck: best viewing times",
+        "url": "https://www.sunshinecoastcanada.com/things-to-do/hidden-gems/skookumchuck-narrows/"
+      },
+      {
+        "label": "BC Parks: Skookumchuck Narrows",
+        "url": "https://bcparks.ca/skookumchuck-narrows-park/"
+      }
+    ],
+    "checked": "2026-12-20",
+    "point": {
+      "lat": 49.3995,
+      "lon": -123.506
+    },
+    "legs": [
+      {
+        "mode": "Bus",
+        "label": "Bus 257 to Horseshoe Bay",
+        "minutes": 50,
+        "path": [
+          {
+            "lat": 49.2855,
+            "lon": -123.1112
+          },
+          {
+            "lat": 49.285,
+            "lon": -123.1114
+          },
+          {
+            "lat": 49.2877,
+            "lon": -123.1161
+          },
+          {
+            "lat": 49.2875,
+            "lon": -123.1204
+          },
+          {
+            "lat": 49.2904,
+            "lon": -123.1304
+          },
+          {
+            "lat": 49.3031,
+            "lon": -123.145
+          },
+          {
+            "lat": 49.3099,
+            "lon": -123.1436
+          },
+          {
+            "lat": 49.3264,
+            "lon": -123.1272
+          },
+          {
+            "lat": 49.3273,
+            "lon": -123.1347
+          },
+          {
+            "lat": 49.338,
+            "lon": -123.1346
+          },
+          {
+            "lat": 49.3388,
+            "lon": -123.1465
+          },
+          {
+            "lat": 49.3431,
+            "lon": -123.1559
+          },
+          {
+            "lat": 49.3447,
+            "lon": -123.1845
+          },
+          {
+            "lat": 49.3472,
+            "lon": -123.1911
+          },
+          {
+            "lat": 49.3465,
+            "lon": -123.2186
+          },
+          {
+            "lat": 49.3489,
+            "lon": -123.2306
+          },
+          {
+            "lat": 49.3491,
+            "lon": -123.2413
+          },
+          {
+            "lat": 49.351,
+            "lon": -123.2465
+          },
+          {
+            "lat": 49.3516,
+            "lon": -123.2514
+          },
+          {
+            "lat": 49.3602,
+            "lon": -123.2557
+          },
+          {
+            "lat": 49.3619,
+            "lon": -123.2618
+          },
+          {
+            "lat": 49.3609,
+            "lon": -123.2716
+          },
+          {
+            "lat": 49.3622,
+            "lon": -123.2755
+          },
+          {
+            "lat": 49.3757,
+            "lon": -123.2716
+          }
+        ]
+      },
+      {
+        "mode": "Ferry",
+        "label": "BC Ferries to Langdale",
+        "minutes": 80,
+        "path": [
+          {
+            "lat": 49.3757,
+            "lon": -123.2718
+          },
+          {
+            "lat": 49.3802,
+            "lon": -123.2713
+          },
+          {
+            "lat": 49.3822,
+            "lon": -123.2704
+          },
+          {
+            "lat": 49.3837,
+            "lon": -123.2702
+          },
+          {
+            "lat": 49.386,
+            "lon": -123.2711
+          },
+          {
+            "lat": 49.4159,
+            "lon": -123.2961
+          },
+          {
+            "lat": 49.4179,
+            "lon": -123.2983
+          },
+          {
+            "lat": 49.4197,
+            "lon": -123.3008
+          },
+          {
+            "lat": 49.4209,
+            "lon": -123.304
+          },
+          {
+            "lat": 49.4219,
+            "lon": -123.3073
+          },
+          {
+            "lat": 49.4225,
+            "lon": -123.3112
+          },
+          {
+            "lat": 49.4232,
+            "lon": -123.3218
+          },
+          {
+            "lat": 49.4264,
+            "lon": -123.4358
+          },
+          {
+            "lat": 49.4266,
+            "lon": -123.4433
+          },
+          {
+            "lat": 49.4274,
+            "lon": -123.4496
+          },
+          {
+            "lat": 49.4285,
+            "lon": -123.4545
+          },
+          {
+            "lat": 49.4306,
+            "lon": -123.4583
+          },
+          {
+            "lat": 49.4356,
+            "lon": -123.4634
+          },
+          {
+            "lat": 49.4366,
+            "lon": -123.4651
+          },
+          {
+            "lat": 49.4369,
+            "lon": -123.4676
+          },
+          {
+            "lat": 49.4367,
+            "lon": -123.4693
+          },
+          {
+            "lat": 49.4358,
+            "lon": -123.4707
+          },
+          {
+            "lat": 49.435,
+            "lon": -123.4715
+          },
+          {
+            "lat": 49.4336,
+            "lon": -123.472
+          },
+          {
+            "lat": 49.4339,
+            "lon": -123.4723
+          }
+        ]
+      },
+      {
+        "mode": "Bus",
+        "label": "BC Transit to Gibsons",
+        "minutes": 20,
+        "path": [
+          {
+            "lat": 49.4338,
+            "lon": -123.472
+          },
+          {
+            "lat": 49.4333,
+            "lon": -123.4724
+          },
+          {
+            "lat": 49.4334,
+            "lon": -123.4765
+          },
+          {
+            "lat": 49.4336,
+            "lon": -123.477
+          },
+          {
+            "lat": 49.4338,
+            "lon": -123.4776
+          },
+          {
+            "lat": 49.4341,
+            "lon": -123.4784
+          },
+          {
+            "lat": 49.4344,
+            "lon": -123.4791
+          },
+          {
+            "lat": 49.4293,
+            "lon": -123.4801
+          },
+          {
+            "lat": 49.4251,
+            "lon": -123.4831
+          },
+          {
+            "lat": 49.4227,
+            "lon": -123.4835
+          },
+          {
+            "lat": 49.4209,
+            "lon": -123.4834
+          },
+          {
+            "lat": 49.4202,
+            "lon": -123.4838
+          },
+          {
+            "lat": 49.4192,
+            "lon": -123.4849
+          },
+          {
+            "lat": 49.4147,
+            "lon": -123.4917
+          },
+          {
+            "lat": 49.4135,
+            "lon": -123.493
+          },
+          {
+            "lat": 49.4125,
+            "lon": -123.4959
+          },
+          {
+            "lat": 49.412,
+            "lon": -123.4967
+          },
+          {
+            "lat": 49.4112,
+            "lon": -123.4973
+          },
+          {
+            "lat": 49.4093,
+            "lon": -123.498
+          },
+          {
+            "lat": 49.4072,
+            "lon": -123.4996
+          },
+          {
+            "lat": 49.4055,
+            "lon": -123.5017
+          },
+          {
+            "lat": 49.4026,
+            "lon": -123.5041
+          },
+          {
+            "lat": 49.4019,
+            "lon": -123.505
+          },
+          {
+            "lat": 49.4018,
+            "lon": -123.5054
+          },
+          {
+            "lat": 49.402,
+            "lon": -123.5057
+          },
+          {
+            "lat": 49.401,
+            "lon": -123.5074
+          },
+          {
+            "lat": 49.3997,
+            "lon": -123.5089
+          },
+          {
+            "lat": 49.3997,
+            "lon": -123.5076
+          }
+        ]
+      }
+    ],
+    "price": {
+      "lines": [
+        {
+          "label": "TransLink bus, 1 zone each way",
+          "low": 6,
+          "high": 7
+        },
+        {
+          "label": "BC Ferries foot passenger, return",
+          "low": 9,
+          "high": 17
+        },
+        {
+          "label": "Sunshine Coast bus, return",
+          "low": 4,
+          "high": 4
+        },
+        {
+          "label": "Bed, 1 night",
+          "low": 45,
+          "high": 110
+        }
+      ],
+      "note": "TransLink fares are Compass card to cash. The ferry is paid once at Horseshoe Bay; the trip back is free. The low figure is a Saver fare, with the 5% fuel surcharge. Beds are a rough guide only, from a hostel bed or campsite up to half a mid-range room, not a quote.",
+      "checked": "2026-12-21"
+    }
+  },
+  {
+    "id": "harrison-hot-springs",
+    "name": "Harrison Hot Springs",
+    "summary": "A lakeside village in the Fraser Valley with hot mineral pools and winter eagles. Check pool access first, because the public pool has been closed.",
+    "region": "Fraser Valley",
+    "travelMinutes": 110,
+    "travelSummary": "About 90 minutes by car, longer in traffic",
+    "travelSteps": [
+      "Drive Highway 1 east past Chilliwack to Exit 135, then follow the signs.",
+      "Without a car, take the 66 Fraser Valley Express from Lougheed Station to downtown Chilliwack.",
+      "Change there to BC Transit route 71 for Harrison. It runs only a few times a day, and not on most holidays."
+    ],
+    "nights": 1,
+    "tags": [
+      "Wildlife",
+      "Beach"
+    ],
+    "seasons": [
+      "Spring",
+      "Summer",
+      "Autumn",
+      "Winter"
+    ],
+    "budget": "Medium",
+    "highlights": [
+      "Five mineral pools at the Harrison Hot Springs Resort, for overnight guests.",
+      "Lights by the Lake, a free display along the waterfront until January 11.",
+      "Bald eagles and a salmon channel on the trail at Sandpiper Resort."
+    ],
+    "tips": [
+      "The public mineral pool closed for renovation in spring 2026. We found no reopening date. Call 604-796-2244, extension 5, before you travel.",
+      "The resort pools are for registered guests. Ask the resort if it is letting day visitors in while the public pool is closed.",
+      "Some restaurants shut in winter.",
+      "The Harrison River is in the territory of the Sts'ailes, among other First Nations."
+    ],
+    "links": [
+      {
+        "label": "Tourism Harrison: the hot springs",
+        "url": "https://tourismharrison.com/explore/harrison-river-valley/our-region/our-hot-springs/"
+      },
+      {
+        "label": "Tourism Harrison: getting here",
+        "url": "https://tourismharrison.com/plan/getting-here/"
+      },
+      {
+        "label": "Harrison Hot Springs Resort: questions",
+        "url": "https://www.harrisonresort.com/faq"
+      },
+      {
+        "label": "BC Transit Agassiz-Harrison",
+        "url": "https://www.bctransit.com/agassiz-harrison/"
+      }
+    ],
+    "checked": "2026-12-20",
+    "point": {
+      "lat": 49.2992,
+      "lon": -121.7846
+    },
+    "legs": [
+      {
+        "mode": "Car",
+        "label": "Drive Highway 1 and Highway 9",
+        "minutes": 110,
+        "path": [
+          {
+            "lat": 49.2855,
+            "lon": -123.1112
+          },
+          {
+            "lat": 49.2824,
+            "lon": -123.1036
+          },
+          {
+            "lat": 49.2811,
+            "lon": -123.032
+          },
+          {
+            "lat": 49.2581,
+            "lon": -123.0195
+          },
+          {
+            "lat": 49.2571,
+            "lon": -122.9819
+          },
+          {
+            "lat": 49.2431,
+            "lon": -122.9668
+          },
+          {
+            "lat": 49.2375,
+            "lon": -122.947
+          },
+          {
+            "lat": 49.2367,
+            "lon": -122.9272
+          },
+          {
+            "lat": 49.246,
+            "lon": -122.9038
+          },
+          {
+            "lat": 49.2344,
+            "lon": -122.8782
+          },
+          {
+            "lat": 49.227,
+            "lon": -122.8204
+          },
+          {
+            "lat": 49.1951,
+            "lon": -122.7896
+          },
+          {
+            "lat": 49.1502,
+            "lon": -122.6174
+          },
+          {
+            "lat": 49.0565,
+            "lon": -122.3784
+          },
+          {
+            "lat": 49.0371,
+            "lon": -122.3364
+          },
+          {
+            "lat": 49.0332,
+            "lon": -122.2427
+          },
+          {
+            "lat": 49.0607,
+            "lon": -122.1713
+          },
+          {
+            "lat": 49.1365,
+            "lon": -122.0714
+          },
+          {
+            "lat": 49.1444,
+            "lon": -122.0188
+          },
+          {
+            "lat": 49.1437,
+            "lon": -121.9669
+          },
+          {
+            "lat": 49.1551,
+            "lon": -121.9194
+          },
+          {
+            "lat": 49.1549,
+            "lon": -121.8239
+          },
+          {
+            "lat": 49.1799,
+            "lon": -121.7595
+          },
+          {
+            "lat": 49.1958,
+            "lon": -121.7783
+          },
+          {
+            "lat": 49.2382,
+            "lon": -121.7616
+          },
+          {
+            "lat": 49.2469,
+            "lon": -121.7771
+          },
+          {
+            "lat": 49.2475,
+            "lon": -121.7831
+          },
+          {
+            "lat": 49.2992,
+            "lon": -121.7843
+          }
+        ]
+      }
+    ],
+    "price": {
+      "lines": [
+        {
+          "label": "Car share for 2 days, half each",
+          "low": 100,
+          "high": 150
+        },
+        {
+          "label": "Bed, 1 night",
+          "low": 60,
+          "high": 130
+        }
+      ],
+      "note": "The car is a rough guide based on the Modo Day Tripper rate of $100 a day, split by two; a rental, fuel or extra kilometres can cost more. Beds are a rough guide only, from a hostel bed or campsite up to half a mid-range room, not a quote.",
+      "checked": "2026-12-21"
+    }
+  },
+  {
+    "id": "manning-park",
+    "name": "Manning Park",
+    "summary": "Dry mountain snow, ski trails through the forest and no phone signal. In summer the same valley has lakes and flower meadows.",
+    "region": "Cascade Mountains",
+    "travelMinutes": 180,
+    "travelSummary": "About 3 hours by car on Highways 1 and 3",
+    "travelSteps": [
+      "Drive Highway 1 east to Hope and fill up there.",
+      "Take Highway 3 for 68 km to the centre of the park.",
+      "Check DriveBC before you leave Hope. The road climbs and weather changes fast.",
+      "We could not confirm a regular bus. Ask the resort about current shuttles if you do not drive."
+    ],
+    "nights": 2,
+    "tags": [
+      "Snow",
+      "Hiking",
+      "Wildlife"
+    ],
+    "seasons": [
+      "Summer",
+      "Autumn",
+      "Winter"
+    ],
+    "budget": "High",
+    "highlights": [
+      "Downhill runs and a Nordic trail network, both open since December 19.",
+      "Guided evening snowshoe tours with a fire at the end.",
+      "Lightning Lake in summer, for swimming and canoes.",
+      "Alpine flowers from about mid July to mid August."
+    ],
+    "tips": [
+      "Winter tires are required on Highway 3 from October 1 to April 30, a month longer than on the coast.",
+      "Lifts run from 9:30 am to 4 pm. The Nordic Centre is open from 8:30 am to 6 pm and rents snowshoes.",
+      "The outdoor rink was closed on December 20. Check before you pack skates.",
+      "Blackwall Road to the alpine meadows and the visitor centre are closed for winter.",
+      "Download maps and bookings first. There is no cell service in the park."
+    ],
+    "links": [
+      {
+        "label": "Manning Park Resort: hours",
+        "url": "https://manningpark.com/hours-of-operation/"
+      },
+      {
+        "label": "Manning Park Resort",
+        "url": "https://manningpark.com/"
+      },
+      {
+        "label": "BC Parks: E.C. Manning Park",
+        "url": "https://bcparks.ca/ec-manning-park/"
+      },
+      {
+        "label": "DriveBC road conditions",
+        "url": "https://www.drivebc.ca/"
+      }
+    ],
+    "checked": "2026-12-20",
+    "point": {
+      "lat": 49.0638,
+      "lon": -120.786
+    },
+    "legs": [
+      {
+        "mode": "Car",
+        "label": "Drive Highways 1 and 3",
+        "minutes": 180,
+        "path": [
+          {
+            "lat": 49.2855,
+            "lon": -123.1112
+          },
+          {
+            "lat": 49.2811,
+            "lon": -123.032
+          },
+          {
+            "lat": 49.2581,
+            "lon": -123.0195
+          },
+          {
+            "lat": 49.2571,
+            "lon": -122.9819
+          },
+          {
+            "lat": 49.2375,
+            "lon": -122.947
+          },
+          {
+            "lat": 49.246,
+            "lon": -122.9038
+          },
+          {
+            "lat": 49.2344,
+            "lon": -122.8782
+          },
+          {
+            "lat": 49.227,
+            "lon": -122.8204
+          },
+          {
+            "lat": 49.1951,
+            "lon": -122.7896
+          },
+          {
+            "lat": 49.1502,
+            "lon": -122.6174
+          },
+          {
+            "lat": 49.0371,
+            "lon": -122.3364
+          },
+          {
+            "lat": 49.0333,
+            "lon": -122.2397
+          },
+          {
+            "lat": 49.1365,
+            "lon": -122.0714
+          },
+          {
+            "lat": 49.1607,
+            "lon": -121.798
+          },
+          {
+            "lat": 49.2166,
+            "lon": -121.693
+          },
+          {
+            "lat": 49.2895,
+            "lon": -121.6681
+          },
+          {
+            "lat": 49.3612,
+            "lon": -121.5666
+          },
+          {
+            "lat": 49.3733,
+            "lon": -121.4395
+          },
+          {
+            "lat": 49.3635,
+            "lon": -121.3476
+          },
+          {
+            "lat": 49.3385,
+            "lon": -121.3011
+          },
+          {
+            "lat": 49.282,
+            "lon": -121.247
+          },
+          {
+            "lat": 49.2508,
+            "lon": -121.1858
+          },
+          {
+            "lat": 49.2387,
+            "lon": -121.1316
+          },
+          {
+            "lat": 49.2108,
+            "lon": -121.075
+          },
+          {
+            "lat": 49.2293,
+            "lon": -121.0587
+          },
+          {
+            "lat": 49.2007,
+            "lon": -120.984
+          },
+          {
+            "lat": 49.1675,
+            "lon": -120.9508
+          },
+          {
+            "lat": 49.1455,
+            "lon": -120.8908
+          },
+          {
+            "lat": 49.1197,
+            "lon": -120.8741
+          },
+          {
+            "lat": 49.0635,
+            "lon": -120.7863
+          }
+        ]
+      }
+    ],
+    "price": {
+      "lines": [
+        {
+          "label": "Car share for 3 days, half each",
+          "low": 150,
+          "high": 225
+        },
+        {
+          "label": "Bed, 2 nights",
+          "low": 36,
+          "high": 240
+        }
+      ],
+      "note": "The car is a rough guide based on the Modo Day Tripper rate of $100 a day, split by two; a rental, fuel or extra kilometres can cost more. The low bed figure is half a winter campsite at Skyview, $35 a night from the BC Parks fee schedule. Beds are a rough guide only, from a hostel bed or campsite up to half a mid-range room, not a quote. Lift and trail passes are not included.",
+      "checked": "2026-12-21"
+    }
+  },
+  {
+    "id": "joffre-lakes",
+    "name": "Joffre Lakes",
+    "summary": "Three turquoise lakes below a glacier, north of Pemberton. Save it for summer or early autumn, when the trail is clear and passes are released.",
+    "region": "Sea to Sky",
+    "travelMinutes": 190,
+    "travelSummary": "About 3 hours by car past Whistler and Pemberton",
+    "travelSteps": [
+      "Book a day-use pass for each person if your date is in the pass season.",
+      "Drive Highway 99 through Squamish, Whistler and Pemberton.",
+      "Continue up Duffey Lake Road, which is still Highway 99, to the signed parking lot."
+    ],
+    "nights": 1,
+    "tags": [
+      "Hiking"
+    ],
+    "seasons": [
+      "Summer",
+      "Autumn"
+    ],
+    "budget": "Medium",
+    "highlights": [
+      "Lower Joffre Lake, about five minutes on foot from the parking lot.",
+      "Upper Joffre Lake, after about 400 m of climbing.",
+      "The park is also known as Pipi7íyekw and lies in the territories of the Lil'wat Nation and N'Quatqua."
+    ],
+    "tips": [
+      "In 2026 passes were needed from May 11 to October 25. They opened online at 7 am, two days ahead. Dates for 2027 are not out yet.",
+      "The park closes at times so the Nations can spend time on their land. In 2026 that was June 20 to 27 and September 8 to 30. Respect the closure and choose another trail.",
+      "From November to May expect deep winter: snow, avalanche risk and limited parking. Go only with avalanche training, a transceiver, a probe and a shovel.",
+      "Winter tires are required on Highway 99 from October 1 to March 31. Do not park on the highway.",
+      "Dogs are not allowed, and there is no cell service."
+    ],
+    "links": [
+      {
+        "label": "BC Parks: Joffre Lakes Park",
+        "url": "https://bcparks.ca/joffre-lakes-park/"
+      },
+      {
+        "label": "BC Parks: day-use passes",
+        "url": "https://bcparks.ca/reservations/day-use-passes"
+      },
+      {
+        "label": "Avalanche Canada",
+        "url": "https://www.avalanche.ca/"
+      },
+      {
+        "label": "DriveBC road conditions",
+        "url": "https://www.drivebc.ca/"
+      }
+    ],
+    "checked": "2026-12-20",
+    "point": {
+      "lat": 50.3697,
+      "lon": -122.4993
+    },
+    "legs": [
+      {
+        "mode": "Car",
+        "label": "Drive Highway 99",
+        "minutes": 190,
+        "path": [
+          {
+            "lat": 49.2855,
+            "lon": -123.1112
+          },
+          {
+            "lat": 49.2904,
+            "lon": -123.1304
+          },
+          {
+            "lat": 49.3031,
+            "lon": -123.145
+          },
+          {
+            "lat": 49.338,
+            "lon": -123.1346
+          },
+          {
+            "lat": 49.3492,
+            "lon": -123.2415
+          },
+          {
+            "lat": 49.3652,
+            "lon": -123.274
+          },
+          {
+            "lat": 49.425,
+            "lon": -123.2318
+          },
+          {
+            "lat": 49.5257,
+            "lon": -123.2602
+          },
+          {
+            "lat": 49.6411,
+            "lon": -123.2127
+          },
+          {
+            "lat": 49.6723,
+            "lon": -123.1602
+          },
+          {
+            "lat": 49.7335,
+            "lon": -123.1348
+          },
+          {
+            "lat": 49.8109,
+            "lon": -123.1214
+          },
+          {
+            "lat": 49.8673,
+            "lon": -123.1611
+          },
+          {
+            "lat": 49.941,
+            "lon": -123.1678
+          },
+          {
+            "lat": 50.0499,
+            "lon": -123.1253
+          },
+          {
+            "lat": 50.0829,
+            "lon": -123.07
+          },
+          {
+            "lat": 50.0903,
+            "lon": -122.998
+          },
+          {
+            "lat": 50.113,
+            "lon": -122.9595
+          },
+          {
+            "lat": 50.1538,
+            "lon": -122.9608
+          },
+          {
+            "lat": 50.1789,
+            "lon": -122.877
+          },
+          {
+            "lat": 50.274,
+            "lon": -122.8676
+          },
+          {
+            "lat": 50.3163,
+            "lon": -122.8038
+          },
+          {
+            "lat": 50.3164,
+            "lon": -122.7651
+          },
+          {
+            "lat": 50.3112,
+            "lon": -122.7594
+          },
+          {
+            "lat": 50.3089,
+            "lon": -122.7427
+          },
+          {
+            "lat": 50.3197,
+            "lon": -122.6951
+          },
+          {
+            "lat": 50.3083,
+            "lon": -122.6662
+          },
+          {
+            "lat": 50.3073,
+            "lon": -122.6053
+          },
+          {
+            "lat": 50.2999,
+            "lon": -122.5828
+          },
+          {
+            "lat": 50.3697,
+            "lon": -122.4993
+          }
+        ]
+      }
+    ],
+    "price": {
+      "lines": [
+        {
+          "label": "Car share for 2 days, half each",
+          "low": 100,
+          "high": 150
+        },
+        {
+          "label": "Upper Joffre campsite or a motel, 1 night",
+          "low": 25,
+          "high": 100
+        }
+      ],
+      "note": "The car is a rough guide based on the Modo Day Tripper rate of $100 a day, split by two; a rental, fuel or extra kilometres can cost more. Camping at Upper Joffre Lake is $25 per adult a night from the BC Parks fee schedule, plus a booking fee; the high figure is half a motel room in Pemberton, a rough guide. Day-use passes are free.",
+      "checked": "2026-12-21"
+    }
+  },
+  {
+    "id": "cumberland",
+    "name": "Cumberland and the Comox Valley",
+    "summary": "A former coal mining village with forest trails at the end of the street, and a ski mountain up the road. Good for a long weekend.",
+    "region": "Vancouver Island",
+    "travelMinutes": 285,
+    "travelSummary": "Ferry to Nanaimo, then 75 minutes by road",
+    "travelSteps": [
+      "Book your car on the BC Ferries sailing from Horseshoe Bay to Departure Bay. Vehicles must book and pay ahead.",
+      "Sail about 1 hour 45 minutes.",
+      "Drive Highway 19 north for about 75 minutes to Exit 117.",
+      "Without a car, walk on the ferry and book an IslandLink bus from Nanaimo to Courtenay."
+    ],
+    "nights": 2,
+    "tags": [
+      "Snow",
+      "Hiking",
+      "Culture"
+    ],
+    "seasons": [
+      "Spring",
+      "Summer",
+      "Autumn",
+      "Winter"
+    ],
+    "budget": "High",
+    "highlights": [
+      "Forest trails for walking and mountain biking, built and repaired by a local riding club.",
+      "Skiing at Mount Washington. On December 20, 9 of its 10 lifts were open.",
+      "The Cumberland Museum, on the village's mining past, open Tuesday to Saturday."
+    ],
+    "tips": [
+      "Parts of Coal Creek Historic Park and the Community Forest are closed after the autumn floods. Read the village notices first.",
+      "The ski bus stops in Cumberland and Courtenay. A return trip costs $20, and you pay at the mountain.",
+      "The road to Mount Washington requires winter tires, and cars must carry chains.",
+      "You are on the unceded territory of the K'ómoks First Nation."
+    ],
+    "links": [
+      {
+        "label": "BC Ferries: Nanaimo sailings today",
+        "url": "https://www.bcferries.com/current-conditions-beta/HSB-NAN"
+      },
+      {
+        "label": "Village of Cumberland: notices",
+        "url": "https://cumberland.ca/"
+      },
+      {
+        "label": "Experience Comox Valley: getting here",
+        "url": "https://experiencecomoxvalley.ca/discover/visit/getting-here"
+      },
+      {
+        "label": "Mount Washington: ski bus",
+        "url": "https://mountwashington.ca/bus"
+      },
+      {
+        "label": "IslandLink bus",
+        "url": "https://islandlinkbus.com/"
+      }
+    ],
+    "checked": "2026-12-20",
+    "point": {
+      "lat": 49.6185,
+      "lon": -125.032
+    },
+    "legs": [
+      {
+        "mode": "Car",
+        "label": "Drive to Horseshoe Bay",
+        "minutes": 40,
+        "path": [
+          {
+            "lat": 49.2855,
+            "lon": -123.1112
+          },
+          {
+            "lat": 49.285,
+            "lon": -123.1114
+          },
+          {
+            "lat": 49.2877,
+            "lon": -123.1161
+          },
+          {
+            "lat": 49.2875,
+            "lon": -123.1204
+          },
+          {
+            "lat": 49.2904,
+            "lon": -123.1304
+          },
+          {
+            "lat": 49.3031,
+            "lon": -123.145
+          },
+          {
+            "lat": 49.3099,
+            "lon": -123.1436
+          },
+          {
+            "lat": 49.3264,
+            "lon": -123.1272
+          },
+          {
+            "lat": 49.3273,
+            "lon": -123.1347
+          },
+          {
+            "lat": 49.338,
+            "lon": -123.1346
+          },
+          {
+            "lat": 49.3388,
+            "lon": -123.1465
+          },
+          {
+            "lat": 49.3431,
+            "lon": -123.1559
+          },
+          {
+            "lat": 49.3447,
+            "lon": -123.1845
+          },
+          {
+            "lat": 49.3472,
+            "lon": -123.1911
+          },
+          {
+            "lat": 49.3465,
+            "lon": -123.2186
+          },
+          {
+            "lat": 49.3489,
+            "lon": -123.2306
+          },
+          {
+            "lat": 49.3491,
+            "lon": -123.2413
+          },
+          {
+            "lat": 49.351,
+            "lon": -123.2465
+          },
+          {
+            "lat": 49.3516,
+            "lon": -123.2514
+          },
+          {
+            "lat": 49.3602,
+            "lon": -123.2557
+          },
+          {
+            "lat": 49.3619,
+            "lon": -123.2618
+          },
+          {
+            "lat": 49.3609,
+            "lon": -123.2716
+          },
+          {
+            "lat": 49.3622,
+            "lon": -123.2755
+          },
+          {
+            "lat": 49.3757,
+            "lon": -123.2716
+          }
+        ]
+      },
+      {
+        "mode": "Ferry",
+        "label": "BC Ferries to Departure Bay",
+        "minutes": 150,
+        "path": [
+          {
+            "lat": 49.3757,
+            "lon": -123.2718
+          },
+          {
+            "lat": 49.3802,
+            "lon": -123.2713
+          },
+          {
+            "lat": 49.382,
+            "lon": -123.2726
+          },
+          {
+            "lat": 49.3832,
+            "lon": -123.2747
+          },
+          {
+            "lat": 49.3839,
+            "lon": -123.2779
+          },
+          {
+            "lat": 49.384,
+            "lon": -123.2808
+          },
+          {
+            "lat": 49.3837,
+            "lon": -123.2834
+          },
+          {
+            "lat": 49.382,
+            "lon": -123.2901
+          },
+          {
+            "lat": 49.3808,
+            "lon": -123.2935
+          },
+          {
+            "lat": 49.3795,
+            "lon": -123.296
+          },
+          {
+            "lat": 49.3781,
+            "lon": -123.298
+          },
+          {
+            "lat": 49.3724,
+            "lon": -123.3032
+          },
+          {
+            "lat": 49.3404,
+            "lon": -123.3251
+          },
+          {
+            "lat": 49.3338,
+            "lon": -123.3309
+          },
+          {
+            "lat": 49.3279,
+            "lon": -123.3391
+          },
+          {
+            "lat": 49.3245,
+            "lon": -123.3463
+          },
+          {
+            "lat": 49.3212,
+            "lon": -123.355
+          },
+          {
+            "lat": 49.3189,
+            "lon": -123.3636
+          },
+          {
+            "lat": 49.3171,
+            "lon": -123.3727
+          },
+          {
+            "lat": 49.2244,
+            "lon": -123.8856
+          },
+          {
+            "lat": 49.2219,
+            "lon": -123.8961
+          },
+          {
+            "lat": 49.2182,
+            "lon": -123.9078
+          },
+          {
+            "lat": 49.2136,
+            "lon": -123.9205
+          },
+          {
+            "lat": 49.2086,
+            "lon": -123.9324
+          },
+          {
+            "lat": 49.2061,
+            "lon": -123.9399
+          },
+          {
+            "lat": 49.2035,
+            "lon": -123.9485
+          },
+          {
+            "lat": 49.2027,
+            "lon": -123.9502
+          },
+          {
+            "lat": 49.1991,
+            "lon": -123.9541
+          },
+          {
+            "lat": 49.1935,
+            "lon": -123.9554
+          }
+        ]
+      },
+      {
+        "mode": "Car",
+        "label": "Drive Highway 19 to Cumberland",
+        "minutes": 90,
+        "path": [
+          {
+            "lat": 49.1935,
+            "lon": -123.9554
+          },
+          {
+            "lat": 49.1899,
+            "lon": -123.9648
+          },
+          {
+            "lat": 49.2095,
+            "lon": -124.0235
+          },
+          {
+            "lat": 49.2408,
+            "lon": -124.056
+          },
+          {
+            "lat": 49.2522,
+            "lon": -124.1127
+          },
+          {
+            "lat": 49.2532,
+            "lon": -124.1699
+          },
+          {
+            "lat": 49.2692,
+            "lon": -124.229
+          },
+          {
+            "lat": 49.3024,
+            "lon": -124.2613
+          },
+          {
+            "lat": 49.2988,
+            "lon": -124.2833
+          },
+          {
+            "lat": 49.3257,
+            "lon": -124.4207
+          },
+          {
+            "lat": 49.3229,
+            "lon": -124.4703
+          },
+          {
+            "lat": 49.3305,
+            "lon": -124.4909
+          },
+          {
+            "lat": 49.339,
+            "lon": -124.5519
+          },
+          {
+            "lat": 49.3944,
+            "lon": -124.6474
+          },
+          {
+            "lat": 49.4186,
+            "lon": -124.7021
+          },
+          {
+            "lat": 49.424,
+            "lon": -124.7272
+          },
+          {
+            "lat": 49.4601,
+            "lon": -124.7959
+          },
+          {
+            "lat": 49.5596,
+            "lon": -124.8949
+          },
+          {
+            "lat": 49.5966,
+            "lon": -124.9806
+          },
+          {
+            "lat": 49.6333,
+            "lon": -125.0081
+          },
+          {
+            "lat": 49.6187,
+            "lon": -125.0321
+          }
+        ]
+      }
+    ],
+    "price": {
+      "lines": [
+        {
+          "label": "BC Ferries car, return, half each",
+          "low": 36,
+          "high": 93
+        },
+        {
+          "label": "BC Ferries passenger fare, return",
+          "low": 32,
+          "high": 44
+        },
+        {
+          "label": "Car share for 3 days, half each",
+          "low": 150,
+          "high": 225
+        },
+        {
+          "label": "Bed, 2 nights",
+          "low": 90,
+          "high": 220
+        }
+      ],
+      "note": "BC Ferries fares are from its guide effective December 9, 2026, with the 5% fuel surcharge; the low figure is a Saver fare booked ahead. The car is a rough guide based on the Modo Day Tripper rate of $100 a day, split by two; a rental, fuel or extra kilometres can cost more. Beds are a rough guide only, from a hostel bed or campsite up to half a mid-range room, not a quote.",
+      "checked": "2026-12-21"
+    }
+  },
+  {
+    "id": "tofino",
+    "name": "Tofino",
+    "summary": "Long sandy beaches with surf all year, and surf schools in town. Winter brings storms to watch and waves for experienced surfers.",
+    "region": "Vancouver Island, west coast",
+    "travelMinutes": 390,
+    "travelSummary": "Ferry to Nanaimo, then about 3 hours across the island",
+    "travelSteps": [
+      "Book your car on the BC Ferries sailing from Horseshoe Bay to Departure Bay. Vehicles must book and pay ahead.",
+      "Sail about 1 hour 45 minutes. Tsawwassen to Duke Point is the other choice, about 2 hours.",
+      "Drive Highway 4 through Port Alberni, about 3 hours. Cross the mountains in daylight in winter.",
+      "Without a car, walk on the ferry to Departure Bay and book the Tofino Express Bus from Nanaimo. It runs 3 to 6 days a week.",
+      "In Tofino, West Coast Transit route 1 links the town, the beaches and Ucluelet every day except statutory holidays."
+    ],
+    "nights": 2,
+    "tags": [
+      "Surf",
+      "CarFree",
+      "Beach",
+      "Wildlife",
+      "Culture"
+    ],
+    "seasons": [
+      "Spring",
+      "Summer",
+      "Autumn",
+      "Winter"
+    ],
+    "budget": "High",
+    "highlights": [
+      "South Chesterman, a more sheltered beach for a first lesson.",
+      "Long Beach in the national park, 16 km of sand.",
+      "Storm watching from the deck at the Kwisitis Visitor Centre.",
+      "Tonquin and MacKenzie beaches, calmer and good for tide pools.",
+      "Grey and humpback whales by boat, when tours run."
+    ],
+    "tips": [
+      "Winter tires or chains are required on Highway 4 from October 1 to March 31. Check DriveBC on the day, because there is no quick way around a closure.",
+      "VI Connector and the old Tofino Bus are not operating. Tofino Express is a different company. Reserve at least a day ahead.",
+      "Surfboards are not allowed on the local bus. Rent near the beach you plan to surf.",
+      "The national park charges $12.25 a day per adult. Beach parking in Tofino is paid all year.",
+      "Very high tides are forecast from December 22 to 26, 2026. Keep away from logs and low beaches, and read the park notices.",
+      "Tofino is in Tla-o-qui-aht territory. Follow local signs and leave beaches as you find them."
+    ],
+    "surf": {
+      "spotId": "tofino",
+      "level": "All levels with a lesson in the calmer months. Cox Bay usually has the biggest waves. From late autumn to early spring most days suit experienced surfers.",
+      "bestMonths": "Summer for learning, when the waves are milder. Autumn to spring for stronger swell.",
+      "gear": "Water is about 7 to 14 °C all year. Parks Canada advises a wetsuit of at least 5 mm in winter and 4 mm in summer, with boots, gloves and a hood. Always use a leash.",
+      "lessons": "Surf Sister teaches all year but is closed January 4 to 27, 2027. Its lessons include a 5/4 wetsuit. Pacific Surf School, 441 Campbell Street, has lessons and rentals. Call ahead for winter hours.",
+      "safety": "No beach here has lifeguards. Take a lesson first and never surf alone. If a rip current pulls you out, keep your board, go across it along the shore, then head in. Cold water weakens hands and feet within about 10 minutes. After a strong earthquake go to high ground at once, 20 m or higher, without waiting for a siren."
+    },
+    "links": [
+      {
+        "label": "Tourism Tofino: getting here",
+        "url": "https://tourismtofino.com/plan-your-trip/getting-here/"
+      },
+      {
+        "label": "Tofino Express Bus",
+        "url": "https://tofinoexpressbus.com/"
+      },
+      {
+        "label": "West Coast Transit",
+        "url": "https://www.bctransit.com/west-coast/"
+      },
+      {
+        "label": "Surf Sister: dates and questions",
+        "url": "https://surfsister.com/pages/faq"
+      },
+      {
+        "label": "Pacific Surf School",
+        "url": "https://pacificsurfschool.com/"
+      },
+      {
+        "label": "Parks Canada: surfing and local hazard maps",
+        "url": "https://parks.canada.ca/pn-np/bc/pacificrim/activ/surf"
+      },
+      {
+        "label": "Parks Canada: current notices",
+        "url": "https://parks.canada.ca/pn-np/bc/pacificrim/bulletins"
+      },
+      {
+        "label": "District of Tofino: tsunamis",
+        "url": "https://tofino.ca/public-services/safety/emergency-preparedness/hazards/tsunamis/"
+      },
+      {
+        "label": "DriveBC road conditions",
+        "url": "https://www.drivebc.ca/"
+      }
+    ],
+    "checked": "2026-12-20",
+    "point": {
+      "lat": 49.1528,
+      "lon": -125.9048
+    },
+    "legs": [
+      {
+        "mode": "Car",
+        "label": "Drive to Horseshoe Bay",
+        "minutes": 40,
+        "path": [
+          {
+            "lat": 49.2855,
+            "lon": -123.1112
+          },
+          {
+            "lat": 49.285,
+            "lon": -123.1114
+          },
+          {
+            "lat": 49.2877,
+            "lon": -123.1161
+          },
+          {
+            "lat": 49.2875,
+            "lon": -123.1204
+          },
+          {
+            "lat": 49.2904,
+            "lon": -123.1304
+          },
+          {
+            "lat": 49.3031,
+            "lon": -123.145
+          },
+          {
+            "lat": 49.3099,
+            "lon": -123.1436
+          },
+          {
+            "lat": 49.3264,
+            "lon": -123.1272
+          },
+          {
+            "lat": 49.3273,
+            "lon": -123.1347
+          },
+          {
+            "lat": 49.338,
+            "lon": -123.1346
+          },
+          {
+            "lat": 49.3388,
+            "lon": -123.1465
+          },
+          {
+            "lat": 49.3431,
+            "lon": -123.1559
+          },
+          {
+            "lat": 49.3447,
+            "lon": -123.1845
+          },
+          {
+            "lat": 49.3472,
+            "lon": -123.1911
+          },
+          {
+            "lat": 49.3465,
+            "lon": -123.2186
+          },
+          {
+            "lat": 49.3489,
+            "lon": -123.2306
+          },
+          {
+            "lat": 49.3491,
+            "lon": -123.2413
+          },
+          {
+            "lat": 49.351,
+            "lon": -123.2465
+          },
+          {
+            "lat": 49.3516,
+            "lon": -123.2514
+          },
+          {
+            "lat": 49.3602,
+            "lon": -123.2557
+          },
+          {
+            "lat": 49.3619,
+            "lon": -123.2618
+          },
+          {
+            "lat": 49.3609,
+            "lon": -123.2716
+          },
+          {
+            "lat": 49.3622,
+            "lon": -123.2755
+          },
+          {
+            "lat": 49.3757,
+            "lon": -123.2716
+          }
+        ]
+      },
+      {
+        "mode": "Ferry",
+        "label": "BC Ferries to Departure Bay",
+        "minutes": 150,
+        "path": [
+          {
+            "lat": 49.3757,
+            "lon": -123.2718
+          },
+          {
+            "lat": 49.3802,
+            "lon": -123.2713
+          },
+          {
+            "lat": 49.382,
+            "lon": -123.2726
+          },
+          {
+            "lat": 49.3832,
+            "lon": -123.2747
+          },
+          {
+            "lat": 49.3839,
+            "lon": -123.2779
+          },
+          {
+            "lat": 49.384,
+            "lon": -123.2808
+          },
+          {
+            "lat": 49.3837,
+            "lon": -123.2834
+          },
+          {
+            "lat": 49.382,
+            "lon": -123.2901
+          },
+          {
+            "lat": 49.3808,
+            "lon": -123.2935
+          },
+          {
+            "lat": 49.3795,
+            "lon": -123.296
+          },
+          {
+            "lat": 49.3781,
+            "lon": -123.298
+          },
+          {
+            "lat": 49.3724,
+            "lon": -123.3032
+          },
+          {
+            "lat": 49.3404,
+            "lon": -123.3251
+          },
+          {
+            "lat": 49.3338,
+            "lon": -123.3309
+          },
+          {
+            "lat": 49.3279,
+            "lon": -123.3391
+          },
+          {
+            "lat": 49.3245,
+            "lon": -123.3463
+          },
+          {
+            "lat": 49.3212,
+            "lon": -123.355
+          },
+          {
+            "lat": 49.3189,
+            "lon": -123.3636
+          },
+          {
+            "lat": 49.3171,
+            "lon": -123.3727
+          },
+          {
+            "lat": 49.2244,
+            "lon": -123.8856
+          },
+          {
+            "lat": 49.2219,
+            "lon": -123.8961
+          },
+          {
+            "lat": 49.2182,
+            "lon": -123.9078
+          },
+          {
+            "lat": 49.2136,
+            "lon": -123.9205
+          },
+          {
+            "lat": 49.2086,
+            "lon": -123.9324
+          },
+          {
+            "lat": 49.2061,
+            "lon": -123.9399
+          },
+          {
+            "lat": 49.2035,
+            "lon": -123.9485
+          },
+          {
+            "lat": 49.2027,
+            "lon": -123.9502
+          },
+          {
+            "lat": 49.1991,
+            "lon": -123.9541
+          },
+          {
+            "lat": 49.1935,
+            "lon": -123.9554
+          }
+        ]
+      },
+      {
+        "mode": "Car",
+        "label": "Drive Highway 4 to Tofino",
+        "minutes": 200,
+        "path": [
+          {
+            "lat": 49.1935,
+            "lon": -123.9554
+          },
+          {
+            "lat": 49.2095,
+            "lon": -124.0235
+          },
+          {
+            "lat": 49.2408,
+            "lon": -124.056
+          },
+          {
+            "lat": 49.2692,
+            "lon": -124.229
+          },
+          {
+            "lat": 49.3023,
+            "lon": -124.2609
+          },
+          {
+            "lat": 49.3259,
+            "lon": -124.4224
+          },
+          {
+            "lat": 49.3036,
+            "lon": -124.4547
+          },
+          {
+            "lat": 49.291,
+            "lon": -124.664
+          },
+          {
+            "lat": 49.2457,
+            "lon": -124.6856
+          },
+          {
+            "lat": 49.2648,
+            "lon": -124.7153
+          },
+          {
+            "lat": 49.2575,
+            "lon": -124.8136
+          },
+          {
+            "lat": 49.2697,
+            "lon": -124.8707
+          },
+          {
+            "lat": 49.2963,
+            "lon": -124.9269
+          },
+          {
+            "lat": 49.274,
+            "lon": -125.042
+          },
+          {
+            "lat": 49.2989,
+            "lon": -125.2928
+          },
+          {
+            "lat": 49.2744,
+            "lon": -125.3644
+          },
+          {
+            "lat": 49.0647,
+            "lon": -125.4682
+          },
+          {
+            "lat": 48.9922,
+            "lon": -125.5883
+          },
+          {
+            "lat": 49.0423,
+            "lon": -125.6746
+          },
+          {
+            "lat": 49.0994,
+            "lon": -125.8631
+          },
+          {
+            "lat": 49.1527,
+            "lon": -125.9048
+          }
+        ]
+      }
+    ],
+    "price": {
+      "lines": [
+        {
+          "label": "BC Ferries car, return, half each",
+          "low": 36,
+          "high": 93
+        },
+        {
+          "label": "BC Ferries passenger fare, return",
+          "low": 32,
+          "high": 44
+        },
+        {
+          "label": "Car share for 3 days, half each",
+          "low": 150,
+          "high": 225
+        },
+        {
+          "label": "Bed, 2 nights",
+          "low": 100,
+          "high": 300
+        },
+        {
+          "label": "Surfboard and wetsuit rental, 1 to 2 days",
+          "low": 73,
+          "high": 146
+        },
+        {
+          "label": "Pacific Rim park pass, 1 to 2 days",
+          "low": 12,
+          "high": 25
+        }
+      ],
+      "note": "BC Ferries fares are from its guide effective December 9, 2026, with the 5% fuel surcharge; the low figure is a Saver fare booked ahead. The car is a rough guide based on the Modo Day Tripper rate of $100 a day, split by two; a rental, fuel or extra kilometres can cost more. Beds are a rough guide only, from a hostel bed or campsite up to half a mid-range room, not a quote. Rental is Pacific Surf School's board and wetsuit package with 12% tax added. The park pass is the adult daily fee.",
+      "checked": "2026-12-21"
+    }
+  },
+  {
+    "id": "ucluelet",
+    "name": "Ucluelet",
+    "summary": "A working harbour town 40 km from Tofino, with a cliff trail above the open ocean. Quieter, and close to Florencia Bay.",
+    "region": "Vancouver Island, west coast",
+    "travelMinutes": 370,
+    "travelSummary": "Ferry to Nanaimo, then about 2.5 hours across the island",
+    "travelSteps": [
+      "Book your car on the BC Ferries sailing from Horseshoe Bay to Departure Bay. Vehicles must book and pay ahead.",
+      "Sail about 1 hour 45 minutes.",
+      "Drive Highway 4 through Port Alberni, about 2.5 hours. At the Pacific Rim junction turn left for Ucluelet, 8 km away.",
+      "Without a car, walk on the ferry and book the Tofino Express Bus from Nanaimo, which also stops in Ucluelet.",
+      "West Coast Transit route 1 runs between Ucluelet, the beaches and Tofino every day except statutory holidays."
+    ],
+    "nights": 2,
+    "tags": [
+      "Surf",
+      "CarFree",
+      "Beach",
+      "Hiking",
+      "Wildlife"
+    ],
+    "seasons": [
+      "Spring",
+      "Summer",
+      "Autumn",
+      "Winter"
+    ],
+    "budget": "High",
+    "highlights": [
+      "The Wild Pacific Trail, 9.4 km in all, past a lighthouse and above the rocks.",
+      "Half Moon Bay and Florencia Bay, about 20 minutes on foot from Willowbrae Road.",
+      "The Ucluelet Aquarium from March to November. It is closed in winter.",
+      "Storm watching from the trail, well back from the edge."
+    ],
+    "tips": [
+      "Winter tires are required on Highway 4 from October 1 to March 31. Work at Kennedy Hill is nearly done but can still cause delays.",
+      "Visit Florencia Bay around low tide and watch the water behind you.",
+      "Very high tides are forecast from December 22 to 26, 2026. Stay off the rocks and the drift logs.",
+      "Surfboards are not allowed on the local bus.",
+      "You are in the territory of the Ucluelet First Nation."
+    ],
+    "surf": {
+      "spotId": "ucluelet",
+      "level": "Beginners with a lesson in the calmer months. Experienced surfers from late autumn to early spring.",
+      "bestMonths": "Summer for learning, when the waves are milder. Autumn to spring for stronger swell.",
+      "gear": "Parks Canada advises a wetsuit of at least 5 mm in winter and 4 mm in summer, with boots, gloves and a hood. Always use a leash.",
+      "lessons": "Relic Surf Shop, 1998 Peninsula Road, has lessons and rents boards and wetsuits. It lists winter hours of 9 am to 6 pm daily. The JX Surf Shop at the junction opens only from May to October.",
+      "safety": "There are no lifeguards. Look at the Parks Canada hazard map for Florencia Bay before you go in, because currents and no-go zones are marked there. If a rip current takes you, keep your board, go along the shore, then head in. After a strong earthquake you may have about 20 minutes to reach ground 20 m up. Leave at once, on foot if you can."
+    },
+    "links": [
+      {
+        "label": "Tourism Ucluelet: getting here",
+        "url": "https://www.discoverucluelet.com/getting-here/"
+      },
+      {
+        "label": "Tofino Express Bus",
+        "url": "https://tofinoexpressbus.com/"
+      },
+      {
+        "label": "Relic Surf Shop: hours",
+        "url": "https://relicsurfshop.com/pages/contact"
+      },
+      {
+        "label": "Half Moon Bay and Florencia Bay",
+        "url": "https://ucluelet.ca/beach/half-moon-bay-and-florencia-bay/"
+      },
+      {
+        "label": "Parks Canada: surfing and local hazard maps",
+        "url": "https://parks.canada.ca/pn-np/bc/pacificrim/activ/surf"
+      },
+      {
+        "label": "CoastSmart: rip currents",
+        "url": "https://www.coastsmart.ca/hazards/rip-currents/"
+      },
+      {
+        "label": "CoastSmart: tsunamis",
+        "url": "https://www.coastsmart.ca/hazards/tsunami/"
+      },
+      {
+        "label": "DriveBC road conditions",
+        "url": "https://www.drivebc.ca/"
+      }
+    ],
+    "checked": "2026-12-20",
+    "point": {
+      "lat": 48.9427,
+      "lon": -125.546
+    },
+    "legs": [
+      {
+        "mode": "Car",
+        "label": "Drive to Horseshoe Bay",
+        "minutes": 40,
+        "path": [
+          {
+            "lat": 49.2855,
+            "lon": -123.1112
+          },
+          {
+            "lat": 49.285,
+            "lon": -123.1114
+          },
+          {
+            "lat": 49.2877,
+            "lon": -123.1161
+          },
+          {
+            "lat": 49.2875,
+            "lon": -123.1204
+          },
+          {
+            "lat": 49.2904,
+            "lon": -123.1304
+          },
+          {
+            "lat": 49.3031,
+            "lon": -123.145
+          },
+          {
+            "lat": 49.3099,
+            "lon": -123.1436
+          },
+          {
+            "lat": 49.3264,
+            "lon": -123.1272
+          },
+          {
+            "lat": 49.3273,
+            "lon": -123.1347
+          },
+          {
+            "lat": 49.338,
+            "lon": -123.1346
+          },
+          {
+            "lat": 49.3388,
+            "lon": -123.1465
+          },
+          {
+            "lat": 49.3431,
+            "lon": -123.1559
+          },
+          {
+            "lat": 49.3447,
+            "lon": -123.1845
+          },
+          {
+            "lat": 49.3472,
+            "lon": -123.1911
+          },
+          {
+            "lat": 49.3465,
+            "lon": -123.2186
+          },
+          {
+            "lat": 49.3489,
+            "lon": -123.2306
+          },
+          {
+            "lat": 49.3491,
+            "lon": -123.2413
+          },
+          {
+            "lat": 49.351,
+            "lon": -123.2465
+          },
+          {
+            "lat": 49.3516,
+            "lon": -123.2514
+          },
+          {
+            "lat": 49.3602,
+            "lon": -123.2557
+          },
+          {
+            "lat": 49.3619,
+            "lon": -123.2618
+          },
+          {
+            "lat": 49.3609,
+            "lon": -123.2716
+          },
+          {
+            "lat": 49.3622,
+            "lon": -123.2755
+          },
+          {
+            "lat": 49.3757,
+            "lon": -123.2716
+          }
+        ]
+      },
+      {
+        "mode": "Ferry",
+        "label": "BC Ferries to Departure Bay",
+        "minutes": 150,
+        "path": [
+          {
+            "lat": 49.3757,
+            "lon": -123.2718
+          },
+          {
+            "lat": 49.3802,
+            "lon": -123.2713
+          },
+          {
+            "lat": 49.382,
+            "lon": -123.2726
+          },
+          {
+            "lat": 49.3832,
+            "lon": -123.2747
+          },
+          {
+            "lat": 49.3839,
+            "lon": -123.2779
+          },
+          {
+            "lat": 49.384,
+            "lon": -123.2808
+          },
+          {
+            "lat": 49.3837,
+            "lon": -123.2834
+          },
+          {
+            "lat": 49.382,
+            "lon": -123.2901
+          },
+          {
+            "lat": 49.3808,
+            "lon": -123.2935
+          },
+          {
+            "lat": 49.3795,
+            "lon": -123.296
+          },
+          {
+            "lat": 49.3781,
+            "lon": -123.298
+          },
+          {
+            "lat": 49.3724,
+            "lon": -123.3032
+          },
+          {
+            "lat": 49.3404,
+            "lon": -123.3251
+          },
+          {
+            "lat": 49.3338,
+            "lon": -123.3309
+          },
+          {
+            "lat": 49.3279,
+            "lon": -123.3391
+          },
+          {
+            "lat": 49.3245,
+            "lon": -123.3463
+          },
+          {
+            "lat": 49.3212,
+            "lon": -123.355
+          },
+          {
+            "lat": 49.3189,
+            "lon": -123.3636
+          },
+          {
+            "lat": 49.3171,
+            "lon": -123.3727
+          },
+          {
+            "lat": 49.2244,
+            "lon": -123.8856
+          },
+          {
+            "lat": 49.2219,
+            "lon": -123.8961
+          },
+          {
+            "lat": 49.2182,
+            "lon": -123.9078
+          },
+          {
+            "lat": 49.2136,
+            "lon": -123.9205
+          },
+          {
+            "lat": 49.2086,
+            "lon": -123.9324
+          },
+          {
+            "lat": 49.2061,
+            "lon": -123.9399
+          },
+          {
+            "lat": 49.2035,
+            "lon": -123.9485
+          },
+          {
+            "lat": 49.2027,
+            "lon": -123.9502
+          },
+          {
+            "lat": 49.1991,
+            "lon": -123.9541
+          },
+          {
+            "lat": 49.1935,
+            "lon": -123.9554
+          }
+        ]
+      },
+      {
+        "mode": "Car",
+        "label": "Drive Highway 4 to Ucluelet",
+        "minutes": 180,
+        "path": [
+          {
+            "lat": 49.1935,
+            "lon": -123.9554
+          },
+          {
+            "lat": 49.1899,
+            "lon": -123.9648
+          },
+          {
+            "lat": 49.2095,
+            "lon": -124.0235
+          },
+          {
+            "lat": 49.2408,
+            "lon": -124.056
+          },
+          {
+            "lat": 49.2532,
+            "lon": -124.1699
+          },
+          {
+            "lat": 49.2692,
+            "lon": -124.229
+          },
+          {
+            "lat": 49.3023,
+            "lon": -124.2609
+          },
+          {
+            "lat": 49.2988,
+            "lon": -124.2833
+          },
+          {
+            "lat": 49.3259,
+            "lon": -124.4224
+          },
+          {
+            "lat": 49.3036,
+            "lon": -124.4547
+          },
+          {
+            "lat": 49.3125,
+            "lon": -124.5117
+          },
+          {
+            "lat": 49.2855,
+            "lon": -124.5905
+          },
+          {
+            "lat": 49.291,
+            "lon": -124.664
+          },
+          {
+            "lat": 49.2457,
+            "lon": -124.6856
+          },
+          {
+            "lat": 49.2648,
+            "lon": -124.7153
+          },
+          {
+            "lat": 49.2575,
+            "lon": -124.8136
+          },
+          {
+            "lat": 49.2697,
+            "lon": -124.8707
+          },
+          {
+            "lat": 49.2963,
+            "lon": -124.9269
+          },
+          {
+            "lat": 49.274,
+            "lon": -125.042
+          },
+          {
+            "lat": 49.2835,
+            "lon": -125.0989
+          },
+          {
+            "lat": 49.2786,
+            "lon": -125.1694
+          },
+          {
+            "lat": 49.2889,
+            "lon": -125.1921
+          },
+          {
+            "lat": 49.2989,
+            "lon": -125.2928
+          },
+          {
+            "lat": 49.2744,
+            "lon": -125.3644
+          },
+          {
+            "lat": 49.2146,
+            "lon": -125.3672
+          },
+          {
+            "lat": 49.0647,
+            "lon": -125.4682
+          },
+          {
+            "lat": 48.992,
+            "lon": -125.5882
+          },
+          {
+            "lat": 48.9624,
+            "lon": -125.5914
+          },
+          {
+            "lat": 48.9469,
+            "lon": -125.5729
+          },
+          {
+            "lat": 48.9427,
+            "lon": -125.5464
+          }
+        ]
+      }
+    ],
+    "price": {
+      "lines": [
+        {
+          "label": "BC Ferries car, return, half each",
+          "low": 36,
+          "high": 93
+        },
+        {
+          "label": "BC Ferries passenger fare, return",
+          "low": 32,
+          "high": 44
+        },
+        {
+          "label": "Car share for 3 days, half each",
+          "low": 150,
+          "high": 225
+        },
+        {
+          "label": "Bed, 2 nights",
+          "low": 90,
+          "high": 260
+        },
+        {
+          "label": "Surf package rental, 1 to 2 days",
+          "low": 59,
+          "high": 109
+        },
+        {
+          "label": "Pacific Rim park pass, 1 to 2 days",
+          "low": 12,
+          "high": 25
+        }
+      ],
+      "note": "BC Ferries fares are from its guide effective December 9, 2026, with the 5% fuel surcharge; the low figure is a Saver fare booked ahead. The car is a rough guide based on the Modo Day Tripper rate of $100 a day, split by two; a rental, fuel or extra kilometres can cost more. Beds are a rough guide only, from a hostel bed or campsite up to half a mid-range room, not a quote. Rental is Relic Surf Shop's full package for 24 or 48 hours. The park pass is the adult daily fee.",
+      "checked": "2026-12-21"
+    }
+  },
+  {
+    "id": "jordan-river",
+    "name": "Jordan River",
+    "summary": "A cold point break beside Highway 14, west of Sooke. It comes alive in winter and belongs to experienced surfers. Everyone else can watch from the shore.",
+    "region": "Vancouver Island, south coast",
+    "travelMinutes": 320,
+    "travelSummary": "Ferry to Swartz Bay, then under 2 hours by car",
+    "travelSteps": [
+      "Reserve a vehicle spot with BC Ferries from Tsawwassen to Swartz Bay. The crossing takes about 95 minutes.",
+      "Drive around Victoria and through Sooke on Highway 14. Jordan River is about 60 km from Victoria.",
+      "Fill up in Sooke. You need a car here: we found no regular bus to the beach."
+    ],
+    "nights": 2,
+    "tags": [
+      "Surf",
+      "Beach"
+    ],
+    "seasons": [
+      "Autumn",
+      "Winter",
+      "Spring"
+    ],
+    "budget": "High",
+    "highlights": [
+      "Long right-hand waves off the point when a winter swell arrives.",
+      "Sandcut Beach, a long cobble shore in the same regional park.",
+      "A simple oceanside campground, open all year."
+    ],
+    "tips": [
+      "Winter tires are required on Highway 14 west of Sooke from October 1 to March 31.",
+      "Camping is first come, first served: $25 a night, cash only. Drinking water is on from April to October only.",
+      "Cell service is limited. Tell someone where you are and when you will be back.",
+      "Wait your turn in the water. The local surf community is small and cares about its place in the line-up."
+    ],
+    "surf": {
+      "spotId": "jordan-river",
+      "level": "Experienced surfers only. The bottom is rocky, currents are strong and conditions change fast.",
+      "bestMonths": "Late September to March, when storms in the Gulf of Alaska send swell. Summer is often flat.",
+      "gear": "A full winter wetsuit, at least 5 mm, with boots, gloves and a hood. Boots also protect your feet on the rocks.",
+      "lessons": "There is no surf school here, and we could not confirm a rental shop nearby. Learn in Tofino or Ucluelet first, and bring your own gear.",
+      "safety": "Nobody watches the water. Never surf alone, and do not go in if you are unsure. A BC Hydro dam upstream could fail in an earthquake and flood the area within 10 to 15 minutes. If the ground shakes hard, leave at once along the signed route, east on Highway 14 to higher ground."
+    },
+    "links": [
+      {
+        "label": "CRD: Jordan River Regional Park",
+        "url": "https://www.crd.ca/parks-recreation-culture/parks-trails/find-park-trail/jordan-river"
+      },
+      {
+        "label": "Tourism guide to Jordan River",
+        "url": "https://vancouverisland.com/plan-your-trip/regions-and-towns/vancouver-island-bc-islands/jordan-river/"
+      },
+      {
+        "label": "BC Ferries: Swartz Bay sailings today",
+        "url": "https://www.bcferries.com/current-conditions-beta/TSA-SWB"
+      },
+      {
+        "label": "CoastSmart: rip currents",
+        "url": "https://www.coastsmart.ca/hazards/rip-currents/"
+      },
+      {
+        "label": "DriveBC road conditions",
+        "url": "https://www.drivebc.ca/"
+      }
+    ],
+    "checked": "2026-12-20",
+    "point": {
+      "lat": 48.4198,
+      "lon": -124.0301
+    },
+    "legs": [
+      {
+        "mode": "Car",
+        "label": "Drive to Tsawwassen",
+        "minutes": 50,
+        "path": [
+          {
+            "lat": 49.2855,
+            "lon": -123.1112
+          },
+          {
+            "lat": 49.285,
+            "lon": -123.1114
+          },
+          {
+            "lat": 49.286,
+            "lon": -123.1129
+          },
+          {
+            "lat": 49.2853,
+            "lon": -123.1139
+          },
+          {
+            "lat": 49.2841,
+            "lon": -123.1119
+          },
+          {
+            "lat": 49.278,
+            "lon": -123.1211
+          },
+          {
+            "lat": 49.2738,
+            "lon": -123.115
+          },
+          {
+            "lat": 49.2665,
+            "lon": -123.1152
+          },
+          {
+            "lat": 49.266,
+            "lon": -123.1168
+          },
+          {
+            "lat": 49.266,
+            "lon": -123.1265
+          },
+          {
+            "lat": 49.2054,
+            "lon": -123.1302
+          },
+          {
+            "lat": 49.2037,
+            "lon": -123.1293
+          },
+          {
+            "lat": 49.1911,
+            "lon": -123.1175
+          },
+          {
+            "lat": 49.1721,
+            "lon": -123.0891
+          },
+          {
+            "lat": 49.1702,
+            "lon": -123.087
+          },
+          {
+            "lat": 49.131,
+            "lon": -123.0867
+          },
+          {
+            "lat": 49.1108,
+            "lon": -123.0623
+          },
+          {
+            "lat": 49.1086,
+            "lon": -123.0581
+          },
+          {
+            "lat": 49.108,
+            "lon": -123.0575
+          },
+          {
+            "lat": 49.0527,
+            "lon": -123.0574
+          },
+          {
+            "lat": 49.0497,
+            "lon": -123.0585
+          },
+          {
+            "lat": 49.0466,
+            "lon": -123.0616
+          },
+          {
+            "lat": 49.0277,
+            "lon": -123.0999
+          },
+          {
+            "lat": 49.0106,
+            "lon": -123.1244
+          },
+          {
+            "lat": 49.0072,
+            "lon": -123.1307
+          },
+          {
+            "lat": 49.0067,
+            "lon": -123.1308
+          },
+          {
+            "lat": 49.0068,
+            "lon": -123.1292
+          },
+          {
+            "lat": 49.0062,
+            "lon": -123.1294
+          }
+        ]
+      },
+      {
+        "mode": "Ferry",
+        "label": "BC Ferries to Swartz Bay",
+        "minutes": 150,
+        "path": [
+          {
+            "lat": 49.0062,
+            "lon": -123.1294
+          },
+          {
+            "lat": 49.0031,
+            "lon": -123.1373
+          },
+          {
+            "lat": 48.8945,
+            "lon": -123.2839
+          },
+          {
+            "lat": 48.879,
+            "lon": -123.2994
+          },
+          {
+            "lat": 48.8672,
+            "lon": -123.3077
+          },
+          {
+            "lat": 48.8613,
+            "lon": -123.3104
+          },
+          {
+            "lat": 48.8591,
+            "lon": -123.3136
+          },
+          {
+            "lat": 48.8584,
+            "lon": -123.3175
+          },
+          {
+            "lat": 48.8592,
+            "lon": -123.3283
+          },
+          {
+            "lat": 48.861,
+            "lon": -123.3392
+          },
+          {
+            "lat": 48.8609,
+            "lon": -123.3428
+          },
+          {
+            "lat": 48.8601,
+            "lon": -123.3465
+          },
+          {
+            "lat": 48.8565,
+            "lon": -123.3515
+          },
+          {
+            "lat": 48.8509,
+            "lon": -123.3548
+          },
+          {
+            "lat": 48.8474,
+            "lon": -123.3557
+          },
+          {
+            "lat": 48.8435,
+            "lon": -123.355
+          },
+          {
+            "lat": 48.8335,
+            "lon": -123.347
+          },
+          {
+            "lat": 48.8279,
+            "lon": -123.3439
+          },
+          {
+            "lat": 48.8106,
+            "lon": -123.3426
+          },
+          {
+            "lat": 48.7851,
+            "lon": -123.3493
+          },
+          {
+            "lat": 48.7707,
+            "lon": -123.3555
+          },
+          {
+            "lat": 48.7374,
+            "lon": -123.3942
+          },
+          {
+            "lat": 48.7214,
+            "lon": -123.4204
+          },
+          {
+            "lat": 48.7111,
+            "lon": -123.4403
+          },
+          {
+            "lat": 48.7086,
+            "lon": -123.4417
+          },
+          {
+            "lat": 48.7063,
+            "lon": -123.4413
+          },
+          {
+            "lat": 48.7039,
+            "lon": -123.4391
+          },
+          {
+            "lat": 48.7001,
+            "lon": -123.4293
+          },
+          {
+            "lat": 48.6946,
+            "lon": -123.4102
+          },
+          {
+            "lat": 48.689,
+            "lon": -123.4108
+          }
+        ]
+      },
+      {
+        "mode": "Car",
+        "label": "Drive Highway 14 to Jordan River",
+        "minutes": 110,
+        "path": [
+          {
+            "lat": 48.6889,
+            "lon": -123.4107
+          },
+          {
+            "lat": 48.6734,
+            "lon": -123.429
+          },
+          {
+            "lat": 48.6459,
+            "lon": -123.4053
+          },
+          {
+            "lat": 48.4678,
+            "lon": -123.3827
+          },
+          {
+            "lat": 48.4603,
+            "lon": -123.4049
+          },
+          {
+            "lat": 48.4651,
+            "lon": -123.4804
+          },
+          {
+            "lat": 48.453,
+            "lon": -123.5108
+          },
+          {
+            "lat": 48.454,
+            "lon": -123.5302
+          },
+          {
+            "lat": 48.4578,
+            "lon": -123.5377
+          },
+          {
+            "lat": 48.4328,
+            "lon": -123.5397
+          },
+          {
+            "lat": 48.421,
+            "lon": -123.578
+          },
+          {
+            "lat": 48.3934,
+            "lon": -123.5967
+          },
+          {
+            "lat": 48.398,
+            "lon": -123.6166
+          },
+          {
+            "lat": 48.3867,
+            "lon": -123.6461
+          },
+          {
+            "lat": 48.3947,
+            "lon": -123.6557
+          },
+          {
+            "lat": 48.3875,
+            "lon": -123.7006
+          },
+          {
+            "lat": 48.3661,
+            "lon": -123.7353
+          },
+          {
+            "lat": 48.3725,
+            "lon": -123.7506
+          },
+          {
+            "lat": 48.3721,
+            "lon": -123.7651
+          },
+          {
+            "lat": 48.3578,
+            "lon": -123.8218
+          },
+          {
+            "lat": 48.3728,
+            "lon": -123.8405
+          },
+          {
+            "lat": 48.3743,
+            "lon": -123.8504
+          },
+          {
+            "lat": 48.3822,
+            "lon": -123.8639
+          },
+          {
+            "lat": 48.3804,
+            "lon": -123.8705
+          },
+          {
+            "lat": 48.3962,
+            "lon": -123.8803
+          },
+          {
+            "lat": 48.3891,
+            "lon": -123.8949
+          },
+          {
+            "lat": 48.3974,
+            "lon": -123.9506
+          },
+          {
+            "lat": 48.3952,
+            "lon": -123.9734
+          },
+          {
+            "lat": 48.4221,
+            "lon": -124.0282
+          }
+        ]
+      }
+    ],
+    "price": {
+      "lines": [
+        {
+          "label": "BC Ferries car, return, half each",
+          "low": 36,
+          "high": 93
+        },
+        {
+          "label": "BC Ferries passenger fare, return",
+          "low": 32,
+          "high": 44
+        },
+        {
+          "label": "Car share for 3 days, half each",
+          "low": 150,
+          "high": 225
+        },
+        {
+          "label": "Campsite or a motel in Sooke, 2 nights",
+          "low": 25,
+          "high": 220
+        }
+      ],
+      "note": "BC Ferries fares are from its guide effective December 9, 2026, with the 5% fuel surcharge; the low figure is a Saver fare booked ahead. The car is a rough guide based on the Modo Day Tripper rate of $100 a day, split by two; a rental, fuel or extra kilometres can cost more. The low bed figure is half the $25 campsite at Jordan River Regional Park; the high one is a rough guide for half a motel room. Bring your own surf gear.",
+      "checked": "2026-12-21"
+    }
+  },
+  {
+    "id": "sombrio-beach",
+    "name": "Sombrio Beach and the Juan de Fuca coast",
+    "summary": "Wild beaches and rainforest between Jordan River and Port Renfrew. Surfers come in winter, hikers from spring, and the sea sets the timetable.",
+    "region": "Vancouver Island, south coast",
+    "travelMinutes": 350,
+    "travelSummary": "Ferry to Swartz Bay, then 2 to 2.5 hours by car",
+    "travelSteps": [
+      "Reserve a vehicle spot with BC Ferries from Tsawwassen to Swartz Bay. The crossing takes about 95 minutes.",
+      "Drive past Victoria and Sooke on Highway 14, then on beyond Jordan River.",
+      "Turn off at the Sombrio Beach trailhead, one of the entrances to Juan de Fuca Park, and walk down to the beach."
+    ],
+    "nights": 2,
+    "tags": [
+      "Surf",
+      "Beach",
+      "Hiking",
+      "Wildlife"
+    ],
+    "seasons": [
+      "Spring",
+      "Summer",
+      "Autumn",
+      "Winter"
+    ],
+    "budget": "High",
+    "highlights": [
+      "Sombrio Beach, a surf spot used mostly in winter.",
+      "Day walks on parts of the Juan de Fuca Marine Trail.",
+      "Tide pools at Botanical Beach near Port Renfrew. Look, and leave everything where it is."
+    ],
+    "tips": [
+      "The Marine Trail is closed between Bear Beach and Chin Beach after a slope failure. There is no way around it.",
+      "Parts of the trail are under water at high tide. Take the Port Renfrew tide table with you.",
+      "Winter tires are required on Highway 14 west of Sooke from October 1 to March 31.",
+      "Do not leave valuables in the car. BC Parks warns of thefts here.",
+      "This is bear and cougar country. Keep food packed away and children close.",
+      "The coast is Pacheedaht First Nation territory. Botanical Beach closed for three days in June 2026 so members could harvest in private. Respect closures like this."
+    ],
+    "surf": {
+      "spotId": "sombrio",
+      "level": "Experienced surfers who know how to read a remote, rocky beach.",
+      "bestMonths": "Late autumn to early spring.",
+      "gear": "A full winter wetsuit, at least 5 mm, with boots, gloves and a hood. Carry everything from the car, including a first aid kit and dry clothes.",
+      "lessons": "We could not confirm any school or rental shop at Sombrio or in Port Renfrew. Learn in Tofino or Ucluelet first, and bring your own gear.",
+      "safety": "There are no lifeguards, and large waves can reach far up the beach without warning. Help is a long way off, so go with others and leave a trip plan with someone. Keep off drift logs. After a strong earthquake move to high ground at once and stay there."
+    },
+    "links": [
+      {
+        "label": "BC Parks: Juan de Fuca Park and advisories",
+        "url": "https://bcparks.ca/juan-de-fuca-park/"
+      },
+      {
+        "label": "Province of BC: Botanical Beach closure, 2026",
+        "url": "https://news.gov.bc.ca/releases/2026ENV0028-000694"
+      },
+      {
+        "label": "BC Ferries: Swartz Bay sailings today",
+        "url": "https://www.bcferries.com/current-conditions-beta/TSA-SWB"
+      },
+      {
+        "label": "CoastSmart: rip currents",
+        "url": "https://www.coastsmart.ca/hazards/rip-currents/"
+      },
+      {
+        "label": "DriveBC road conditions",
+        "url": "https://www.drivebc.ca/"
+      }
+    ],
+    "checked": "2026-12-20",
+    "point": {
+      "lat": 48.5012,
+      "lon": -124.2955
+    },
+    "legs": [
+      {
+        "mode": "Car",
+        "label": "Drive to Tsawwassen",
+        "minutes": 50,
+        "path": [
+          {
+            "lat": 49.2855,
+            "lon": -123.1112
+          },
+          {
+            "lat": 49.285,
+            "lon": -123.1114
+          },
+          {
+            "lat": 49.286,
+            "lon": -123.1129
+          },
+          {
+            "lat": 49.2853,
+            "lon": -123.1139
+          },
+          {
+            "lat": 49.2841,
+            "lon": -123.1119
+          },
+          {
+            "lat": 49.278,
+            "lon": -123.1211
+          },
+          {
+            "lat": 49.2738,
+            "lon": -123.115
+          },
+          {
+            "lat": 49.2665,
+            "lon": -123.1152
+          },
+          {
+            "lat": 49.266,
+            "lon": -123.1168
+          },
+          {
+            "lat": 49.266,
+            "lon": -123.1265
+          },
+          {
+            "lat": 49.2054,
+            "lon": -123.1302
+          },
+          {
+            "lat": 49.2037,
+            "lon": -123.1293
+          },
+          {
+            "lat": 49.1911,
+            "lon": -123.1175
+          },
+          {
+            "lat": 49.1721,
+            "lon": -123.0891
+          },
+          {
+            "lat": 49.1702,
+            "lon": -123.087
+          },
+          {
+            "lat": 49.131,
+            "lon": -123.0867
+          },
+          {
+            "lat": 49.1108,
+            "lon": -123.0623
+          },
+          {
+            "lat": 49.1086,
+            "lon": -123.0581
+          },
+          {
+            "lat": 49.108,
+            "lon": -123.0575
+          },
+          {
+            "lat": 49.0527,
+            "lon": -123.0574
+          },
+          {
+            "lat": 49.0497,
+            "lon": -123.0585
+          },
+          {
+            "lat": 49.0466,
+            "lon": -123.0616
+          },
+          {
+            "lat": 49.0277,
+            "lon": -123.0999
+          },
+          {
+            "lat": 49.0106,
+            "lon": -123.1244
+          },
+          {
+            "lat": 49.0072,
+            "lon": -123.1307
+          },
+          {
+            "lat": 49.0067,
+            "lon": -123.1308
+          },
+          {
+            "lat": 49.0068,
+            "lon": -123.1292
+          },
+          {
+            "lat": 49.0062,
+            "lon": -123.1294
+          }
+        ]
+      },
+      {
+        "mode": "Ferry",
+        "label": "BC Ferries to Swartz Bay",
+        "minutes": 150,
+        "path": [
+          {
+            "lat": 49.0062,
+            "lon": -123.1294
+          },
+          {
+            "lat": 49.0031,
+            "lon": -123.1373
+          },
+          {
+            "lat": 48.8945,
+            "lon": -123.2839
+          },
+          {
+            "lat": 48.879,
+            "lon": -123.2994
+          },
+          {
+            "lat": 48.8672,
+            "lon": -123.3077
+          },
+          {
+            "lat": 48.8613,
+            "lon": -123.3104
+          },
+          {
+            "lat": 48.8591,
+            "lon": -123.3136
+          },
+          {
+            "lat": 48.8584,
+            "lon": -123.3175
+          },
+          {
+            "lat": 48.8592,
+            "lon": -123.3283
+          },
+          {
+            "lat": 48.861,
+            "lon": -123.3392
+          },
+          {
+            "lat": 48.8609,
+            "lon": -123.3428
+          },
+          {
+            "lat": 48.8601,
+            "lon": -123.3465
+          },
+          {
+            "lat": 48.8565,
+            "lon": -123.3515
+          },
+          {
+            "lat": 48.8509,
+            "lon": -123.3548
+          },
+          {
+            "lat": 48.8474,
+            "lon": -123.3557
+          },
+          {
+            "lat": 48.8435,
+            "lon": -123.355
+          },
+          {
+            "lat": 48.8335,
+            "lon": -123.347
+          },
+          {
+            "lat": 48.8279,
+            "lon": -123.3439
+          },
+          {
+            "lat": 48.8106,
+            "lon": -123.3426
+          },
+          {
+            "lat": 48.7851,
+            "lon": -123.3493
+          },
+          {
+            "lat": 48.7707,
+            "lon": -123.3555
+          },
+          {
+            "lat": 48.7374,
+            "lon": -123.3942
+          },
+          {
+            "lat": 48.7214,
+            "lon": -123.4204
+          },
+          {
+            "lat": 48.7111,
+            "lon": -123.4403
+          },
+          {
+            "lat": 48.7086,
+            "lon": -123.4417
+          },
+          {
+            "lat": 48.7063,
+            "lon": -123.4413
+          },
+          {
+            "lat": 48.7039,
+            "lon": -123.4391
+          },
+          {
+            "lat": 48.7001,
+            "lon": -123.4293
+          },
+          {
+            "lat": 48.6946,
+            "lon": -123.4102
+          },
+          {
+            "lat": 48.689,
+            "lon": -123.4108
+          }
+        ]
+      },
+      {
+        "mode": "Car",
+        "label": "Drive Highway 14 to the Sombrio trailhead",
+        "minutes": 145,
+        "path": [
+          {
+            "lat": 48.6889,
+            "lon": -123.4107
+          },
+          {
+            "lat": 48.4679,
+            "lon": -123.3824
+          },
+          {
+            "lat": 48.4578,
+            "lon": -123.5377
+          },
+          {
+            "lat": 48.393,
+            "lon": -123.598
+          },
+          {
+            "lat": 48.3577,
+            "lon": -123.822
+          },
+          {
+            "lat": 48.3728,
+            "lon": -123.8405
+          },
+          {
+            "lat": 48.3804,
+            "lon": -123.8705
+          },
+          {
+            "lat": 48.3962,
+            "lon": -123.8803
+          },
+          {
+            "lat": 48.3975,
+            "lon": -123.9827
+          },
+          {
+            "lat": 48.4262,
+            "lon": -124.0386
+          },
+          {
+            "lat": 48.4225,
+            "lon": -124.0598
+          },
+          {
+            "lat": 48.4388,
+            "lon": -124.0783
+          },
+          {
+            "lat": 48.4389,
+            "lon": -124.1039
+          },
+          {
+            "lat": 48.461,
+            "lon": -124.1743
+          },
+          {
+            "lat": 48.4651,
+            "lon": -124.2095
+          },
+          {
+            "lat": 48.4846,
+            "lon": -124.2668
+          },
+          {
+            "lat": 48.4996,
+            "lon": -124.2643
+          },
+          {
+            "lat": 48.5011,
+            "lon": -124.2955
+          }
+        ]
+      }
+    ],
+    "price": {
+      "lines": [
+        {
+          "label": "BC Ferries car, return, half each",
+          "low": 36,
+          "high": 93
+        },
+        {
+          "label": "BC Ferries passenger fare, return",
+          "low": 32,
+          "high": 44
+        },
+        {
+          "label": "Car share for 3 days, half each",
+          "low": 150,
+          "high": 225
+        },
+        {
+          "label": "Beach camping or a motel, 2 nights",
+          "low": 20,
+          "high": 220
+        }
+      ],
+      "note": "BC Ferries fares are from its guide effective December 9, 2026, with the 5% fuel surcharge; the low figure is a Saver fare booked ahead. The car is a rough guide based on the Modo Day Tripper rate of $100 a day, split by two; a rental, fuel or extra kilometres can cost more. The low bed figure is Juan de Fuca backcountry camping at $10 per adult a night from the BC Parks fee schedule; the high one is a rough guide for half a motel room. Bring your own surf gear.",
+      "checked": "2026-12-21"
+    }
+  }
+]

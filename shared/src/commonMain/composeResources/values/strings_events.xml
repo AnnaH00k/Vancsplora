@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="events_title">Events</string>
+    <string name="events_intro">What is on in and around Vancouver, and what comes back each year.</string>
+    <string name="events_topic">Topic</string>
+    <string name="events_when">When</string>
+    <string name="events_any_time">Any time</string>
+    <string name="events_weekend">This weekend</string>
+    <string name="events_week">Next 7 days</string>
+    <string name="events_month">Next 30 days</string>
+    <string name="events_empty">Nothing listed for this choice yet.</string>
+    <string name="events_live_away">Live listings are not available right now. Below are the events we keep in the app.</string>
+    <string name="events_live_saved">Live listings could not be updated. You see a copy from %1$s.</string>
+    <string name="events_on_now">On now</string>
+    <string name="events_this_week">This week</string>
+    <string name="events_later_month">Later this month</string>
+    <string name="events_around_now">Usually around this time</string>
+    <string name="events_dates_to_come">Dates to come</string>
+    <string name="events_month_year">%1$s %2$d</string>
+    <string name="event_day">%1$s %2$d</string>
+    <string name="event_lead_until">Until</string>
+    <string name="event_lead_to">to %1$s</string>
+    <string name="event_lead_all_year">All year</string>
+    <string name="event_more">Show the whole description</string>
+    <string name="event_less">Show less</string>
+    <string name="event_distance">About %1$d km from home</string>
+    <string name="event_listed_by">Listed by %1$s</string>
+    <string name="topic_all">All</string>
+    <string name="topic_music">Music</string>
+    <string name="topic_food">Food</string>
+    <string name="topic_outdoors">Outdoors</string>
+    <string name="topic_arts">Arts</string>
+    <string name="topic_family">Family</string>
+    <string name="topic_free">Free</string>
+    <string name="topic_seasonal">Seasonal</string>
+    <string name="topic_sports">Sports</string>
+</resources>

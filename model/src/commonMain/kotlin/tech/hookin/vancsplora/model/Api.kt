@@ -1,0 +1,76 @@
+package tech.hookin.vancsplora.model
+
+import kotlin.time.Instant
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+
+/**
+ * The whole public API. Everything is GET and read-only.
+ *
+ * - [EVENTS] `?from=2026-12-20&to=2027-01-20` → List<[CityEvent]>, soonest first
+ * - [PLACES] `?q=&kind=Shop&city=Burnaby&offset=0&limit=30` → [PlacePage]
+ * - [WEATHER] → [Weather]
+ * - [SURF] → List<[SurfReport]>
+ * - [GEOCODE] `?q=1234 West 4th Avenue, Vancouver` → List<[GeoMatch]>, best first, Metro Vancouver only.
+ *   Only when someone presses Save, never while typing.
+ * - [PLACES] also takes `near=49.268,-123.155`: then results are sorted nearest first. The app snaps it to [NEAR_STEP] before sending,
+ *   and the server snaps it again, so a home address never leaves the device.
+ * - [HEALTH] → [Health]
+ *
+ * Errors use the matching HTTP status and [ApiError].
+ */
+object Api {
+    const val HEALTH = "/v1/health"
+    const val EVENTS = "/v1/events"
+    const val PLACES = "/v1/places"
+    const val WEATHER = "/v1/weather"
+    const val SURF = "/v1/surf"
+    const val GEOCODE = "/v1/geocode"
+
+    /** Degrees. A grid of about 550 m north to south and 360 m east to west: fine for sorting, too coarse to find a house. */
+    const val NEAR_STEP = 0.005
+
+    /** Snaps a point to the [NEAR_STEP] grid. */
+    fun snap(point: GeoPoint): GeoPoint = GeoPoint(snap(point.lat), snap(point.lon))
+    private fun snap(value: Double): Double = kotlin.math.round(value / NEAR_STEP) * NEAR_STEP
+
+    const val MAX_LIMIT = 50
+    const val MAX_QUERY = 80
+
+    val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
+}
+
+@Serializable data class ApiError(val message: String)
+@Serializable data class GeoMatch(val label: String, val point: GeoPoint)
+@Serializable data class PlacePage(val total: Int, val items: List<Place>, val updated: Instant? = null)
+
+@Serializable enum class Sky { Clear, PartlyCloudy, Cloudy, Fog, Drizzle, Rain, Snow, Thunder }
+
+@Serializable
+data class Weather(
+    val temperature: Double,
+    val sky: Sky,
+    val high: Double,
+    val low: Double,
+    /** Percent. */
+    val rainChance: Int? = null,
+    val updated: Instant,
+    val source: String,
+)
+
+@Serializable
+data class SurfReport(
+    val spotId: String,
+    val waveHeight: Double,
+    val wavePeriod: Double? = null,
+    val swellFrom: String? = null,
+    val windSpeed: Double? = null,
+    val windFrom: String? = null,
+    val waterTemperature: Double? = null,
+    val updated: Instant,
+    val source: String,
+)
+
+/** One entry per data feed, so a stale feed is easy to spot. */
+@Serializable data class Health(val ok: Boolean, val feeds: Map<String, FeedState> = emptyMap())
+@Serializable data class FeedState(val items: Int, val updated: Instant? = null, val problem: String? = null)
