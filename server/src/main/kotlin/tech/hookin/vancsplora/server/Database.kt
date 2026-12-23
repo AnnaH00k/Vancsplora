@@ -261,4 +261,14 @@ internal val MIGRATIONS: List<List<String>> = listOf(
         "CREATE INDEX entry_list ON entry(household, list)",
         "CREATE INDEX entry_ticker ON entry(ticker)",
     ),
+    listOf(
+        // Made on the laptop for someone who has not come yet. "home" is gone as soon as they have.
+        // [name] is the one in the owner's file, whatever they call themselves later. [device] and [attempt] are there from the
+        // moment someone takes the account until their phone first uses its token. Then the home goes too.
+        """CREATE TABLE prepared (
+            member TEXT PRIMARY KEY REFERENCES member(id) ON DELETE CASCADE, name TEXT NOT NULL, came INTEGER NOT NULL DEFAULT 0,
+            home TEXT, device TEXT, attempt TEXT) STRICT""",
+        // One code for all of them, as a hash.
+        "CREATE TABLE family (code TEXT PRIMARY KEY, expires INTEGER NOT NULL) STRICT, WITHOUT ROWID",
+    ),
 )

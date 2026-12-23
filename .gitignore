@@ -29,3 +29,7 @@ DerivedData/
 
 # What the server saves when run from the project folder
 server/data/
+
+# Names and addresses of the family, see deploy/README.md
+people.json
+vancsplora-people.json

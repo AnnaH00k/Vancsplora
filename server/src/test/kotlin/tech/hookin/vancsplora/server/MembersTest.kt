@@ -566,9 +566,10 @@ class MembersTest {
         members.crew.share(caller, Sharing(Showing.Exact, hiddenFrom = setOf(ben.account.me.id)))
         members.crew.move(caller, GeoPoint(52.52, 13.405))
         members.lists.sync(caller, 0, listOf(Entry("l", kind = ChecklistKind.ToDo, text = "Quagga", made = clock.now), Entry("e", "l", text = "Quark", made = clock.now, done = true)))
-        // The test only means something if there is something in every table.
+        database.write { run("INSERT INTO prepared (member, name, home) VALUES (?, 'Quill', 'Quay')", caller.member) }
+        // The test only means something if there is something in every table. The code of the family belongs to nobody.
         val full = database.tables().associateWith { database.count(it) }
-        for (table in full.keys - setOf("state")) assertTrue(full.getValue(table) > (before[table] ?: 0) || table == "household" && full.getValue(table) > 2, "$table $full")
+        for (table in full.keys - setOf("state", "family")) assertTrue(full.getValue(table) > (before[table] ?: 0) || table == "household" && full.getValue(table) > 2, "$table $full")
 
         // What others were told about it is not hers, and says nothing about her.
         database.write { run("DELETE FROM push_outbox WHERE device IN (SELECT id FROM device WHERE member <> ?)", caller.member) }

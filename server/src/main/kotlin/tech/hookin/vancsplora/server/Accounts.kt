@@ -33,11 +33,16 @@ class Accounts(private val database: Database, private val clock: Clock = Clock.
     /** Null for a token that nobody has. Notes the day, once a day. */
     suspend fun caller(token: String): Caller? {
         val today = clock.today().toEpochDays()
-        val (caller, seen) = database.read {
-            one("SELECT m.id, d.id, m.owner, d.seen FROM device d JOIN member m ON m.id = d.member WHERE d.token = ?", Secrets.hash(token)) {
-                Caller(it.text(0), it.text(1), it.flag(2)) to it.long(3)
+        val (caller, seen, arriving) = database.read {
+            one("SELECT m.id, d.id, m.owner, d.seen, EXISTS (SELECT 1 FROM prepared p WHERE p.device = d.id) FROM device d JOIN member m ON m.id = d.member WHERE d.token = ?", Secrets.hash(token)) {
+                Triple(Caller(it.text(0), it.text(1), it.flag(2)), it.long(3), it.flag(4))
             }
         } ?: return null
+        // The phone has its answer. The home is there now and must not stay here, not even in the log of the database.
+        if (arriving) withContext(NonCancellable) {
+            database.write { run("UPDATE prepared SET home = NULL, device = NULL, attempt = NULL WHERE device = ?", caller.device) }
+            database.forget()
+        }
         if (seen != today) database.write { run("UPDATE device SET seen = ? WHERE id = ?", today, caller.device) }
         return caller
     }
@@ -56,15 +61,102 @@ class Accounts(private val database: Database, private val clock: Clock = Clock.
                 TakenInvite(it.text(0), it.textOrNull(1), it.text(2), it.flag(3))
             } ?: return@write null to emptyList()
             val member = invite.existing ?: newMember(name, invite.kind, if (invite.household) householdOf(invite.inviter) else null).also { connect(it, invite.inviter) }
-            val id = Secrets.id()
-            run(
-                "INSERT INTO device (id, member, name, platform, token, seen, made) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                id, member, device, platform, Secrets.hash(token), clock.today().toEpochDays(), now(),
-            )
-            Session(token, account(member, id)) to if (invite.existing == null) all(PEOPLE, member) { it.text(0) } else emptyList()
+            val phone = newDevice(member, platform, device, token)
+            // Whoever has a phone has come.
+            if (invite.existing != null) run("UPDATE prepared SET came = 1, attempt = NULL, device = ? WHERE member = ?", phone, member)
+            Session(token, account(member, phone), homeOf(member)) to if (invite.existing == null) all(PEOPLE, member) { it.text(0) } else emptyList()
         }
         live.tell(LiveEvent.CREW, people)
         return session
+    }
+
+    private fun Tx.newDevice(member: String, platform: Platform, name: String, token: String): String = Secrets.id().also { id ->
+        run(
+            "INSERT INTO device (id, member, name, platform, token, seen, made) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            id, member, name, platform, Secrets.hash(token), clock.today().toEpochDays(), now(),
+        )
+    }
+
+    // ---- Prepared accounts ----
+
+    /**
+     * Makes an account for everyone in [people] who is not there yet, all connected with each other and with everyone
+     * else. The code with which each of them can say who they are is in their apps already, so one that still works is only
+     * extended, and null here. Null altogether when one of them would be a second owner.
+     */
+    suspend fun prepare(people: List<Prepared>): Triple<List<String>, String?, Instant>? = database.write {
+        // Someone may have changed their name since they were in the file.
+        fun there(name: String) = one("SELECT member FROM prepared WHERE name = ?", name) { it.text(0) } ?: one("SELECT id FROM member WHERE name = ?", name) { it.text(0) }
+        val wanted = people.filter { there(it.name) == null }
+        if (wanted.any { it.owner } && one("SELECT 1 FROM member WHERE owner = 1") { } != null) return@write null
+        // Someone who is added later moves in with those who are there already.
+        val homes = people.filter { it.household != null }.mapNotNull { person ->
+            there(person.name)?.let { person.household!! to householdOf(it) }
+        }.toMap().toMutableMap()
+        wanted.forEach { person ->
+            val id = newMember(person.name, person.kind.name, person.household?.let(homes::get), person.owner)
+            person.household?.let { homes[it] = householdOf(id) }
+            all("SELECT id FROM member") { it.text(0) }.forEach { connectPair(id, it) }
+            run("INSERT INTO prepared (member, name, home) VALUES (?, ?, ?)", id, person.name, person.home?.let { Api.json.encodeToString(Home.serializer(), it) })
+        }
+        val until = Instant.fromEpochMilliseconds(now()) + FAMILY_VALID
+        val works = run("UPDATE family SET expires = ? WHERE expires > ?", until.toEpochMilliseconds(), now()) > 0
+        Triple(wanted.map { it.name }, if (works) null else familyCode().first, until)
+    }
+
+    /** A new code for those who have not come yet. The old one ends. Null when everyone is there. */
+    suspend fun newFamilyCode(): Triple<List<String>, String, Instant>? = database.write {
+        val waiting = all("SELECT m.name FROM prepared p JOIN member m ON m.id = p.member WHERE p.came = 0 ORDER BY m.name") { it.text(0) }
+        if (waiting.isEmpty()) return@write null
+        val (code, until) = familyCode()
+        Triple(waiting, code, until)
+    }
+
+    private fun Tx.familyCode(): Pair<String, Instant> {
+        val code = Secrets.code()
+        val until = Instant.fromEpochMilliseconds(now()) + FAMILY_VALID
+        run("DELETE FROM family")
+        run("INSERT INTO family (code, expires) VALUES (?, ?)", Secrets.hash(code), until.toEpochMilliseconds())
+        return code to until
+    }
+
+    private fun Tx.isFamily(code: String) = one("SELECT 1 FROM family WHERE code = ? AND expires > ?", Secrets.hash(InviteCode.read(code).orEmpty()), now()) { } != null
+
+    /** Who has not come yet. Null when the code is wrong or too old. */
+    suspend fun expected(code: String): List<Member>? = database.read {
+        if (!isFamily(code)) null
+        else all("SELECT id, name, kind FROM member WHERE id IN (SELECT member FROM prepared WHERE came = 0) ORDER BY name, id", read = ::member)
+    }
+
+    /**
+     * [member] has come, with their first phone. Each account can be taken once: [Taken.Gone] when it was. Only the phone that
+     * took it may ask again with the same [attempt], until it has used its token, because an answer can get lost on the way.
+     */
+    suspend fun claim(code: String, member: String, platform: Platform, device: String, attempt: String?): Taken {
+        val token = Secrets.token()
+        val secret = attempt?.takeIf { it.length >= 32 }?.let(Secrets::hash)
+        return database.write {
+            if (!isFamily(code)) return@write Taken.Wrong
+            val (before, phone) = one("SELECT came, attempt, device FROM prepared WHERE member = ?", member) {
+                (if (it.flag(0)) it.textOrNull(1) ?: "" else null) to it.textOrNull(2)
+            } ?: return@write Taken.Gone
+            if (before != null) {
+                if (secret == null || before != secret) return@write Taken.Gone
+                run("DELETE FROM device WHERE id = ? AND member = ?", phone, member)
+            }
+            val new = newDevice(member, platform, device, token)
+            run("UPDATE prepared SET came = 1, attempt = ?, device = ? WHERE member = ?", secret, new, member)
+            Taken.Yes(Session(token, account(member, new), homeOf(member)))
+        }
+    }
+
+    private fun Tx.homeOf(member: String): Home? =
+        all("SELECT home FROM prepared WHERE member = ?", member) { it.textOrNull(0) }.firstOrNull()?.let { Api.json.decodeFromString(Home.serializer(), it) }
+
+    sealed interface Taken {
+        class Yes(val session: Session) : Taken
+        data object Gone : Taken
+        data object Wrong : Taken
     }
 
     private class TakenInvite(val inviter: String, val existing: String?, val kind: String, val household: Boolean)
@@ -228,6 +320,8 @@ class Accounts(private val database: Database, private val clock: Clock = Clock.
 
     companion object {
         val VALID = 7.days
+        /** Until everyone has their phone in hand. */
+        val FAMILY_VALID = 60.days
         const val MOST_INVITES = 20
         const val MOST_REQUESTS = 20
     }

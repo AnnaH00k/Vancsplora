@@ -5,17 +5,25 @@ import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.io.path.Path
 import kotlin.io.path.exists
+import kotlin.io.path.readText
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.datetime.toLocalDateTime
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
+import tech.hookin.vancsplora.model.Api
+import tech.hookin.vancsplora.model.Home
 import tech.hookin.vancsplora.model.InviteCode
 import tech.hookin.vancsplora.model.MemberApi
+import tech.hookin.vancsplora.model.MemberKind
 import tech.hookin.vancsplora.model.RequestStatus
 
 private val USAGE = """
     server                         runs the server
     server owner "Name"            makes the owner and a code for their first phone
     server device "Name"           makes a code that signs another phone in as that member
+    server people FILE             makes the accounts written down in FILE, and one code with which they say who they are
+    server family                  makes a new code for those who have not come yet
     server requests                lists the feature requests
     server request <id> <status>   changes one: ${RequestStatus.entries.joinToString()}
 """.trimIndent()
@@ -26,8 +34,8 @@ private val USAGE = """
  */
 internal suspend fun command(args: List<String>, env: Map<String, String>, out: PrintStream, clock: Clock = Clock.System): Int {
     val known = when (args.firstOrNull()) {
-        "owner", "device" -> args.size == 2
-        "requests" -> args.size == 1
+        "owner", "device", "people" -> args.size == 2
+        "requests", "family" -> args.size == 1
         "request" -> args.size == 3
         else -> false
     }
@@ -62,6 +70,24 @@ private suspend fun run(args: List<String>, accounts: Accounts, out: PrintStream
             val (code, until) = accounts.newDevice(found.single())
             out.println("Code for another phone, once, until ${day(until)}: ${InviteCode.show(code)}")
         }
+        "people" -> {
+            val people = try {
+                Api.json.decodeFromString(ListSerializer(Prepared.serializer()), Path(args[1]).readText())
+            } catch (e: Exception) {
+                // The reason would show what is in the file.
+                return 2.also { out.println("${args[1]} cannot be read. See people.example.json for how it has to look.") }
+            }
+            wrongIn(people)?.let { return 2.also { _ -> out.println(it) } }
+            val (names, code, until) = accounts.prepare(people) ?: return 1.also { out.println("There is an owner already. Take \"owner\" out of the file.") }
+            out.println(if (names.isEmpty()) "Everyone in the file has an account already." else "Made: ${names.joinToString()}")
+            family(code, until, out)
+            if (people.any { it.home != null }) out.println("The file holds addresses. Delete it once everybody has joined.")
+        }
+        "family" -> {
+            val (names, code, until) = accounts.newFamilyCode() ?: return 1.also { out.println("Nobody is missing.") }
+            out.println("Not here yet: ${names.joinToString()}")
+            family(code, until, out)
+        }
         "requests" -> accounts.allRequests().let { all ->
             if (all.isEmpty()) out.println("No feature requests.")
             all.forEach { out.println("${it.id}  ${it.status}  ${day(it.at)}  ${forTerminal(it.text)}") }
@@ -74,6 +100,24 @@ private suspend fun run(args: List<String>, accounts: Accounts, out: PrintStream
         }
     }
     return 0
+}
+
+/** Someone with an account before they have a phone. Those with the same [household] live together; the word itself goes nowhere. */
+@Serializable
+data class Prepared(val name: String, val kind: MemberKind, val household: String? = null, val owner: Boolean = false, val home: Home? = null)
+
+private fun wrongIn(people: List<Prepared>): String? = when {
+    people.any { it.name.trim() != it.name || it.name.isEmpty() || it.name.length > MemberApi.MAX_NAME || !isPlain(it.name) } -> "A name needs 1 to ${MemberApi.MAX_NAME} characters."
+    people.map { it.name }.toSet().size < people.size -> "Two people have the same name."
+    people.count { it.owner } > 1 -> "There can be only one owner."
+    people.mapNotNull { it.home }.any { it.label.isBlank() || it.label.length > 100 || !isPlain(it.label) || Metro.shared.city(it.point.lat, it.point.lon) == null } -> "A home needs a label and a point in Metro Vancouver."
+    else -> null
+}
+
+private fun family(code: String?, until: Instant, out: PrintStream) {
+    if (code == null) return out.println("The code for the family stays the same and works until ${day(until)}. To end it and get a new one: family")
+    out.println("Code for the family, until ${day(until)}: ${InviteCode.show(code)}")
+    out.println("Whoever has it sees the names and can come as any of them. Give it to nobody else.")
 }
 
 private fun day(at: Instant) = at.toLocalDateTime(VANCOUVER).date

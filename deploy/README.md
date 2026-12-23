@@ -186,6 +186,18 @@ The owner invites people and decides about feature requests. There is one. **Lap
 
 This prints a code. Type it into the app on your phone within 7 days. It works once. The name can be changed in the app later.
 
+### Accounts prepared for the family
+
+Instead of inviting everyone one by one, write them down in a file, as in `people.example.json`: name, `Vancouverite` or `Alien`, the same word under `household` for those who live together, `owner` for one, and the home if you know it. **The file holds names and an address. Never put it into the project, which is public.** Copy it to the laptop, readable for the server only, and then: **Laptop**
+
+    sudo install -o vancsplora -m 600 ~/people.json /var/lib/vancsplora/people.json
+    vancsplora people /var/lib/vancsplora/people.json
+    sudo rm /var/lib/vancsplora/people.json; rm ~/people.json
+
+This prints one code for all of them. It goes into the app when you build it for the family (`vancsplora.family` in `local.properties` for Android, `VANCSPLORA_FAMILY` for iPhones, see `iosApp/README.md`), or into an invitation link. The tour then asks: are you one of these people? Everyone can be taken once. The home goes to that phone and is deleted here as soon as it has arrived. Whoever has the code sees the names, so it is for the family only. It ends after 60 days, and homes that nobody fetched are deleted then. `vancsplora family` makes a new code and ends the old one, so the apps then need the new one.
+
+To add someone later, run it again with that person in the file. Whoever is there already stays as they are, also when they changed their name in the app, and the code stays the same for another 60 days. Include one person of a household to let someone new move in there.
+
 ### Inviting
 
 The owner makes invitations in the app, one per person. Each is a code that works once and runs out after 7 days. Whoever uses it knows the owner and everyone the owner knows. "Lives with me" puts them in the owner's household. Give the code to that person only: whoever types it first is in.

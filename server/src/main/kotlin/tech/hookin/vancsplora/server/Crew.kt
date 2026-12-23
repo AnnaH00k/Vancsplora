@@ -137,6 +137,6 @@ class Crew(private val accounts: Accounts, private val clock: Clock = Clock.Syst
             JOIN member m ON m.id = p.member JOIN sharing s ON s.member = p.member WHERE p.at > ?2 AND s.showing IN ('About', 'Exact')"""
 
         /** What a copy of the database leaves out: seven of them would be a diary of where everyone was. And whoever stopped showing it since is asked again. */
-        internal val NOT_IN_COPIES = listOf("DELETE FROM position", "DELETE FROM landing", "UPDATE sharing SET showing = NULL, device = NULL")
+        internal val NOT_IN_COPIES = listOf("DELETE FROM position", "DELETE FROM landing", "UPDATE sharing SET showing = NULL, device = NULL", "UPDATE prepared SET home = NULL")
     }
 }

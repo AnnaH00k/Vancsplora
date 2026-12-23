@@ -68,7 +68,8 @@ abstract class MemberApiTest {
         test()
     }
 
-    protected suspend fun ApplicationTestBuilder.ask(verb: String, path: String, token: String? = null, body: String? = null, origin: String? = null): HttpResponse = client.request(path) {
+    protected suspend fun ApplicationTestBuilder.ask(verb: String, path: String, token: String? = null, body: String? = null, origin: String? = null, from: String? = null): HttpResponse = client.request(path) {
+        from?.let { header("CF-Connecting-IP", it) }
         method = HttpMethod(verb)
         token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
         origin?.let { header(HttpHeaders.Origin, it) }

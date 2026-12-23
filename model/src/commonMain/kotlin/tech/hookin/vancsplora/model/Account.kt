@@ -7,10 +7,13 @@ import kotlinx.serialization.json.JsonElement
 /**
  * What members can do on top of the public [Api]. Phones only: the server refuses these paths to web pages.
  *
- * Everything except [JOIN] needs `Authorization: Bearer <token>`. Bodies and answers are JSON. A 401 means that this
+ * Everything except [JOIN] and [FAMILY] needs `Authorization: Bearer <token>`. Bodies and answers are JSON. A 401 means that this
  * device was signed out: the app forgets its token and keeps everything saved on the phone.
  *
  * - POST [JOIN] [JoinRequest] → [Session]. 404 when the code is wrong, used or too old, without saying which.
+ * - POST [FAMILY] [FamilyCode] → List<[Member]>: whom the owner prepared an account for and who has not come yet, so empty
+ *   when everyone is there. 404 as above.
+ *   One of them joins through [JOIN] with the same code and their id in [JoinRequest.member]: 409 when someone was quicker.
  * - GET [ME] → [Account]; PUT [ME] [MyDetails] → [Account]; DELETE [ME] → 204, and everything about the member is gone
  * - GET [EXPORT] → [Export]
  * - POST [INVITES] [InviteRequest] → [Invite]. The owner only, otherwise 403.
@@ -28,6 +31,7 @@ import kotlinx.serialization.json.JsonElement
  */
 object MemberApi {
     const val JOIN = "/v1/join"
+    const val FAMILY = "/v1/join/family"
     const val ME = "/v1/me"
     const val EXPORT = "/v1/me/export"
     const val INVITES = "/v1/me/invites"
@@ -62,9 +66,17 @@ object MemberApi {
 
 @Serializable data class Member(val id: String, val name: String, val kind: MemberKind)
 
-@Serializable data class JoinRequest(val code: String, val name: String, val platform: Platform, val device: String)
-/** [token] is shown this one time. The server keeps only its hash. */
-@Serializable data class Session(val token: String, val account: Account)
+/**
+ * With [member], [code] is that of the family, and [name] does not count. [attempt] is then a secret the phone made up: with
+ * the same one it may ask again when it never heard the answer.
+ */
+@Serializable data class JoinRequest(val code: String, val name: String, val platform: Platform, val device: String, val member: String? = null, val attempt: String? = null)
+@Serializable data class FamilyCode(val code: String)
+/**
+ * [token] is shown this one time. The server keeps only its hash. [home] is what the owner wrote down for a prepared
+ * account. The server forgets it as soon as the phone uses its token: from then on it is only on the phone, like everyone's.
+ */
+@Serializable data class Session(val token: String, val account: Account, val home: Home? = null)
 
 @Serializable
 data class Account(

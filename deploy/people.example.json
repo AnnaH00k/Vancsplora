@@ -1,0 +1,11 @@
+[
+  {
+    "name": "Ada", "kind": "Vancouverite", "household": "harbour", "owner": true,
+    "home": { "kind": "Exact", "label": "1 Example Street, Vancouver", "point": { "lat": 49.2827, "lon": -123.1207 } }
+  },
+  {
+    "name": "Ben", "kind": "Vancouverite", "household": "harbour",
+    "home": { "kind": "Exact", "label": "1 Example Street, Vancouver", "point": { "lat": 49.2827, "lon": -123.1207 } }
+  },
+  { "name": "Cleo", "kind": "Alien" }
+]

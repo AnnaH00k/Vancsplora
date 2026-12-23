@@ -73,6 +73,9 @@ class Backups(private val database: Database, dataDir: Path, private val clock: 
         run("DELETE FROM position WHERE at <= ?", (clock.now() - Crew.KEEP).toEpochMilliseconds())
         run("DELETE FROM landing WHERE outside IS NULL AND (told IS NULL OR told <= ?)", (clock.now() - Crew.QUIET).toEpochMilliseconds())
         run("DELETE FROM invite WHERE expires <= ?", clock.now().toEpochMilliseconds())
+        // Without a code nobody can come and fetch their home any more.
+        run("DELETE FROM family WHERE expires <= ?", clock.now().toEpochMilliseconds())
+        run("UPDATE prepared SET home = NULL, device = NULL, attempt = NULL WHERE NOT EXISTS (SELECT 1 FROM family)")
     }
 
     /** The day of the last quiet hour that has begun. */
