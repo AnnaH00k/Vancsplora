@@ -18,7 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.minutes
@@ -89,8 +88,7 @@ fun TodayScreen(
         // The adventure leaves room for what comes after it, so the page shows at a glance that there is more.
         val most = maxHeight * ADVENTURE_SHARE
         Page {
-            item("header") { Header(now, weather?.value) }
-            block(top = 2, key = "roll") { RollButton(state::roll, if (wide) Modifier else Modifier.fillMaxWidth()) }
+            item("header") { Header(now, weather?.value, state::roll) }
             if (wide) block(top = 18, key = "hero") {
                 Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
                     AdventureMap(adventure, trip, saved.home, Modifier.weight(1.2f).height(most.coerceIn(220.dp, 440.dp)).clip(MaterialTheme.shapes.small))
@@ -141,7 +139,7 @@ private const val ADVENTURE_SHARE = 0.6f
 
 /** Date at the left and the weather now at the right, both in the timetable voice. */
 @Composable
-private fun Header(now: LocalDateTime, weather: Weather?) {
+private fun Header(now: LocalDateTime, weather: Weather?, onRoll: () -> Unit) {
     val days = stringArrayResource(Res.array.weekdays)
     val months = stringArrayResource(Res.array.months)
     // On the web the arrays arrive a moment after the first frame.
@@ -150,19 +148,16 @@ private fun Header(now: LocalDateTime, weather: Weather?) {
     val date = if (day.isEmpty() || month.isEmpty()) "" else stringResource(Res.string.date_line, day, month, now.day)
     Row(
         Modifier.widthIn(max = 1000.dp).fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars)
-            .padding(horizontal = 20.dp).heightIn(min = 52.dp),
+            .padding(horizontal = 20.dp).padding(top = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(date.uppercase(), Modifier.weight(1f), style = Cozy.data, color = Cozy.colors.inkSoft)
-        weather?.let {
-            Spacer(Modifier.width(16.dp))
-            Text(
-                stringResource(Res.string.weather_now, it.temperature.roundToInt(), stringResource(it.sky.label)).uppercase(),
-                style = Cozy.data,
-                color = Cozy.colors.inkSoft,
-                textAlign = TextAlign.End,
-            )
+        Column(Modifier.weight(1f).padding(end = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(date.uppercase(), style = Cozy.data, color = Cozy.colors.inkSoft)
+            weather?.let {
+                Text(stringResource(Res.string.weather_now, it.temperature.roundToInt(), stringResource(it.sky.label)).uppercase(), style = Cozy.data, color = Cozy.colors.inkSoft)
+            }
         }
+        RollButton(onRoll)
     }
 }
 

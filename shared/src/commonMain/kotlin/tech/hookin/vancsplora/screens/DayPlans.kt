@@ -164,17 +164,15 @@ internal fun RollButton(onRoll: () -> Unit, modifier: Modifier = Modifier) {
     val reduce = LocalReduceMotion.current
     val scope = rememberCoroutineScope()
     val turn = remember { Animatable(0f) }
-    Row(
-        modifier.heightIn(min = 52.dp).clip(MaterialTheme.shapes.small).background(Cozy.colors.leather)
+    Box(
+        modifier.size(56.dp).clip(MaterialTheme.shapes.small).background(Cozy.colors.leather)
             .clickable(role = Role.Button) {
                 onRoll()
                 if (!reduce) scope.launch { turn.snapTo(0f); turn.animateTo(360f, tween(600)) }
-            }.padding(horizontal = 18.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.CenterVertically,
+            },
+        contentAlignment = Alignment.Center,
     ) {
-        Icon(CozyIcons.Dice, null, Modifier.size(24.dp).graphicsLayer { rotationZ = turn.value }, tint = Cozy.colors.onLeather)
-        Text(stringResource(Res.string.day_roll), Modifier.weight(1f, fill = false), style = MaterialTheme.typography.labelLarge, color = Cozy.colors.onLeather)
+        Icon(CozyIcons.Dice, stringResource(Res.string.day_roll), Modifier.size(34.dp).graphicsLayer { rotationZ = turn.value }, tint = Cozy.colors.onLeather)
     }
 }
 
