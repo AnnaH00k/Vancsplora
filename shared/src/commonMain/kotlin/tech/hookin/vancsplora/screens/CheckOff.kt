@@ -32,17 +32,20 @@ import tech.hookin.vancsplora.model.*
 import tech.hookin.vancsplora.resources.*
 import tech.hookin.vancsplora.theme.Cozy
 import tech.hookin.vancsplora.ui.*
+import tech.hookin.vancsplora.ui.TapClosesKeyboard
 
 /** A sheet of paper over the page. */
 @Composable
 internal fun PaperDialog(title: String, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) = Dialog(onDismiss) {
-    Column(
-        Modifier.widthIn(max = 480.dp).fillMaxWidth().clip(MaterialTheme.shapes.large).background(Cozy.colors.paper)
-            .border(1.5.dp, Cozy.colors.ink, MaterialTheme.shapes.large).verticalScroll(rememberScrollState()).padding(20.dp),
-    ) {
-        Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge, color = Cozy.colors.ink)
-        Spacer(Modifier.height(14.dp))
-        content()
+    TapClosesKeyboard {
+        Column(
+            Modifier.widthIn(max = 480.dp).fillMaxWidth().clip(MaterialTheme.shapes.large).background(Cozy.colors.paper)
+                .border(1.5.dp, Cozy.colors.ink, MaterialTheme.shapes.large).verticalScroll(rememberScrollState()).padding(20.dp),
+        ) {
+            Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge, color = Cozy.colors.ink)
+            Spacer(Modifier.height(14.dp))
+            content()
+        }
     }
 }
 

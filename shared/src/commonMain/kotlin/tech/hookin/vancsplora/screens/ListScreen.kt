@@ -34,6 +34,7 @@ import tech.hookin.vancsplora.model.*
 import tech.hookin.vancsplora.resources.*
 import tech.hookin.vancsplora.theme.Cozy
 import tech.hookin.vancsplora.ui.*
+import tech.hookin.vancsplora.ui.keepsKeyboard
 
 /** One list of the household. The field stays where it is while the list scrolls, so several things go in one after the other. */
 @Composable
@@ -72,7 +73,8 @@ private fun ColumnScope.Lines(members: Members, list: Entry, column: Modifier, o
         scope.launch { (open.size + 1).let { if (reduce) scroll.scrollToItem(it) else scroll.animateScrollToItem(it) } }
     }
 
-    Row(column.padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // Adding one thing after the other leaves the keyboard open.
+    Row(column.padding(bottom = 10.dp).keepsKeyboard(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         TextEntry(
             typed, stringResource(if (list.kind == ChecklistKind.Shopping) Res.string.list_add_shopping else Res.string.list_add_todo), MemberApi.MAX_ENTRY,
             Modifier.weight(1f).focusRequester(field), keyboard = KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = ImeAction.Next), onEnter = ::add,

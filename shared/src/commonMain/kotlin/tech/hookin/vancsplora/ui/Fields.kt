@@ -35,7 +35,7 @@ fun SearchField(state: TextFieldState, hint: String) {
     val c = Cozy.colors
     BasicTextField(
         state,
-        Modifier.widthIn(max = 560.dp).fillMaxWidth().semantics { contentDescription = hint },
+        Modifier.keepsKeyboard().widthIn(max = 560.dp).fillMaxWidth().semantics { contentDescription = hint },
         lineLimits = TextFieldLineLimits.SingleLine,
         textStyle = MaterialTheme.typography.bodyLarge.copy(color = c.ink),
         cursorBrush = SolidColor(c.leather),
@@ -65,7 +65,7 @@ fun DollarField(state: TextFieldState, name: String, hint: String) {
     val c = Cozy.colors
     BasicTextField(
         state,
-        Modifier.width(112.dp.withText()).semantics { contentDescription = name },
+        Modifier.keepsKeyboard().width(112.dp.withText()).semantics { contentDescription = name },
         inputTransformation = remember { InputTransformation.maxLengthTrim(4).then { if (asCharSequence().any { it !in '0'..'9' }) revertAllChanges() } },
         lineLimits = TextFieldLineLimits.SingleLine,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -98,7 +98,7 @@ fun TextEntry(
     val c = Cozy.colors
     BasicTextField(
         state,
-        modifier.fillMaxWidth().semantics { contentDescription = hint },
+        modifier.keepsKeyboard().fillMaxWidth().semantics { contentDescription = hint },
         inputTransformation = remember(max) { InputTransformation.maxLengthTrim(max) },
         lineLimits = if (lines == 1) TextFieldLineLimits.SingleLine else TextFieldLineLimits.MultiLine(lines, lines * 2),
         keyboardOptions = keyboard,

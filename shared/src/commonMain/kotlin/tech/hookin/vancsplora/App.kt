@@ -63,6 +63,7 @@ import tech.hookin.vancsplora.ui.Chip
 import tech.hookin.vancsplora.ui.CozyIcons
 import tech.hookin.vancsplora.ui.LocalReduceMotion
 import tech.hookin.vancsplora.ui.LocalWide
+import tech.hookin.vancsplora.ui.TapClosesKeyboard
 import tech.hookin.vancsplora.ui.map.Paper
 import tech.hookin.vancsplora.ui.map.paperGrain
 import tech.hookin.vancsplora.ui.systemReducesMotion
@@ -150,7 +151,7 @@ fun App(phone: Phone? = null, onNavigationReady: suspend (NavController) -> Unit
         nav.popBackStack(Tab.Explore.route, inclusive = false)
     }
 
-    Surface(Modifier.fillMaxSize(), color = Cozy.colors.paper, contentColor = Cozy.colors.ink) {
+    Surface(Modifier.fillMaxSize(), color = Cozy.colors.paper, contentColor = Cozy.colors.ink) { TapClosesKeyboard {
         val colours = Cozy.colors
         Spacer(Modifier.fillMaxSize().drawBehind { paperGrain(Paper.grain, colours) })
         BoxWithConstraints {
@@ -230,7 +231,7 @@ fun App(phone: Phone? = null, onNavigationReady: suspend (NavController) -> Unit
                 }
             }
         }
-    }
+    } }
     // The tabs, and with them the navigation graph, exist only once the tour is over.
     if (!showIntro) {
         LaunchedEffect(nav) {
