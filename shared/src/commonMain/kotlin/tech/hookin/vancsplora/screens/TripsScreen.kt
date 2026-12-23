@@ -524,6 +524,10 @@ private fun SaveButton(trip: Trip, saved: Saved) {
     val toggle = { saved.toggleTrip(trip.id) }
     if (on) SecondaryButton(stringResource(Res.string.trip_saved_action), Modifier.fillMaxWidth(), toggle)
     else PrimaryButton(stringResource(Res.string.trip_save_action), Modifier.fillMaxWidth(), toggle)
+    var telling by remember { mutableStateOf(false) }
+    val times = saved.log.count { done -> done.stops.any { it.id == trip.id } }
+    TextAction(if (times > 0) stringResource(Res.string.log_did_it_again) else stringResource(Res.string.log_did_it), CozyIcons.Check) { telling = true }
+    if (telling) CheckOffTrip(trip, VancouverTime.now().date, saved.origin, onDone = { saved.enter(it); telling = false }, onDismiss = { telling = false })
 }
 
 @Composable

@@ -4,13 +4,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.russhwolf.settings.Settings
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
-import tech.hookin.vancsplora.model.Api
-import tech.hookin.vancsplora.model.Geo
-import tech.hookin.vancsplora.model.GeoPoint
-import tech.hookin.vancsplora.model.Home
-import tech.hookin.vancsplora.model.PlannedDay
-import tech.hookin.vancsplora.model.Wish
+import kotlinx.serialization.json.jsonArray
+import tech.hookin.vancsplora.model.*
 
 /** What the reader keeps, where they live, and whether they have seen the intro. It stays on this device and is never sent anywhere. */
 class Saved(private val settings: Settings = Settings()) {
@@ -19,7 +16,7 @@ class Saved(private val settings: Settings = Settings()) {
     var trips by mutableStateOf(read(TRIPS)); private set
 
     /** Null until someone chooses. Never sent anywhere: the server only ever gets [Api.snap] of it. */
-    var home by mutableStateOf(readHome()); private set
+    var home by mutableStateOf(load(HOME, Home.serializer())); private set
 
     /** Where distances and trip times start: home, or downtown when none is set. */
     val origin: GeoPoint get() = home?.point ?: Geo.DOWNTOWN
@@ -30,19 +27,11 @@ class Saved(private val settings: Settings = Settings()) {
     }
 
     /** What Today suggested last, so it stays the same all day. */
-    var day by mutableStateOf(readDay()); private set
+    var day by mutableStateOf(load(DAY, PlannedDay.serializer())); private set
 
     fun keepDay(value: PlannedDay) {
         day = value
-        try {
-            settings.putString(DAY, Api.json.encodeToString(PlannedDay.serializer(), value))
-        } catch (_: Throwable) {
-            // Browsers cap storage. Then the day lasts as long as the page is open.
-        }
-    }
-
-    private fun readDay(): PlannedDay? = settings.getStringOrNull(DAY)?.let {
-        try { Api.json.decodeFromString(PlannedDay.serializer(), it) } catch (_: Exception) { null }
+        store(DAY, PlannedDay.serializer(), value)
     }
 
     init {
@@ -51,29 +40,68 @@ class Saved(private val settings: Settings = Settings()) {
     }
 
     /** Searches to repeat whenever something new arrives. */
-    var wishes by mutableStateOf(readWishes()); private set
+    var wishes by mutableStateOf(loadAll(WISHES, Wish.serializer())); private set
 
     /** Adds [wish], or replaces the one with the same id. */
     fun keepWish(wish: Wish) {
         if (wish in wishes) return
         wishes = if (wishes.any { it.id == wish.id }) wishes.map { if (it.id == wish.id) wish else it } else wishes + wish
-        writeWishes()
+        storeAll(WISHES, Wish.serializer(), wishes)
     }
 
-    fun dropWish(id: String) { wishes = wishes.filter { it.id != id }; writeWishes() }
+    fun dropWish(id: String) { wishes = wishes.filter { it.id != id }; storeAll(WISHES, Wish.serializer(), wishes) }
 
-    private fun writeWishes() = try {
-        settings.putString(WISHES, Api.json.encodeToString(ListSerializer(Wish.serializer()), wishes))
+    /** Ideas kept for later, by id. */
+    var ideas by mutableStateOf(read(IDEAS)); private set
+    fun toggleIdea(id: String) { ideas = ideas.toggled(id); write(IDEAS, ideas) }
+
+    /** Whole day plans kept for later. Their times belong to the day they were made for. */
+    var plans by mutableStateOf(loadAll(PLANS, DayPlan.serializer())); private set
+    operator fun contains(plan: DayPlan): Boolean = plans.any { it.key == plan.key }
+    fun togglePlan(plan: DayPlan) {
+        plans = if (plan in this) plans.filter { it.key != plan.key } else plans + plan
+        storeAll(PLANS, DayPlan.serializer(), plans)
+    }
+
+    /** What the reader likes doing. The day planner leans towards it. */
+    var likes by mutableStateOf(loadAll(LIKES, Activity.serializer()).toSet()); private set
+    fun toggleLike(activity: Activity) {
+        likes = if (activity in likes) likes - activity else likes + activity
+        storeAll(LIKES, Activity.serializer(), likes.toList())
+    }
+
+    /** What really happened, newest first. */
+    var log by mutableStateOf(loadAll(LOG, Done.serializer())); private set
+    fun enter(done: Done) { log = (log.filter { it.id != done.id } + done).sortedByDescending { it.date }; storeAll(LOG, Done.serializer(), log) }
+    fun strike(id: String) { log = log.filter { it.id != id }; storeAll(LOG, Done.serializer(), log) }
+
+    /** Places kept together. The favourites always come first. */
+    var lists by mutableStateOf(loadAll(LISTS, PlaceList.serializer()).complete()); private set
+    fun keepLists(value: List<PlaceList>) { if (value != lists) { lists = value; storeAll(LISTS, PlaceList.serializer(), value) } }
+
+    private fun <T> store(key: String, type: KSerializer<T>, value: T) = put(key, Api.json.encodeToString(type, value))
+    private fun <T> storeAll(key: String, type: KSerializer<T>, all: List<T>) = store(key, ListSerializer(type), all)
+
+    private fun put(key: String, text: String) = try {
+        settings.putString(key, text)
     } catch (_: Throwable) {
-        // Browsers cap storage. Then they last as long as the page is open.
+        // Browsers cap storage. Then it lasts as long as the page is open.
     }
 
-    private fun readWishes(): List<Wish> = settings.getStringOrNull(WISHES)?.let {
-        try { Api.json.decodeFromString(ListSerializer(Wish.serializer()), it) } catch (_: Exception) { null }
-    }.orEmpty()
+    private fun <T> load(key: String, type: KSerializer<T>): T? = settings.getStringOrNull(key)?.let {
+        try { Api.json.decodeFromString(type, it) } catch (_: Exception) { null }
+    }
 
-    private fun readHome(): Home? = settings.getStringOrNull(HOME)?.let {
-        try { Api.json.decodeFromString(Home.serializer(), it) } catch (_: Exception) { null }
+    /**
+     * Entry by entry, so one that this version cannot read does not take the others with it. The text as it was is put
+     * aside then, because the next change writes the list without that entry.
+     */
+    private fun <T> loadAll(key: String, type: KSerializer<T>): List<T> {
+        val text = settings.getStringOrNull(key) ?: return emptyList()
+        val parts = try { Api.json.parseToJsonElement(text).jsonArray } catch (_: Exception) { null }
+        val read = parts.orEmpty().mapNotNull { try { Api.json.decodeFromJsonElement(type, it) } catch (_: Exception) { null } }
+        if (read.size != parts?.size) put("$key.unread", text)
+        return read
     }
 
     fun finishIntro() { introSeen = true; settings.putBoolean(INTRO, true) }
@@ -81,11 +109,11 @@ class Saved(private val settings: Settings = Settings()) {
     /** "How it works": shows the intro again. */
     fun replayIntro() { introSeen = false; settings.remove(INTRO) }
 
-    fun toggleTrip(id: String) { trips = trips.toggled(id).also { write(TRIPS, it) } }
+    fun toggleTrip(id: String) { trips = trips.toggled(id); write(TRIPS, trips) }
 
     private fun Set<String>.toggled(id: String) = if (id in this) this - id else this + id
     private fun read(key: String) = settings.getString(key, "").split(',').filter { it.isNotEmpty() }.toSet()
-    private fun write(key: String, ids: Set<String>) = settings.putString(key, ids.joinToString(","))
+    private fun write(key: String, ids: Set<String>) = put(key, ids.joinToString(","))
 
     private companion object {
         const val INTRO = "intro.seen"
@@ -93,5 +121,10 @@ class Saved(private val settings: Settings = Settings()) {
         const val HOME = "home"
         const val DAY = "day"
         const val WISHES = "wishes"
+        const val IDEAS = "ideas.saved"
+        const val PLANS = "plans.saved"
+        const val LIKES = "activities.liked"
+        const val LOG = "logbook"
+        const val LISTS = "places.lists"
     }
 }

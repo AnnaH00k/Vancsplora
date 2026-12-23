@@ -49,6 +49,13 @@ class PlannedDayTest {
         assertEquals(emptySet(), shown(later.next(planner, at(13, 16))) intersect stops)
         assertEquals(emptySet(), shown(later.rolled(planner, mine.end)) intersect stops)
         assertEquals(emptySet(), later.next(planner, at(14, 9)).done)
+        // It waits to be checked off, also on the next day, and only once.
+        assertEquals(listOf(mine), later.waiting)
+        assertEquals(listOf(mine), later.next(planner, at(14, 9)).rolled(planner, at(14, 9)).waiting)
+        assertEquals(emptyList(), later.settled(mine, happened = true).waiting)
+        // Checking off early ends the plan and keeps its stops from coming back.
+        val early = day.copy(begun = setOf(mine.id)).settled(mine, happened = true)
+        assertEquals(emptySet<String>() to stops, early.begun to early.done)
     }
 
     @Test

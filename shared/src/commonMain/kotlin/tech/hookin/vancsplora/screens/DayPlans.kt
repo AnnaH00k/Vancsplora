@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDateTime
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import tech.hookin.vancsplora.data.Saved
 import tech.hookin.vancsplora.model.*
 import tech.hookin.vancsplora.resources.*
 import tech.hookin.vancsplora.theme.Cozy
@@ -64,7 +65,7 @@ private fun clock(at: LocalDateTime) = at.time.toString().take(5)
 
 /** "≈ $25 per person", "Free", or "From ≈ $25" when a stop does not say. */
 @Composable
-private fun priceText(plan: DayPlan): String = when {
+internal fun priceText(plan: DayPlan): String = when {
     !plan.pricesKnown && plan.high == 0 -> stringResource(Res.string.day_price_unknown)
     !plan.pricesKnown -> stringResource(Res.string.day_from_price, "${plan.low}")
     plan.high == 0 -> stringResource(Res.string.day_free)
@@ -152,8 +153,8 @@ private fun shortName(name: String) = if (name.length <= 24) name else name.take
 /** The adventure in words, beside or under its map. */
 @Composable
 internal fun AdventureWords(
-    plan: DayPlan, night: Boolean, sources: DaySources, begun: Boolean,
-    onTrip: (String) -> Unit, onBegin: () -> Unit, onStop: () -> Unit, onRoll: () -> Unit, modifier: Modifier,
+    plan: DayPlan, night: Boolean, sources: DaySources, saved: Saved, begun: Boolean,
+    onTrip: (String) -> Unit, onBegin: () -> Unit, onStop: () -> Unit, onDone: () -> Unit, onRoll: () -> Unit, modifier: Modifier,
 ) = Column(modifier) {
     val first = plan.stops.first()
     val trip = first.takeIf { it.kind == Stop.Kind.Trip }?.let { sources.trips[it.id] }
@@ -176,34 +177,38 @@ internal fun AdventureWords(
         Spacer(Modifier.height(4.dp))
         Text(priceText(plan), style = Cozy.data, color = Cozy.colors.inkSoft)
         Spacer(Modifier.height(6.dp))
-        plan.stops.forEachIndexed { i, stop -> StopRow(stop, sources, open = i == 0) }
+        plan.stops.forEachIndexed { i, stop -> StopRow(stop, sources, saved, open = i == 0) }
     }
     Spacer(Modifier.height(12.dp))
-    BeginOrStop(begun, onBegin, onStop)
+    BeginOrStop(begun, onBegin, onStop, onDone)
+    if (trip == null) KeepPlan(plan, saved)
     // Rolling leaves whatever has begun alone, so it is offered either way.
     TextAction(stringResource(Res.string.day_roll), CozyIcons.Dice, onRoll)
 }
 
 /** One of the day's plans: what it is about, when, what it costs, and its stops in order. */
 @Composable
-internal fun PlanCard(plan: DayPlan, sources: DaySources, begun: Boolean, onBegin: () -> Unit, onStop: () -> Unit, modifier: Modifier = Modifier) = Column(modifier) {
+internal fun PlanCard(plan: DayPlan, sources: DaySources, saved: Saved, begun: Boolean, onBegin: () -> Unit, onStop: () -> Unit, onDone: () -> Unit, modifier: Modifier = Modifier) = Column(modifier) {
     SectionTitle(stringResource(plan.theme.label))
     Spacer(Modifier.height(8.dp))
     Text(
         stringResource(Res.string.day_span, clock(plan.start), clock(plan.end)) + " · " + priceText(plan),
         style = Cozy.data, color = Cozy.colors.inkSoft,
     )
-    plan.stops.forEach { StopRow(it, sources) }
+    plan.stops.forEach { StopRow(it, sources, saved) }
     Spacer(Modifier.height(10.dp))
-    BeginOrStop(begun, onBegin, onStop, quiet = true)
+    BeginOrStop(begun, onBegin, onStop, onDone, quiet = true)
+    KeepPlan(plan, saved)
 }
 
 @Composable
-private fun BeginOrStop(begun: Boolean, onBegin: () -> Unit, onStop: () -> Unit, quiet: Boolean = false) {
+private fun BeginOrStop(begun: Boolean, onBegin: () -> Unit, onStop: () -> Unit, onDone: () -> Unit, quiet: Boolean = false) {
     val label = stringResource(Res.string.day_begin)
     when {
         begun -> {
             Text(stringResource(Res.string.day_begun), style = MaterialTheme.typography.bodyMedium)
+            Spacer(Modifier.height(8.dp))
+            if (quiet) SecondaryButton(stringResource(Res.string.log_did_it), onClick = onDone) else PrimaryButton(stringResource(Res.string.log_did_it), onClick = onDone)
             TextAction(stringResource(Res.string.day_stop), CozyIcons.Clear, onStop)
         }
         quiet -> SecondaryButton(label, onClick = onBegin)
@@ -211,9 +216,35 @@ private fun BeginOrStop(begun: Boolean, onBegin: () -> Unit, onStop: () -> Unit,
     }
 }
 
+/** Puts a plan with its stops into the profile, or takes it out. */
+@Composable
+private fun KeepPlan(plan: DayPlan, saved: Saved) {
+    val kept = plan in saved
+    TextAction(stringResource(if (kept) Res.string.saved_plan_kept else Res.string.saved_plan_keep), if (kept) CozyIcons.Check else CozyIcons.Star) { saved.togglePlan(plan) }
+}
+
+@Composable
+internal fun KeepIdea(id: String, saved: Saved) {
+    val kept = id in saved.ideas
+    TextAction(stringResource(if (kept) Res.string.saved_kept else Res.string.saved_keep), if (kept) CozyIcons.Check else CozyIcons.Star) { saved.toggleIdea(id) }
+}
+
+/** A plan that is over and was begun: did it happen? */
+@Composable
+internal fun HowWasIt(plan: DayPlan, onDone: () -> Unit, onNot: () -> Unit) = CozyCard {
+    Eyebrow(stringResource(Res.string.log_ask))
+    Spacer(Modifier.height(6.dp))
+    Text(plan.stops.joinToString(", ") { it.name }, style = MaterialTheme.typography.titleLarge)
+    Spacer(Modifier.height(4.dp))
+    Text(stringResource(Res.string.log_ask_body), style = MaterialTheme.typography.bodyMedium, color = Cozy.colors.inkSoft)
+    Spacer(Modifier.height(10.dp))
+    PrimaryButton(stringResource(Res.string.log_did_it), onClick = onDone)
+    TextAction(stringResource(Res.string.log_did_not), CozyIcons.Clear, onNot)
+}
+
 /** Time, name and place of a stop. A tap shows what it is, a tip, and the page behind it. */
 @Composable
-private fun StopRow(stop: Stop, sources: DaySources, open: Boolean = false) {
+private fun StopRow(stop: Stop, sources: DaySources, saved: Saved, open: Boolean = false) {
     var shown by rememberSaveable(stop.id) { mutableStateOf(open) }
     val idea = sources.ideas[stop.id]
     val event = sources.events[stop.id]
@@ -249,6 +280,7 @@ private fun StopRow(stop: Stop, sources: DaySources, open: Boolean = false) {
         }
         if (shown) {
             val link = idea?.links?.firstOrNull()?.let { it.label to it.url } ?: event?.let { stringResource(Res.string.official_page) to it.url }
+            idea?.let { Box(Modifier.padding(start = 60.dp.withText())) { KeepIdea(it.id, saved) } }
             link?.let { (label, url) -> webAddress(url)?.let { Box(Modifier.padding(start = 60.dp.withText())) { LinkAction(label, it) } } }
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(Cozy.colors.line))

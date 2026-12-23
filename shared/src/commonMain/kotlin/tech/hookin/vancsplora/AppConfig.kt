@@ -21,5 +21,8 @@ object AppConfig {
 /** How this platform reaches the computer it is being developed on. */
 internal expect val developmentHost: String
 
+/** Whether directions open in Apple Maps rather than Google Maps. */
+internal expect val appleMaps: Boolean
+
 /** Where the policy sits relative to the app, if the app is itself a web page. */
 internal expect val privacyPath: String?

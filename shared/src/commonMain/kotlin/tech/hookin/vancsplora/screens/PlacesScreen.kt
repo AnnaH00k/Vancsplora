@@ -1,5 +1,12 @@
 package tech.hookin.vancsplora.screens
 
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.TimeInput
+import androidx.compose.material3.rememberTimePickerState
+import kotlinx.datetime.LocalDate
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
+import tech.hookin.vancsplora.ui.map.GeoBounds
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -107,6 +114,11 @@ fun PlacesScreen(live: Live, saved: Saved, onChangeHome: () -> Unit) {
     var kind by rememberSaveable { mutableStateOf<PlaceKind?>(null) }
     var openOnly by rememberSaveable { mutableStateOf(false) }
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
+    // Null is the whole map. Otherwise only what is on one of the reader's lists.
+    var listId by rememberSaveable { mutableStateOf<String?>(null) }
+    // Null is now.
+    var chosen by rememberSaveable { mutableStateOf<String?>(null) }
+    val mine = saved.lists.firstOrNull { it.id == listId }
     val text = query.text.trim().toString()
     val origin = saved.origin
     val bundled = Bundled.places.current()
@@ -114,17 +126,28 @@ fun PlacesScreen(live: Live, saved: Saved, onChangeHome: () -> Unit) {
         while (true) { delay(60_000); value = VancouverTime.now() }
     }
 
+    // A time that has passed means now again.
+    val ahead = chosen?.let(LocalDateTime::parse)?.takeIf { it > now }
+    val moment = ahead ?: now
+
     val search = remember(text, kind, origin) { LiveSearch(text, kind, origin) }
-    LaunchedEffect(search, search.step) {
+    LaunchedEffect(search, search.step, mine == null) {
+        // A list is on the device already.
+        if (mine != null) return@LaunchedEffect
         if (search.step == 0) delay(TYPING_PAUSE)
         search.load(live)
     }
 
-    val found = remember(bundled, search, search.items) {
-        val own = bundled.orEmpty().filter { (kind == null || it.kind == kind) && it.matches(text) }
-        nearestFirst(mergePlaces(own, search.items), origin).map { (place, km) -> Triple(place, km, place.openingHours?.let(OpeningHours::parse)) }
+    // Kept places learn new opening hours whenever the map shows them.
+    LaunchedEffect(bundled, search.items) { saved.keepLists(saved.lists.updated(bundled.orEmpty() + search.items)) }
+
+    val found = remember(bundled, search, search.items, mine) {
+        val own = (mine?.places ?: bundled.orEmpty()).filter { (kind == null || it.kind == kind) && it.matches(text) }
+        nearestFirst(if (mine != null) own else mergePlaces(own, search.items), origin).map { (place, km) -> Triple(place, km, place.openingHours?.let(OpeningHours::parse)) }
     }
-    val shown = found.map { (place, km, hours) -> Result(place, km, statusAt(hours, now)) }.filter { !openOnly || it.status?.open == true }
+    val shown = found.map { (place, km, hours) -> Result(place, km, statusAt(hours, moment)) }
+        // On a list, a place with unknown hours is not dropped in silence: it stands at the end and says so.
+        .filter { !openOnly || it.status?.open == true || (mine != null && it.status == null) }.sortedBy { openOnly && it.status == null }
     val pins = remember(shown.map { it.place.id }) { shown.mapNotNull { r -> r.place.point?.let { Pin(r.place.id, r.place.kind, it) } } }
 
     val reduce = LocalReduceMotion.current
@@ -143,6 +166,18 @@ fun PlacesScreen(live: Live, saved: Saved, onChangeHome: () -> Unit) {
             Animatable(0f).animateTo(1f, tween(650, easing = FastOutSlowInEasing)) {
                 view = MapView(GeoPoint(from.centre.lat + (to.centre.lat - from.centre.lat) * value, from.centre.lon + (to.centre.lon - from.centre.lon) * value), from.radiusKm)
             }
+        }
+    }
+
+    fun showList(id: String?) {
+        listId = id
+        selected = null
+        val points = saved.lists.firstOrNull { it.id == id }?.places.orEmpty().mapNotNull { it.point }
+        GeoBounds.around(points + origin)?.takeIf { points.isNotEmpty() }?.let { box ->
+            val tall = Geo.km(GeoPoint(box.south, box.west), GeoPoint(box.north, box.west))
+            val broad = Geo.km(GeoPoint(box.south, box.west), GeoPoint(box.south, box.east))
+            glide?.cancel()
+            view = MapView(box.centre, maxOf(tall, broad) / 2 * 1.25 + 0.3).clamped()
         }
     }
 
@@ -176,8 +211,9 @@ fun PlacesScreen(live: Live, saved: Saved, onChangeHome: () -> Unit) {
     }
     val results: @Composable (Modifier) -> Unit = { modifier ->
         Results(
-            modifier, list, search, bundled != null, shown, found.isNotEmpty(), text, kind, openOnly, from, selected, now,
-            onKind = { kind = it }, onOpenOnly = { openOnly = !openOnly }, onChangeHome = onChangeHome,
+            modifier, list, search, bundled != null, shown, found.isNotEmpty(), text, kind, openOnly, from, selected, moment, saved, mine, ahead != null,
+            onKind = { kind = it }, onOpenOnly = { openOnly = !openOnly }, onChangeHome = onChangeHome, onList = ::showList,
+            onMoment = { chosen = it?.toString(); openOnly = it != null || openOnly },
             onClear = { query.clearText(); kind = null; openOnly = false },
             onRow = { r ->
                 selected = if (selected == r.place.id) null else r.place.id
@@ -213,11 +249,16 @@ private fun Results(
     from: String,
     selected: String?,
     now: LocalDateTime,
+    saved: Saved,
+    mine: PlaceList?,
+    later: Boolean,
     onKind: (PlaceKind?) -> Unit,
     onOpenOnly: () -> Unit,
     onChangeHome: () -> Unit,
     onClear: () -> Unit,
     onRow: (Result) -> Unit,
+    onList: (String?) -> Unit,
+    onMoment: (LocalDateTime?) -> Unit,
 ) {
     val c = Cozy.colors
     val wide = LocalWide.current
@@ -243,9 +284,11 @@ private fun Results(
                     )
                     TextAction(stringResource(Res.string.places_change), onClick = onChangeHome)
                 }
-                KindTabs(kind, openOnly, onKind, onOpenOnly)
+                ListTabs(saved, mine, onList)
+                KindTabs(kind, openOnly, now.takeIf { later }, onKind, onOpenOnly, onMoment)
                 // Always there, so the list does not jump when the message changes.
                 val message = when {
+                    mine != null -> null
                     search.progress == Progress.Loading && search.items.isEmpty() -> Res.string.places_loading
                     search.progress == Progress.Away && search.items.isEmpty() -> Res.string.places_away
                     else -> null
@@ -256,20 +299,21 @@ private fun Results(
                     style = MaterialTheme.typography.bodyMedium,
                     color = c.inkSoft,
                 )
-                if (search.progress == Progress.Away && search.items.isEmpty()) TextAction(stringResource(Res.string.places_retry), onClick = search::next)
+                if (mine == null && search.progress == Progress.Away && search.items.isEmpty()) TextAction(stringResource(Res.string.places_retry), onClick = search::next)
             }
         }
-        if (ready && shown.isEmpty() && search.progress == Progress.Idle) item("empty") {
+        if (ready && shown.isEmpty() && (mine != null || search.progress == Progress.Idle)) item("empty") {
             Column(column.padding(top = 14.dp)) {
                 Text(
                     when {
+                        mine != null && mine.places.isEmpty() -> stringResource(Res.string.lists_empty)
                         openOnly && anyFound -> stringResource(Res.string.places_empty_open)
                         text.isEmpty() -> stringResource(Res.string.places_empty_filters)
                         else -> stringResource(Res.string.places_empty, text)
                     },
                     style = MaterialTheme.typography.bodyLarge,
                 )
-                TextAction(stringResource(Res.string.filter_clear), CozyIcons.Clear, onClick = onClear)
+                if (mine == null || mine.places.isNotEmpty()) TextAction(stringResource(Res.string.filter_clear), CozyIcons.Clear, onClick = onClear)
             }
         }
         items(shown, key = { it.place.id }) { r ->
@@ -281,13 +325,14 @@ private fun Results(
                     // The picked row is tinted a little past its text, like a highlighter.
                     .drawBehind { if (on) drawRect(tint, Offset(-12.dp.toPx(), 0f), Size(size.width + 24.dp.toPx(), size.height)) },
             ) {
-                ResultRow(r, now) { onRow(r) }
-                if (on) PlaceDetails(r.place, r.status, now)
+                ResultRow(r, now, sayUnknown = mine != null) { onRow(r) }
+                if (on) PlaceDetails(r.place, r.status, now, later, saved)
             }
         }
         item("end") {
             Column(column.padding(top = 12.dp)) {
-                if (search.items.isNotEmpty()) when (search.progress) {
+                if (mine != null && mine.id != PlaceList.FAVOURITES) DeleteList(mine) { saved.keepLists(saved.lists.removed(mine.id)); onList(null) }
+                if (mine == null && search.items.isNotEmpty()) when (search.progress) {
                     Progress.Loading -> EndNote(stringResource(Res.string.places_loading))
                     Progress.Away -> {
                         EndNote(stringResource(Res.string.places_more_away))
@@ -295,30 +340,130 @@ private fun Results(
                     }
                     Progress.Idle -> if (search.hasMore) TextAction(stringResource(Res.string.places_more), onClick = search::next)
                 }
-                if (!search.wanted && shown.isNotEmpty()) EndNote(stringResource(Res.string.places_hint))
+                if (mine == null && !search.wanted && shown.isNotEmpty()) EndNote(stringResource(Res.string.places_hint))
                 if (shown.any { it.place.source.contains("OpenStreetMap", ignoreCase = true) }) LinkAction(stringResource(Res.string.osm_credit), OSM_CREDIT)
             }
         }
     }
 }
 
-/** Underlined text tabs, each with the shape its pins have on the map, and "Open now" at the end. Scrolls sideways on phones. */
+/** The whole map, or one of the reader's own lists. */
 @Composable
-private fun KindTabs(kind: PlaceKind?, openOnly: Boolean, onKind: (PlaceKind?) -> Unit, onOpenOnly: () -> Unit) {
+private fun ListTabs(saved: Saved, mine: PlaceList?, onList: (String?) -> Unit) {
+    var naming by remember { mutableStateOf(false) }
+    if (naming) NewList(saved, null, onDone = { naming = false; onList(it) }, onDismiss = { naming = false })
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+            Chip(stringResource(Res.string.lists_all), mine == null, single = true) { onList(null) }
+            saved.lists.forEach { list ->
+                Chip(stringResource(Res.string.lists_count, list.title(), list.places.size), list.id == mine?.id, single = true) { onList(list.id) }
+            }
+        }
+        // A scrolling row has no width to share, so the words ask for their own.
+        Box(Modifier.width(IntrinsicSize.Max)) { TextAction(stringResource(Res.string.lists_new), CozyIcons.Star) { naming = true } }
+    }
+}
+
+@Composable
+private fun PlaceList.title(): String = if (id == PlaceList.FAVOURITES) stringResource(Res.string.lists_favourites) else name
+
+/** Favourites with one tap, and the other lists to tick. */
+@Composable
+private fun OnLists(place: Place, saved: Saved) {
+    var naming by remember { mutableStateOf(false) }
+    if (naming) NewList(saved, place, onDone = { naming = false }, onDismiss = { naming = false })
+    val favourite = saved.lists.any { it.id == PlaceList.FAVOURITES && place in it }
+    TextAction(stringResource(if (favourite) Res.string.lists_favourite_remove else Res.string.lists_favourite_add), if (favourite) CozyIcons.Check else CozyIcons.Star) {
+        saved.keepLists(saved.lists.toggled(PlaceList.FAVOURITES, place))
+    }
+    saved.lists.filter { it.id != PlaceList.FAVOURITES }.forEach { list -> TickRow(list.name, place in list) { saved.keepLists(saved.lists.toggled(list.id, place)) } }
+    TextAction(stringResource(Res.string.lists_put), CozyIcons.Arrow) { naming = true }
+}
+
+/** Names a new list. [first] goes on it straight away. */
+@OptIn(ExperimentalUuidApi::class)
+@Composable
+private fun NewList(saved: Saved, first: Place?, onDone: (String) -> Unit, onDismiss: () -> Unit) {
+    val name = rememberTextFieldState()
+    var taken by remember { mutableStateOf(false) }
+    PaperDialog(stringResource(Res.string.lists_new), onDismiss) {
+        TextEntry(name, stringResource(Res.string.lists_new_hint), max = PlaceList.MAX_NAME)
+        if (taken) Text(stringResource(Res.string.lists_exists), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium)
+        Spacer(Modifier.height(16.dp))
+        PrimaryButton(stringResource(Res.string.lists_create), Modifier.fillMaxWidth()) {
+            val id = Uuid.random().toString()
+            val next = saved.lists.added(id, name.text.toString())
+            when {
+                next.any { it.id == id } -> { saved.keepLists(first?.let { next.toggled(id, it) } ?: next); onDone(id) }
+                name.text.isNotBlank() -> taken = true
+            }
+        }
+        TextAction(stringResource(Res.string.back), CozyIcons.Back, onDismiss)
+    }
+}
+
+@Composable
+private fun DeleteList(list: PlaceList, onDelete: () -> Unit) {
+    var asking by remember { mutableStateOf(false) }
+    TextAction(stringResource(Res.string.lists_delete), CozyIcons.Clear) { asking = true }
+    if (asking) PaperDialog(stringResource(Res.string.lists_delete), { asking = false }) {
+        Text(stringResource(Res.string.lists_delete_ask, list.name), style = MaterialTheme.typography.bodyLarge)
+        Spacer(Modifier.height(16.dp))
+        PrimaryButton(stringResource(Res.string.lists_delete_yes), Modifier.fillMaxWidth()) { asking = false; onDelete() }
+        TextAction(stringResource(Res.string.back), CozyIcons.Back) { asking = false }
+    }
+}
+
+@Composable
+private fun weekday(day: LocalDate): String = stringArrayResource(Res.array.weekdays).getOrNull(day.dayOfWeek.ordinal).orEmpty()
+
+/** One of the next seven days, and a time. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun MomentDialog(before: LocalDateTime?, onMoment: (LocalDateTime?) -> Unit, onDismiss: () -> Unit) {
+    val now = remember { VancouverTime.now() }
+    // The next full hour, which late in the evening belongs to tomorrow.
+    val start = before ?: if (now.hour < 23) LocalDateTime(now.date, LocalTime(now.hour + 1, 0)) else LocalDateTime(now.date.plus(1, DateTimeUnit.DAY), LocalTime(0, 0))
+    var day by remember { mutableStateOf(start.date) }
+    val time = rememberTimePickerState(start.hour, start.minute, is24Hour = true)
+    PaperDialog(stringResource(Res.string.places_time_title), onDismiss) {
+        ChipRow {
+            (0..6).map { now.date.plus(it, DateTimeUnit.DAY) }.forEach { d ->
+                Chip(if (d == now.date) stringResource(Res.string.log_today) else weekday(d), d == day, single = true) { day = d }
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+        TimeInput(time)
+        val moment = LocalDateTime(day, LocalTime(time.hour, time.minute))
+        if (moment > now) PrimaryButton(stringResource(Res.string.places_time_use), Modifier.fillMaxWidth()) { onMoment(moment) }
+        else Text(stringResource(Res.string.places_time_passed), Modifier.semantics { liveRegion = LiveRegionMode.Polite }.padding(vertical = 14.dp), style = MaterialTheme.typography.bodyMedium)
+        if (before != null) TextAction(stringResource(Res.string.places_time_now), CozyIcons.Clear) { onMoment(null) }
+        TextAction(stringResource(Res.string.back), CozyIcons.Back, onDismiss)
+    }
+}
+
+/** Underlined text tabs, each with the shape its pins have on the map, after "Open now". Scrolls sideways on phones. */
+@Composable
+private fun KindTabs(
+    kind: PlaceKind?, openOnly: Boolean, later: LocalDateTime?, onKind: (PlaceKind?) -> Unit, onOpenOnly: () -> Unit, onMoment: (LocalDateTime?) -> Unit,
+) {
     val c = Cozy.colors
+    var asking by remember { mutableStateOf(false) }
+    if (asking) MomentDialog(later, onMoment = { onMoment(it); asking = false }, onDismiss = { asking = false })
     Column(Modifier.padding(top = 4.dp)) {
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(18.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            Chip(if (later == null) stringResource(Res.string.places_open_now) else stringResource(Res.string.places_open_at, weekday(later.date), later.time.hhmm()), openOnly, onClick = onOpenOnly)
+            Chip(stringResource(Res.string.places_other_time), later != null) { asking = true }
+            Box(Modifier.width(1.dp).height(20.dp).background(c.line))
             val group = stringResource(Res.string.places_kinds)
             Row(Modifier.selectableGroup().semantics { contentDescription = group }, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                 KindTab(stringResource(Res.string.kind_all), kind == null, null) { onKind(null) }
                 PlaceKind.entries.forEach { k -> KindTab(stringResource(k.label), k == kind, k) { onKind(k) } }
             }
-            Box(Modifier.width(1.dp).height(20.dp).background(c.line))
-            Chip(stringResource(Res.string.places_open_now), openOnly, onClick = onOpenOnly)
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(c.line))
     }
@@ -347,7 +492,7 @@ private fun KindTab(label: String, selected: Boolean, kind: PlaceKind?, onClick:
 }
 
 @Composable
-private fun ResultRow(r: Result, now: LocalDateTime, onClick: () -> Unit) {
+private fun ResultRow(r: Result, now: LocalDateTime, sayUnknown: Boolean, onClick: () -> Unit) {
     val place = r.place
     val where = place.area ?: place.city
     val category = place.category
@@ -359,7 +504,7 @@ private fun ResultRow(r: Result, now: LocalDateTime, onClick: () -> Unit) {
     }
     val c = Cozy.colors
     val (trail, seal) = when (val t = trailOf(r.status, now)) {
-        null -> null to null
+        null -> (if (sayUnknown) stringResource(Res.string.places_hours_unknown) else null) to null
         Trail.Open -> stringResource(Res.string.places_trail_open) to Seal.Open
         is Trail.Until -> stringResource(Res.string.places_trail_until, t.time.hhmm()) to (if (t.soon) Seal.Soon else Seal.Open)
         is Trail.Opens -> stringResource(Res.string.places_trail_opens, t.time.hhmm()) to Seal.Shut
@@ -382,13 +527,13 @@ private fun LocalTime.hhmm() = toString().take(5)
 /** What opens under a picked row: hours in full, where it is, and the links. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PlaceDetails(place: Place, status: PlaceStatus?, now: LocalDateTime) {
+private fun PlaceDetails(place: Place, status: PlaceStatus?, now: LocalDateTime, later: Boolean, saved: Saved) {
     val c = Cozy.colors
     val soft = c.inkSoft
     val small = MaterialTheme.typography.bodyMedium
     Column(Modifier.padding(start = 68.dp, top = 10.dp, bottom = 8.dp)) {
         if (status != null) {
-            Text(status.words(now), style = MaterialTheme.typography.labelLarge, color = c.ink)
+            Text(status.words(now, later), style = MaterialTheme.typography.labelLarge, color = c.ink)
             if (status.mayDiffer) Text(stringResource(Res.string.hours_may_differ), style = small, color = soft)
             if (status.open && (place.kind == PlaceKind.Pool || place.kind == PlaceKind.Rink))
                 Text(stringResource(Res.string.hours_building), style = small, color = soft)
@@ -404,10 +549,12 @@ private fun PlaceDetails(place: Place, status: PlaceStatus?, now: LocalDateTime)
         val schedule = webAddress(place.scheduleUrl)
         val site = webAddress(place.url)?.takeIf { it != schedule }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            place.point?.let { LinkAction(stringResource(Res.string.places_directions), directionsTo(it)) }
             schedule?.let { LinkAction(stringResource(Res.string.open_hours), it) }
             site?.let { LinkAction(stringResource(Res.string.open_site), it) }
             phoneNumber(place.phone)?.let { (shown, link) -> CallAction(shown, link) }
         }
+        OnLists(place, saved)
     }
     Box(Modifier.fillMaxWidth().height(1.dp).background(c.line))
 }
@@ -425,7 +572,7 @@ private fun CallAction(number: String, link: String) {
 }
 
 @Composable
-private fun PlaceStatus.words(now: LocalDateTime): String {
+private fun PlaceStatus.words(now: LocalDateTime, later: Boolean): String {
     val at = changes ?: return stringResource(if (open) Res.string.open_always else Res.string.closed)
     val day = stringArrayResource(Res.array.weekdays).getOrNull(at.dayOfWeek.ordinal).orEmpty()
     val time = at.time.toString().take(5)
@@ -435,6 +582,8 @@ private fun PlaceStatus.words(now: LocalDateTime): String {
         // Two in the morning still belongs to tonight.
         open && (at.date == now.date || (at.date == tomorrow && at.hour < 6)) -> stringResource(Res.string.open_until, time)
         open -> stringResource(Res.string.open_until_day, day, time)
+        // Seen from another day, "tomorrow" would be misunderstood.
+        later -> stringResource(Res.string.closed_opens_day, day, time)
         at.date == now.date -> stringResource(Res.string.closed_opens_today, time)
         at.date == tomorrow -> stringResource(Res.string.closed_opens_tomorrow, time)
         else -> stringResource(Res.string.closed_opens_day, day, time)

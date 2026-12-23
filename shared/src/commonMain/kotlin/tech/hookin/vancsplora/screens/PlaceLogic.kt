@@ -1,5 +1,6 @@
 package tech.hookin.vancsplora.screens
 
+import tech.hookin.vancsplora.appleMaps
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -119,3 +120,7 @@ fun trailOf(status: PlaceStatus?, now: LocalDateTime): Trail? {
         else -> Trail.Closed
     }
 }
+
+/** The way to [to] in the phone's own map app, or in Google Maps in a browser. */
+fun directionsTo(to: GeoPoint, apple: Boolean = appleMaps): String =
+    if (apple) "https://maps.apple.com/?daddr=${to.lat},${to.lon}" else "https://www.google.com/maps/dir/?api=1&destination=${to.lat},${to.lon}"

@@ -51,6 +51,12 @@ class DayState(private val saved: Saved) {
     fun roll() { planner?.let { p -> day?.let { saved.keepDay(it.rolled(p, VancouverTime.now())) } } }
     fun begin(id: String) { day?.let { saved.keepDay(it.copy(begun = it.begun + id)) } }
     fun stop(id: String) { day?.let { saved.keepDay(it.copy(begun = it.begun - id)) } }
+
+    /** With [done], [plan] goes into the logbook; without, it did not happen. */
+    fun settle(plan: DayPlan, done: Done?) {
+        done?.let(saved::enter)
+        day?.let { saved.keepDay(it.settled(plan, happened = done != null)) }
+    }
 }
 
 /** Plans the day with what is known, and looks at it again every minute and whenever something new arrives. */
@@ -63,9 +69,11 @@ fun rememberDay(saved: Saved, live: Live, atlas: Atlas, now: LocalDateTime, weat
     // The first plan of a day waits a moment for the forecast, because rain would change it straight away.
     val patient by produceState(false, live) { delay(4.seconds); value = true }
     // Made together with [ready], so nothing is ever planned with less than what we say has arrived.
-    val planner = remember(catalogue, hoods, origin, weather, events) {
+    val likes = saved.likes
+    val lately = remember(saved.log, now.date) { doneLately(saved.log, now.date) }
+    val planner = remember(catalogue, hoods, origin, weather, events, likes, lately) {
         if (catalogue == null || hoods == null) null else DayPlanner(
-            catalogue.ideas, catalogue.trips, events.orEmpty(), weather?.value?.hours.orEmpty(), origin,
+            catalogue.ideas, catalogue.trips, events.orEmpty(), weather?.value?.hours.orEmpty(), origin, likes, lately,
             areas = DISTRICTS + hoods.filter { it.city == "Vancouver" }.associate { it.name.lowercase() to it.point },
         )
     }

@@ -8,8 +8,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -62,11 +64,16 @@ fun TodayScreen(
     val sources = remember(catalogue, events) { DaySources(catalogue, events ?: bundled.orEmpty()) }
     val trip = adventure?.stops?.firstOrNull { it.kind == Stop.Kind.Trip }?.let { sources.trips[it.id] }
 
+    var checking by remember { mutableStateOf<DayPlan?>(null) }
+    checking?.let { plan ->
+        CheckOffPlan(plan, now.date, origin, askDate = false, onDone = { state.settle(plan, it); checking = null }, onDismiss = { checking = null })
+    }
+
     val words: @Composable (Modifier) -> Unit = { m ->
         when {
             adventure != null -> AdventureWords(
-                adventure, night, sources, adventure.id in day.begun, onTrip,
-                onBegin = { state.begin(adventure.id) }, onStop = { state.stop(adventure.id) }, onRoll = state::roll, m,
+                adventure, night, sources, saved, adventure.id in day.begun, onTrip,
+                onBegin = { state.begin(adventure.id) }, onStop = { state.stop(adventure.id) }, onDone = { checking = adventure }, onRoll = state::roll, m,
             )
             else -> Text(
                 stringResource(if (day == null) Res.string.day_thinking else Res.string.day_nothing), m,
@@ -76,11 +83,17 @@ fun TodayScreen(
     }
     val nearHome: @Composable () -> Unit = { NearHome(near, saved.home, now, onPlaces, onHome) }
     val card: @Composable (DayPlan, Modifier) -> Unit = { plan, m ->
-        PlanCard(plan, sources, plan.id in day!!.begun, onBegin = { state.begin(plan.id) }, onStop = { state.stop(plan.id) }, m)
+        PlanCard(plan, sources, saved, plan.id in day!!.begun, onBegin = { state.begin(plan.id) }, onStop = { state.stop(plan.id) }, onDone = { checking = plan }, m)
     }
 
     Page {
         item("header") { Header(now, weather?.value) }
+        day?.waiting.orEmpty().forEach { plan ->
+            block(top = 4, key = "waiting ${plan.start} ${plan.id}") {
+                HowWasIt(plan, onDone = { checking = plan }, onNot = { state.settle(plan, null) })
+                Spacer(Modifier.height(14.dp))
+            }
+        }
         if (wide) {
             block(top = 4, key = "hero") {
                 Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {

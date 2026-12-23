@@ -1,21 +1,13 @@
 package tech.hookin.vancsplora.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.InputTransformation
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.maxLengthTrim
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.foundation.text.input.then
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -28,15 +20,11 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
@@ -203,9 +191,9 @@ fun SearchScreen(saved: Saved, live: Live, memory: SearchMemory, onTrip: (String
             Spacer(Modifier.height(18.dp))
             Label(stringResource(Res.string.search_price))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                DollarField(low, stringResource(Res.string.search_price_low))
+                DollarField(low, stringResource(Res.string.search_price_low), stringResource(Res.string.trips_filter_any))
                 Text(stringResource(Res.string.search_price_to), style = MaterialTheme.typography.bodyMedium)
-                DollarField(high, stringResource(Res.string.search_price_high))
+                DollarField(high, stringResource(Res.string.search_price_high), stringResource(Res.string.trips_filter_any))
             }
             Spacer(Modifier.height(4.dp))
             Text(stringResource(Res.string.search_price_note), style = MaterialTheme.typography.bodySmall, color = Cozy.colors.inkSoft)
@@ -247,13 +235,13 @@ fun SearchScreen(saved: Saved, live: Live, memory: SearchMemory, onTrip: (String
                 } else TextAction(stringResource(Res.string.wish_forget), CozyIcons.Clear) { saved.dropWish(kept.id) }
             }
         }
-        hits("fits", if (budget == null) fitsAll else fitsBudget, found.fits, fresh, PAGE * more, ideas, null, onTrip)
-        hits("unpriced", unpriced, found.unpriced, fresh, PAGE * more, ideas, null, onTrip)
+        hits(saved, "fits", if (budget == null) fitsAll else fitsBudget, found.fits, fresh, PAGE * more, ideas, null, onTrip)
+        hits(saved, "unpriced", unpriced, found.unpriced, fresh, PAGE * more, ideas, null, onTrip)
         if (maxOf(found.fits.size, found.unpriced.size) > PAGE * more) block(top = 10, key = "more") {
             TextAction(stringResource(Res.string.search_more), CozyIcons.Down) { more++ }
         }
         // With plenty that fits, nobody needs to hear what does not.
-        if (found.fits.size < FEW) hits("closest", closest, found.closest, emptyList(), FEW, ideas, budget, onTrip)
+        if (found.fits.size < FEW) hits(saved, "closest", closest, found.closest, emptyList(), FEW, ideas, budget, onTrip)
     }
 }
 
@@ -263,17 +251,17 @@ private const val FEW = 5
 private const val RESULTS = 6
 
 /** What is new comes first. */
-private fun LazyListScope.hits(key: String, title: String, list: List<Hit>, fresh: List<String>, limit: Int, ideas: Map<String, Idea>, budget: Int?, onTrip: (String) -> Unit) {
+private fun LazyListScope.hits(saved: Saved, key: String, title: String, list: List<Hit>, fresh: List<String>, limit: Int, ideas: Map<String, Idea>, budget: Int?, onTrip: (String) -> Unit) {
     if (list.isEmpty()) return
     block(top = 26, key = key) { SectionTitle(title) }
     list.sortedByDescending { it.key in fresh }.take(limit).forEach { hit ->
-        block(key = "$key ${hit.kind} ${hit.id}") { HitRow(hit, hit.key in fresh, ideas[hit.id].takeIf { hit.kind == Stop.Kind.Idea }, budget, onTrip) }
+        block(key = "$key ${hit.kind} ${hit.id}") { HitRow(saved, hit, hit.key in fresh, ideas[hit.id].takeIf { hit.kind == Stop.Kind.Idea }, budget, onTrip) }
     }
 }
 
 /** One result. A trip opens its own page; an idea or event unfolds in place. With [budget] it says how far above it is. */
 @Composable
-private fun HitRow(hit: Hit, new: Boolean, idea: Idea?, budget: Int?, onTrip: (String) -> Unit) {
+private fun HitRow(saved: Saved, hit: Hit, new: Boolean, idea: Idea?, budget: Int?, onTrip: (String) -> Unit) {
     val c = Cozy.colors
     var open by rememberSaveable(hit.id) { mutableStateOf(false) }
     val trip = hit.kind == Stop.Kind.Trip
@@ -328,6 +316,7 @@ private fun HitRow(hit: Hit, new: Boolean, idea: Idea?, budget: Int?, onTrip: (S
         }
         if (open) {
             val link = idea?.links?.firstOrNull()?.let { it.label to it.url } ?: hit.event?.let { stringResource(Res.string.official_page) to it.url }
+            idea?.let { Box(Modifier.padding(start = 88.dp.withText())) { KeepIdea(it.id, saved) } }
             link?.let { (words, url) -> webAddress(url)?.let { Box(Modifier.padding(start = 88.dp.withText())) { LinkAction(words, it) } } }
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(c.line))
@@ -338,34 +327,6 @@ private fun HitRow(hit: Hit, new: Boolean, idea: Idea?, budget: Int?, onTrip: (S
 
 @Composable
 private fun Label(text: String) = Text(text, Modifier.padding(bottom = 4.dp).semantics { heading() }, style = MaterialTheme.typography.labelLarge, color = Cozy.colors.inkSoft)
-
-/** Whole dollars, at most four digits. */
-@Composable
-private fun DollarField(state: TextFieldState, name: String) {
-    val c = Cozy.colors
-    BasicTextField(
-        state,
-        Modifier.width(112.dp.withText()).semantics { contentDescription = name },
-        inputTransformation = remember { InputTransformation.maxLengthTrim(4).then { if (asCharSequence().any { it !in '0'..'9' }) revertAllChanges() } },
-        lineLimits = TextFieldLineLimits.SingleLine,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        textStyle = MaterialTheme.typography.bodyLarge.copy(color = c.ink),
-        cursorBrush = SolidColor(c.leather),
-        decorator = { field ->
-            Row(
-                Modifier.heightIn(min = 48.dp).clip(MaterialTheme.shapes.medium).background(c.card).border(1.5.dp, c.inkSoft, MaterialTheme.shapes.medium).padding(horizontal = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text("$", style = MaterialTheme.typography.bodyLarge, color = c.inkSoft)
-                Spacer(Modifier.width(6.dp))
-                Box(Modifier.weight(1f)) {
-                    if (state.text.isEmpty()) Text(stringResource(Res.string.trips_filter_any), style = MaterialTheme.typography.bodyLarge, color = c.inkSoft)
-                    field()
-                }
-            }
-        },
-    )
-}
 
 @Composable
 private fun WhenChips(query: SearchQuery, today: LocalDate, onDays: (LocalDate?, LocalDate?) -> Unit, onPick: () -> Unit) = Box(Modifier.selectableGroup()) {
@@ -420,12 +381,12 @@ private fun DaysDialog(query: SearchQuery, today: LocalDate, onDone: (LocalDate?
     }
 }
 
-private const val DAY_MILLIS = 86_400_000L
+internal const val DAY_MILLIS = 86_400_000L
 
 // ---- Words ----
 
 @Composable
-private fun dayWords(day: LocalDate): String =
+internal fun dayWords(day: LocalDate): String =
     stringResource(Res.string.event_day, stringArrayResource(Res.array.months).getOrNull(day.month.number - 1).orEmpty(), day.day)
 
 @Composable

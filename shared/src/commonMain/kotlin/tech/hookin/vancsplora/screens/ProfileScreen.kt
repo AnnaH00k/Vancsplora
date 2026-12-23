@@ -1,31 +1,54 @@
 package tech.hookin.vancsplora.screens
 
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.yearMonth
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import tech.hookin.vancsplora.AppConfig
 import tech.hookin.vancsplora.data.LocalAtlas
 import tech.hookin.vancsplora.data.Saved
-import tech.hookin.vancsplora.model.minutesFrom
+import tech.hookin.vancsplora.data.currentMinute
+import tech.hookin.vancsplora.model.*
 import tech.hookin.vancsplora.resources.*
 import tech.hookin.vancsplora.theme.Cozy
 import tech.hookin.vancsplora.ui.*
+import tech.hookin.vancsplora.ui.map.GeoBounds
+import tech.hookin.vancsplora.ui.map.GeoMap
+import tech.hookin.vancsplora.ui.map.cross
 
-/** What the reader keeps, and the settings under it. */
+/** The logbook, what the reader keeps and likes, and the settings under it. */
 @Composable
 fun ProfileScreen(saved: Saved, onTrip: (String) -> Unit, onTrips: () -> Unit, onHome: () -> Unit, onIntro: () -> Unit) {
-    val trips = LocalAtlas.current.trips()?.filter { it.id in saved.trips }
+    val catalogue = LocalAtlas.current.current()
+    val trips = catalogue?.trips?.filter { it.id in saved.trips }
+    val ideas = catalogue?.ideas.orEmpty().filter { it.id in saved.ideas }
     val origin = saved.origin
+    val today = currentMinute().date
     val title = stringResource(Res.string.profile_title)
     val intro = stringResource(Res.string.profile_intro)
+    var checking by remember { mutableStateOf<DayPlan?>(null) }
+    checking?.let { plan ->
+        CheckOffPlan(plan, today, origin, askDate = true, onDone = { done -> done?.let(saved::enter); saved.togglePlan(plan); checking = null }, onDismiss = { checking = null })
+    }
     Page {
         pageHeader(title, intro)
-        block(top = 28, key = "trips") {
+        block(top = 28, key = "log") { Logbook(saved, today) }
+        block(top = 36, key = "likes") {
+            SectionTitle(stringResource(Res.string.profile_likes))
+            Spacer(Modifier.height(8.dp))
+            Text(stringResource(Res.string.profile_likes_note), style = MaterialTheme.typography.bodyMedium, color = Cozy.colors.inkSoft)
+            ChipRow { Activity.entries.forEach { a -> Chip(stringResource(a.label), a in saved.likes) { saved.toggleLike(a) } } }
+        }
+        block(top = 36, key = "trips") {
             SectionTitle(stringResource(Res.string.profile_saved_trips)) {
                 TextAction(stringResource(Res.string.see_trips), onClick = onTrips)
             }
@@ -39,6 +62,14 @@ fun ProfileScreen(saved: Saved, onTrip: (String) -> Unit, onTrips: () -> Unit, o
                     DataRow(durationText(trip.minutesFrom(origin)), trip.name, trip.summary, leadWidth = 76) { onTrip(trip.id) }
                 }
             }
+        }
+        if (ideas.isNotEmpty()) block(top = 36, key = "ideas") {
+            SectionTitle(stringResource(Res.string.profile_saved_ideas))
+            ideas.forEach { idea -> SavedIdea(idea, origin) { saved.toggleIdea(idea.id) } }
+        }
+        if (saved.plans.isNotEmpty()) block(top = 36, key = "plans") {
+            SectionTitle(stringResource(Res.string.profile_saved_plans))
+            saved.plans.forEach { plan -> SavedPlan(plan, onDone = { checking = plan }, onDrop = { saved.togglePlan(plan) }) }
         }
         block(top = 36, key = "settings") {
             SectionTitle(stringResource(Res.string.profile_settings))
@@ -54,5 +85,114 @@ fun ProfileScreen(saved: Saved, onTrip: (String) -> Unit, onTrips: () -> Unit, o
             Text(stringResource(Res.string.about_line), style = MaterialTheme.typography.bodySmall, color = Cozy.colors.inkSoft)
             LinkAction(stringResource(Res.string.privacy), AppConfig.privacyUrl)
         }
+    }
+}
+
+/** What was done so far, in figures, on a map and as a list. */
+@Composable
+private fun Logbook(saved: Saved, today: LocalDate) {
+    val log = saved.log
+    SectionTitle(stringResource(Res.string.log_heading))
+    if (log.isEmpty()) {
+        Spacer(Modifier.height(12.dp))
+        Text(stringResource(Res.string.log_empty), style = MaterialTheme.typography.bodyLarge, color = Cozy.colors.inkSoft)
+        return
+    }
+    var month by rememberSaveable { mutableStateOf(false) }
+    var all by rememberSaveable { mutableStateOf(false) }
+    val stats = remember(log, month, today) { statsOf(log, today.yearMonth.takeIf { month }) }
+    ChipRow {
+        Chip(stringResource(Res.string.log_all_time), !month, single = true) { month = false }
+        Chip(stringResource(Res.string.log_this_month), month, single = true) { month = true }
+    }
+    Spacer(Modifier.height(10.dp))
+    val money = if (stats.spent.first == stats.spent.last) "$${stats.spent.last}" else "$${stats.spent.first}–${stats.spent.last}"
+    val figures = listOf(
+        "${stats.adventures}" to pluralStringResource(Res.plurals.log_adventures, stats.adventures),
+        "${stats.places}" to pluralStringResource(Res.plurals.log_places, stats.places),
+        "${stats.km} km" to stringResource(Res.string.log_travelled),
+        (if (stats.estimated) "≈ $money" else money) to stringResource(Res.string.log_spent),
+    )
+    figures.chunked(if (LocalWide.current) 4 else 2).forEach { row ->
+        Row(Modifier.padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            row.forEach { (figure, words) ->
+                Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
+                    Text(figure, style = MaterialTheme.typography.headlineMedium)
+                    Text(words, style = MaterialTheme.typography.bodySmall, color = Cozy.colors.inkSoft)
+                }
+            }
+        }
+    }
+    if (stats.unpriced > 0) {
+        Text(pluralStringResource(Res.plurals.log_unpriced, stats.unpriced, stats.unpriced), style = MaterialTheme.typography.bodySmall, color = Cozy.colors.inkSoft)
+        Spacer(Modifier.height(8.dp))
+    }
+    if (stats.activities.isNotEmpty()) {
+        val most = mutableListOf<String>()
+        for ((activity, count) in stats.activities.take(3)) most += stringResource(Res.string.log_activity, stringResource(activity.label), count)
+        Text(stringResource(Res.string.log_most, most.joinToString(", ")), style = MaterialTheme.typography.bodyMedium)
+        Spacer(Modifier.height(14.dp))
+    }
+    DiscoveredMap(log.flatMap { it.stops }.mapNotNull { it.point }.distinct())
+    Spacer(Modifier.height(10.dp))
+    log.take(if (all) log.size else 5).forEach { done -> LogRow(done) { saved.strike(done.id) } }
+    if (!all && log.size > 5) TextAction(stringResource(Res.string.log_show_all), CozyIcons.Down) { all = true }
+}
+
+/** An X for every place someone has been to. The map grows as the world does. */
+@Composable
+private fun DiscoveredMap(points: List<GeoPoint>) {
+    if (points.isEmpty()) return
+    val bounds = remember(points) { GeoBounds.around(points + Geo.DOWNTOWN)!!.padded(3.0) }
+    val c = Cozy.colors
+    GeoMap(
+        bounds, pluralStringResource(Res.plurals.log_map, points.size, points.size),
+        Modifier.fillMaxWidth().height(260.dp).clip(MaterialTheme.shapes.small),
+    ) { project -> points.forEach { cross(project(it), 5.5f * density, c.ink, c.land) } }
+}
+
+/** One day out. A tap shows its stops and lets someone take it back. */
+@Composable
+private fun LogRow(done: Done, onStrike: () -> Unit) {
+    var open by rememberSaveable(done.id) { mutableStateOf(false) }
+    val cost = when {
+        done.cost != null -> "$${done.cost}"
+        !done.priced -> if (done.high == 0) stringResource(Res.string.log_price_unknown) else stringResource(Res.string.log_price_partly, priceFigures(done.low, done.high))
+        done.high == 0 -> stringResource(Res.string.day_free)
+        else -> "≈ $" + priceFigures(done.low, done.high)
+    }
+    DataRow(
+        lead = dayWords(done.date), title = done.stops.joinToString(", ") { it.name },
+        sub = listOfNotNull(cost, "${done.km} km", done.with.takeIf { it.isNotEmpty() }?.let { stringResource(Res.string.log_together, it) }).joinToString(" · "),
+        leadWidth = 104,
+    ) { open = !open }
+    if (open) {
+        done.stops.forEach { stop -> Text(listOfNotNull(stop.name, stop.area).joinToString(" · "), Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodyMedium) }
+        TextAction(stringResource(Res.string.log_strike), CozyIcons.Clear, onStrike)
+    }
+}
+
+@Composable
+private fun SavedIdea(idea: Idea, origin: GeoPoint, onDrop: () -> Unit) {
+    var open by rememberSaveable(idea.id) { mutableStateOf(false) }
+    DataRow(durationText(minutesBetween(origin, idea.point)), idea.name, idea.area, leadWidth = 76) { open = !open }
+    if (open) {
+        Text(idea.summary, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium)
+        idea.tip?.let { Text(it, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyMedium, color = Cozy.colors.inkSoft) }
+        idea.links.firstOrNull()?.let { link -> webAddress(link.url)?.let { LinkAction(link.label, it) } }
+        TextAction(stringResource(Res.string.saved_drop), CozyIcons.Clear, onDrop)
+    }
+}
+
+/** The stops in order, without the times: those belonged to the day it was made for. */
+@Composable
+private fun SavedPlan(plan: DayPlan, onDone: () -> Unit, onDrop: () -> Unit) {
+    var open by rememberSaveable(plan.key) { mutableStateOf(false) }
+    DataRow(null, plan.stops.joinToString(", ") { it.name }, priceText(plan)) { open = !open }
+    if (open) {
+        plan.stops.forEach { stop -> Text(listOfNotNull(stop.name, stop.area).joinToString(" · "), Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodyMedium) }
+        Spacer(Modifier.height(10.dp))
+        SecondaryButton(stringResource(Res.string.log_did_it), onClick = onDone)
+        TextAction(stringResource(Res.string.saved_drop), CozyIcons.Clear, onDrop)
     }
 }

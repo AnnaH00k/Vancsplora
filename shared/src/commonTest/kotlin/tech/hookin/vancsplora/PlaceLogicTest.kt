@@ -68,6 +68,13 @@ class PlaceLogicTest {
     }
 
     @Test
+    fun directionsOpenTheRightMaps() {
+        val at = GeoPoint(49.28, -123.12)
+        assertEquals("https://maps.apple.com/?daddr=49.28,-123.12", directionsTo(at, apple = true))
+        assertEquals("https://www.google.com/maps/dir/?api=1&destination=49.28,-123.12", directionsTo(at, apple = false))
+    }
+
+    @Test
     fun phoneNumbersCanBeDialled() {
         assertEquals("604-718-5831" to "tel:+16047185831", phoneNumber("604-718-5831"))
         assertEquals("+1 604 555 0100" to "tel:+16045550100", phoneNumber("+1 604 555 0100; +1 604 555 0199"))

@@ -11,7 +11,9 @@ import tech.hookin.vancsplora.data.Live
 import tech.hookin.vancsplora.data.Saved
 import tech.hookin.vancsplora.model.GeoPoint
 
-private class MemorySettings(private val map: MutableMap<String, Any> = mutableMapOf()) : Settings {
+internal class MemorySettings(private val map: MutableMap<String, Any> = mutableMapOf()) : Settings {
+    /** Like a browser at its limit. */
+    var full = false
     override val keys get() = map.keys
     override val size get() = map.size
     override fun clear() = map.clear()
@@ -23,7 +25,7 @@ private class MemorySettings(private val map: MutableMap<String, Any> = mutableM
     override fun putLong(key: String, value: Long) { map[key] = value }
     override fun getLong(key: String, defaultValue: Long) = map[key] as? Long ?: defaultValue
     override fun getLongOrNull(key: String) = map[key] as? Long
-    override fun putString(key: String, value: String) { map[key] = value }
+    override fun putString(key: String, value: String) { check(!full) { "The storage is full" }; map[key] = value }
     override fun getString(key: String, defaultValue: String) = map[key] as? String ?: defaultValue
     override fun getStringOrNull(key: String) = map[key] as? String
     override fun putFloat(key: String, value: Float) { map[key] = value }

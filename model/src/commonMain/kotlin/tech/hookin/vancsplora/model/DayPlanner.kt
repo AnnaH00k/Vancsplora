@@ -50,6 +50,8 @@ data class DayPlan(val id: String, val theme: PlanTheme, val stops: List<Stop>) 
     val low: Int get() = stops.sumOf { it.low ?: 0 }
     val high: Int get() = stops.sumOf { it.high ?: 0 }
     val pricesKnown: Boolean get() = stops.all { it.high != null }
+    /** What it consists of, whatever the time: the same plan later in the day has the same key. */
+    val key: String get() = stops.joinToString("+") { it.id }
 }
 
 /** Everything suggested for one day. From 23:30 to 05:00 it is still [date], but [overnight]. */
