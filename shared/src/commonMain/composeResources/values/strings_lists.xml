@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="board_title">Your lists</string>
+    <string name="board_empty">Shopping and things to do, shared with the people you live with. Everyone sees at once what is new or done.</string>
+    <string name="board_new">New list</string>
+    <string name="board_name">What is it called?</string>
+    <string name="board_kind">What is it for?</string>
+    <string name="board_shopping">Shopping</string>
+    <string name="board_todo">To do</string>
+    <string name="board_make">Make the list</string>
+    <string name="board_row">%1$s, %2$s</string>
+    <plurals name="board_open">
+        <item quantity="one">%1$d thing open</item>
+        <item quantity="other">%1$d things open</item>
+    </plurals>
+    <string name="board_nothing_open">nothing open</string>
+    <string name="board_waiting">Your changes are safe on this phone, and wait for a connection.</string>
+    <plurals name="board_only_here">
+        <item quantity="one">%1$d thing is only on this phone, because your lists are full. Clear what is done to make room.</item>
+        <item quantity="other">%1$d things are only on this phone, because your lists are full. Clear what is done to make room.</item>
+    </plurals>
+
+    <string name="list_add_shopping">What do you need?</string>
+    <string name="list_add_todo">What is there to do?</string>
+    <string name="list_add">Add</string>
+    <string name="list_empty">Nothing on this list yet.</string>
+    <string name="list_all_done">Everything is done.</string>
+    <string name="list_done">Done</string>
+    <string name="list_clear_done">Clear what is done</string>
+    <string name="list_ticked_you">Ticked by you</string>
+    <string name="list_ticked_by">Ticked by %1$s</string>
+    <string name="list_edit">Change %1$s</string>
+    <string name="list_edit_title">Change this line</string>
+    <string name="list_words">Words</string>
+    <string name="list_remove">Take it off the list</string>
+    <string name="list_rename">Rename</string>
+    <string name="list_delete">Delete this list</string>
+    <string name="list_delete_ask">Delete "%1$s" with everything on it? It goes for everyone you live with, and cannot be brought back.</string>
+    <string name="list_delete_yes">Delete it</string>
+    <string name="list_gone">This list is gone. Someone you live with may have deleted it.</string>
+</resources>

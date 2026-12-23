@@ -17,11 +17,15 @@ private val JSON_INPUT = Regex("JSON input: .*(\\R(?!\\s*at ).*)*")
 private val LONG_SECRET = Regex("[A-Za-z0-9_-]{40,}(\\.[A-Za-z0-9_-]{10,})*")
 /** Invitation codes, typed in groups or not. */
 private val CODE = Regex("\\b[A-Z2-9]{4}(-[A-Z2-9]{4}){4}\\b|\\b[A-Z2-9]{20}\\b")
-/** A point, as "49.265, -123.155" or as fields. */
-private val POINT = Regex("-?\\d{2,3}\\.\\d{2,}[,; ]+(\"?lon\"?[=:])?-?\\d{2,3}\\.\\d{2,}")
+/** A point anywhere in the world, as "49.265, -123.155" or as fields, which also go one by one. */
+private val POINT = Regex("-?\\d{1,3}\\.\\d+(E-?\\d+)?[,; ]+-?\\d{1,3}\\.\\d+(E-?\\d+)?")
+private val COORDINATE = Regex("\\b(lat|lon)\"?\\s*[=:]\\s*-?[\\d.]+(E-?\\d+)?", RegexOption.IGNORE_CASE)
+/** What someone wrote, as a field. Up to the end of the line, because only the reader of JSON knows where it ends. */
+private val WRITTEN = Regex("\\btext(=|\"\\s*:).*")
 
 internal fun redact(text: String): String =
-    text.replace(QUERY, "?(removed)").replace(JSON_INPUT, "JSON input: (removed)").replace(LONG_SECRET, "(removed)").replace(CODE, "(removed)").replace(POINT, "(removed)")
+    text.replace(QUERY, "?(removed)").replace(JSON_INPUT, "JSON input: (removed)").replace(LONG_SECRET, "(removed)").replace(CODE, "(removed)")
+        .replace(COORDINATE, "(removed)").replace(POINT, "(removed)").replace(WRITTEN, "(removed)")
 
 /** `%safeMsg` in logback.xml: the message without query strings and secrets. */
 class SafeMessage : MessageConverter() {

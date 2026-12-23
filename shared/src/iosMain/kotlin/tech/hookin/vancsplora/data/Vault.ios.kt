@@ -39,6 +39,18 @@ private object Keychain : Vault {
 
     override fun clear() { item { SecItemDelete(it) } }
 
+    /** An empty file that goes with the app, unlike the Keychain, and can be seen before the phone is unlocked, unlike the settings. */
+    private val mark: String? by lazy { NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, true).firstOrNull()?.let { "$it/known" } }
+    override val marked: Boolean get() = mark?.let { NSFileManager.defaultManager.fileExistsAtPath(it) } == true
+
+    override fun mark() {
+        val path = mark ?: return
+        if (marked) return
+        val files = NSFileManager.defaultManager
+        files.createDirectoryAtPath(path.substringBeforeLast('/'), withIntermediateDirectories = true, attributes = null, error = null)
+        files.createFileAtPath(path, contents = null, attributes = mapOf<Any?, Any?>(NSFileProtectionKey to NSFileProtectionNone))
+    }
+
     /** Asks the Keychain about our one item. The dictionary holds on to its values, so ours are let go at the end. */
     private fun item(vararg more: Pair<CFTypeRef?, CFTypeRef?>, ask: (CFDictionaryRef?) -> OSStatus): OSStatus {
         val service = CFBridgingRetain(SERVICE)

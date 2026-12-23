@@ -19,7 +19,8 @@ kotlin {
         minSdk = libs.versions.android.minSdk.get().toInt()
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
         androidResources { enable = true }
-        withHostTest {}
+        // OkHttp asks Android's log whether it may write. Here that only has to answer something.
+        withHostTest { isReturnDefaultValues = true }
     }
 
     listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->

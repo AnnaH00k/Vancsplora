@@ -22,8 +22,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -35,6 +37,7 @@ import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import tech.hookin.vancsplora.data.Atlas
+import tech.hookin.vancsplora.data.Beacon
 import tech.hookin.vancsplora.data.KeepInStep
 import tech.hookin.vancsplora.data.LocalAtlas
 import tech.hookin.vancsplora.data.LocalMembers
@@ -58,6 +61,8 @@ enum class Tab(val route: String, val label: StringResource, val icon: ImageVect
     Today("today", Res.string.tab_today, CozyIcons.Today),
     Explore("explore", Res.string.tab_explore, CozyIcons.Explore),
     Map("map", Res.string.tab_map, CozyIcons.Map),
+    /** On phones only: without accounts there is no crew. */
+    Crew("crew", Res.string.tab_crew, CozyIcons.Crew),
     Profile("profile", Res.string.tab_profile, CozyIcons.Profile),
 }
 
@@ -75,9 +80,13 @@ private const val TRIP = "explore/trip"
 /** "Where you live" is one of the settings, so it sits under Profile. */
 private const val HOME = "profile/home"
 
-/** Also settings. An invitation leads to the first, and a notification to the second. */
-private const val JOIN = "profile/join"
+/** Also a setting. A notification leads to it. */
 private const val ALIEN = "profile/alien"
+
+/** An invitation leads to the first, the second comes right after joining, and the third is one list of the household. */
+private const val JOIN = "crew/join"
+private const val WHERE = "crew/where"
+private const val LIST = "crew/list"
 
 /**
  * [phone] is what the app runs on. Without one, as on the web, nothing about accounts shows. [onNavigationReady] lets
@@ -94,6 +103,7 @@ fun App(phone: Phone? = null, onNavigationReady: suspend (NavController) -> Unit
     LaunchedEffect(atlas) { atlas.refresh() }
     val members = remember(phone) { phone?.takeIf { hasAccounts }?.let { Members(saved, it) } }
     members?.let { KeepInStep(it) }
+    val tabs = Tab.entries.filter { it != Tab.Crew || members != null }
     /** The code from an invitation someone opened. */
     var invited by rememberSaveable { mutableStateOf("") }
     // The tour shows on first launch, before the tabs; a link at the end of it may name where to go next.
@@ -133,7 +143,7 @@ fun App(phone: Phone? = null, onNavigationReady: suspend (NavController) -> Unit
                 members?.let { BellQuestion(it) }
                 if (showIntro) IntroScreen(saved, live) { then -> afterIntro = then; saved.finishIntro() }
                 else Row(Modifier.fillMaxSize()) {
-                    if (wide) SideRail(current, ::open)
+                    if (wide) SideRail(tabs, current, ::open)
                     Column(Modifier.weight(1f).fillMaxHeight()) {
                         NavHost(nav, Tab.Today.route, Modifier.weight(1f).fillMaxWidth()) {
                             composable(Tab.Today.route) {
@@ -160,27 +170,38 @@ fun App(phone: Phone? = null, onNavigationReady: suspend (NavController) -> Unit
                             composable("$TRIP/{id}") { stop ->
                                 TripDetailScreen(stop.savedStateHandle.get<String>("id").orEmpty(), saved, live, onBack = { if (!nav.popBackStack()) explore(Explore.Trips) })
                             }
-                            composable(Tab.Map.route) { PlacesScreen(live, saved, onChangeHome = { nav.navigate(HOME) }) }
+                            composable(Tab.Map.route) { PlacesScreen(live, saved, onChangeHome = { nav.navigate(HOME) }, onCrew = { open(Tab.Crew) }) }
                             composable(Tab.Profile.route) {
                                 ProfileScreen(
                                     saved, ::openTrip, onTrips = { explore(Explore.Trips) }, onHome = { nav.navigate(HOME) }, onIntro = { saved.replayIntro() },
-                                    onJoin = { invited = ""; nav.navigate(JOIN) }, onAlien = { nav.navigate(ALIEN) },
+                                    onCrew = { open(Tab.Crew) }, onAlien = { nav.navigate(ALIEN) },
                                 )
                             }
                             if (members != null) {
+                                composable(Tab.Crew.route) {
+                                    CrewScreen(members, onJoin = { invited = ""; nav.navigate(JOIN) }, onWhere = { nav.navigate(WHERE) { launchSingleTop = true } }, onList = { nav.navigate("$LIST/$it") })
+                                }
                                 composable(JOIN) {
                                     JoinScreen(
                                         members, invited,
-                                        onBack = { if (!nav.popBackStack()) open(Tab.Profile) },
-                                        // An invitation may have been opened from anywhere. The crew is in Profile.
-                                        onJoined = { nav.popBackStack(JOIN, inclusive = true); open(Tab.Profile) },
+                                        onBack = { if (!nav.popBackStack()) open(Tab.Crew) },
+                                        // An invitation may have been opened from anywhere.
+                                        onCrew = { nav.popBackStack(JOIN, inclusive = true); open(Tab.Crew) },
+                                        onJoined = {
+                                            nav.popBackStack(JOIN, inclusive = true)
+                                            open(Tab.Crew)
+                                            // Not on a second phone, when the answer was given on the first.
+                                            if (members.beacon.state == Beacon.State.Unasked) nav.navigate(WHERE)
+                                        },
                                     )
                                 }
+                                composable(WHERE) { WhereScreen(members, onDone = { if (!nav.popBackStack(WHERE, inclusive = true)) open(Tab.Crew) }) }
+                                composable("$LIST/{id}") { stop -> ListScreen(members, stop.savedStateHandle.get<String>("id").orEmpty(), onBack = { if (!nav.popBackStack()) open(Tab.Crew) }) }
                                 composable(ALIEN) { AlienScreen(members, onBack = { if (!nav.popBackStack()) open(Tab.Profile) }, onJoin = { invited = ""; nav.navigate(JOIN) }) }
                             }
                             composable(HOME) { HomeScreen(saved, live, onBack = { if (!nav.popBackStack()) open(Tab.Profile) }) }
                         }
-                        if (!wide) BottomTabs(current, ::open)
+                        if (!wide) BottomTabs(tabs, current, ::open)
                     }
                 }
             }
@@ -200,6 +221,7 @@ fun App(phone: Phone? = null, onNavigationReady: suspend (NavController) -> Unit
                 when (errand) {
                     is Errand.Join -> { invited = errand.code; nav.popBackStack(JOIN, inclusive = true); nav.navigate(JOIN) }
                     Errand.Wishes -> explore(Explore.Search)
+                    Errand.Crew -> open(Tab.Crew)
                     Errand.Requests -> nav.navigate(ALIEN) { launchSingleTop = true }
                     null -> return@collect
                 }
@@ -232,7 +254,7 @@ private fun ExplorePages(current: Explore, onOpen: (Explore) -> Unit, content: @
 }
 
 @Composable
-private fun SideRail(current: Tab, onOpen: (Tab) -> Unit) = Row(Modifier.fillMaxHeight()) {
+private fun SideRail(tabs: List<Tab>, current: Tab, onOpen: (Tab) -> Unit) = Row(Modifier.fillMaxHeight()) {
     Column(
         Modifier.width(208.dp).fillMaxHeight()
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical + WindowInsetsSides.Start))
@@ -244,7 +266,7 @@ private fun SideRail(current: Tab, onOpen: (Tab) -> Unit) = Row(Modifier.fillMax
             Modifier.padding(start = 12.dp, bottom = 22.dp),
             style = MaterialTheme.typography.titleLarge,
         )
-        Tab.entries.forEach { tab ->
+        tabs.forEach { tab ->
             val on = tab == current
             Row(
                 Modifier.fillMaxWidth().clip(MaterialTheme.shapes.small)
@@ -265,28 +287,34 @@ private fun SideRail(current: Tab, onOpen: (Tab) -> Unit) = Row(Modifier.fillMax
     VerticalDivider(color = Cozy.colors.line)
 }
 
-/** Plain labels with line icons. The current tab is bold ink under a short leather bar: weight, not colour alone. */
+/**
+ * Plain labels with line icons. The current tab is bold ink under a short leather bar: weight, not colour alone. The
+ * labels grow with the reader's text only as far as five of them fit on a narrow phone.
+ */
 @Composable
-private fun BottomTabs(current: Tab, onOpen: (Tab) -> Unit) = Column {
+private fun BottomTabs(tabs: List<Tab>, current: Tab, onOpen: (Tab) -> Unit) = Column {
     HorizontalDivider(color = Cozy.colors.line)
-    Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).selectableGroup()) {
-        Tab.entries.forEach { tab ->
-            val on = tab == current
-            Column(
-                Modifier.weight(1f).selectable(on, role = Role.Tab) { onOpen(tab) }.heightIn(min = 60.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Box(Modifier.width(36.dp).height(3.dp).background(if (on) Cozy.colors.leather else Color.Transparent))
-                Spacer(Modifier.height(7.dp))
-                Icon(tab.icon, null, Modifier.size(22.dp), tint = if (on) Cozy.colors.ink else Cozy.colors.inkSoft)
-                Spacer(Modifier.height(3.dp))
-                Text(
-                    stringResource(tab.label),
-                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = if (on) FontWeight.Bold else FontWeight.Medium),
-                    maxLines = 1,
-                    color = if (on) Cozy.colors.ink else Cozy.colors.inkSoft,
-                )
-                Spacer(Modifier.height(6.dp))
+    val density = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1.3f))) {
+        Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).selectableGroup()) {
+            tabs.forEach { tab ->
+                val on = tab == current
+                Column(
+                    Modifier.weight(1f).selectable(on, role = Role.Tab) { onOpen(tab) }.heightIn(min = 60.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Box(Modifier.width(36.dp).height(3.dp).background(if (on) Cozy.colors.leather else Color.Transparent))
+                    Spacer(Modifier.height(7.dp))
+                    Icon(tab.icon, null, Modifier.size(22.dp), tint = if (on) Cozy.colors.ink else Cozy.colors.inkSoft)
+                    Spacer(Modifier.height(3.dp))
+                    Text(
+                        stringResource(tab.label),
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = if (on) FontWeight.Bold else FontWeight.Medium),
+                        maxLines = 1,
+                        color = if (on) Cozy.colors.ink else Cozy.colors.inkSoft,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                }
             }
         }
     }

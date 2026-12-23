@@ -33,7 +33,7 @@ import tech.hookin.vancsplora.resources.*
 import tech.hookin.vancsplora.theme.Cozy
 import tech.hookin.vancsplora.ui.*
 
-private val MemberKind.label: StringResource
+internal val MemberKind.label: StringResource
     get() = when (this) {
         MemberKind.Vancouverite -> Res.string.kind_vancouverite
         MemberKind.Alien -> Res.string.kind_alien
@@ -47,6 +47,8 @@ internal fun wordsFor(no: Reply.No, refused: StringResource = Res.string.no_refu
     is Reply.Refused -> no.message ?: stringResource(refused)
     Reply.TooMany -> stringResource(Res.string.no_too_many)
     Reply.NoVault -> stringResource(Res.string.no_vault)
+    Reply.NotFromHere -> stringResource(Res.string.where_elsewhere)
+    Reply.NoLeave -> stringResource(Res.string.where_no_leave)
 }
 
 /** Read out when it appears. */
@@ -55,16 +57,16 @@ internal fun Notice(text: String, modifier: Modifier = Modifier) =
     Text(text, modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodyMedium, color = Cozy.colors.leather)
 
 @Composable
-private fun Quiet(text: String, modifier: Modifier = Modifier) = Text(text, modifier, style = MaterialTheme.typography.bodyMedium, color = Cozy.colors.inkSoft)
+internal fun Quiet(text: String, modifier: Modifier = Modifier) = Text(text, modifier, style = MaterialTheme.typography.bodyMedium, color = Cozy.colors.inkSoft)
 
 @Composable
-private fun Heading(text: String) = Text(text, Modifier.padding(top = 18.dp).semantics { heading() }, style = MaterialTheme.typography.labelLarge, color = Cozy.colors.inkSoft)
+internal fun Heading(text: String) = Text(text, Modifier.padding(top = 18.dp).semantics { heading() }, style = MaterialTheme.typography.labelLarge, color = Cozy.colors.inkSoft)
 
 /** One question to the server at a time, and what came of it. */
-private class Asking(val busy: Boolean, val no: Reply.No?, val start: (suspend () -> Reply<*>) -> Unit)
+internal class Asking(val busy: Boolean, val no: Reply.No?, val start: (suspend () -> Reply<*>) -> Unit)
 
 @Composable
-private fun rememberAsking(onDone: () -> Unit = {}): Asking {
+internal fun rememberAsking(onDone: () -> Unit = {}): Asking {
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var no by remember { mutableStateOf<Reply.No?>(null) }
@@ -81,17 +83,16 @@ private fun rememberAsking(onDone: () -> Unit = {}): Asking {
     }
 }
 
-/** Who someone lives with and knows, their phones, and everything they can do with their account. */
+/** The name, the phones, and everything someone can do with their account. Who else is in the crew has a tab of its own. */
 @Composable
-internal fun ColumnScope.CrewSection(members: Members, onJoin: () -> Unit) {
+internal fun ColumnScope.AccountSection(members: Members, onCrew: () -> Unit) {
     val crew = members.crew
-    SectionTitle(stringResource(Res.string.crew_title))
+    SectionTitle(stringResource(Res.string.account_title))
     if (!crew.joined) {
         Spacer(Modifier.height(12.dp))
         if (crew.thrownOut) { Notice(stringResource(Res.string.crew_thrown_out)); Spacer(Modifier.height(10.dp)) }
-        Text(stringResource(Res.string.crew_none), style = MaterialTheme.typography.bodyLarge, color = Cozy.colors.inkSoft)
-        Spacer(Modifier.height(14.dp))
-        PrimaryButton(stringResource(Res.string.crew_join), onClick = onJoin)
+        Text(stringResource(Res.string.account_none), style = MaterialTheme.typography.bodyLarge, color = Cozy.colors.inkSoft)
+        TextAction(stringResource(Res.string.account_to_crew), onClick = onCrew)
         return
     }
     var sheet by remember { mutableStateOf<Sheet?>(null) }
@@ -99,11 +100,6 @@ internal fun ColumnScope.CrewSection(members: Members, onJoin: () -> Unit) {
     if (account == null) Quiet(stringResource(Res.string.crew_loading), Modifier.padding(top = 12.dp))
     else {
         DataRow(null, account.me.name, stringResource(account.me.kind.label), stringResource(Res.string.crew_change)) { sheet = Sheet.Name }
-        Heading(stringResource(Res.string.crew_household))
-        People(account.household, Res.string.crew_household_none)
-        Heading(stringResource(Res.string.crew_friends))
-        People(account.friends, Res.string.crew_friends_none)
-        if (account.owner) { Spacer(Modifier.height(14.dp)); SecondaryButton(stringResource(Res.string.invite_someone)) { sheet = Sheet.Invite } }
         Heading(stringResource(Res.string.crew_devices))
         InStep(members)
         account.devices.sortedByDescending { it.current }.forEach { device ->
@@ -128,7 +124,6 @@ internal fun ColumnScope.CrewSection(members: Members, onJoin: () -> Unit) {
     when (val open = sheet) {
         null -> {}
         Sheet.Name -> account?.let { NameDialog(members, it, close) }
-        Sheet.Invite -> InviteDialog(members, close)
         is Sheet.SignOut -> {
             val device = open.device?.takeIf { !it.current }
             val words = if (device == null) stringResource(Res.string.crew_sign_out_ask) else stringResource(Res.string.crew_sign_out_other, device.name)
@@ -143,15 +138,10 @@ internal fun ColumnScope.CrewSection(members: Members, onJoin: () -> Unit) {
 
 private sealed interface Sheet {
     data object Name : Sheet
-    data object Invite : Sheet
     data object Delete : Sheet
     /** Null for this phone. */
     class SignOut(val device: Device?) : Sheet
 }
-
-@Composable
-private fun People(people: List<Member>, none: StringResource) =
-    if (people.isEmpty()) Quiet(stringResource(none), Modifier.padding(vertical = 8.dp)) else Column { people.forEach { DataRow(null, it.name, stringResource(it.kind.label)) } }
 
 /** Whether the phones have the same things. */
 @Composable
@@ -194,7 +184,7 @@ private fun NameDialog(members: Members, account: Account, onDismiss: () -> Unit
 
 /** For the owner: a code for one person. It is shown this one time, because the server does not keep it. */
 @Composable
-private fun InviteDialog(members: Members, onDismiss: () -> Unit) {
+internal fun InviteDialog(members: Members, onDismiss: () -> Unit) {
     var kind by remember { mutableStateOf(MemberKind.Vancouverite) }
     var household by remember { mutableStateOf(false) }
     var invite by remember { mutableStateOf<Invite?>(null) }
@@ -231,7 +221,7 @@ private fun InviteDialog(members: Members, onDismiss: () -> Unit) {
 
 /** The page an invitation leads to. [code] fills the field, and nothing happens until someone presses Join. */
 @Composable
-internal fun JoinScreen(members: Members, code: String, onBack: () -> Unit, onJoined: () -> Unit) {
+internal fun JoinScreen(members: Members, code: String, onBack: () -> Unit, onCrew: () -> Unit, onJoined: () -> Unit) {
     val typed = rememberTextFieldState(code.takeIf { it.isNotEmpty() }?.let(InviteCode::show).orEmpty())
     val name = rememberTextFieldState()
     var unclear by remember { mutableStateOf(false) }
@@ -249,7 +239,7 @@ internal fun JoinScreen(members: Members, code: String, onBack: () -> Unit, onJo
             Spacer(Modifier.height(8.dp))
             if (members.crew.joined && !joining.busy) {
                 Text(stringResource(Res.string.join_already), style = MaterialTheme.typography.bodyLarge, color = Cozy.colors.inkSoft)
-                TextAction(stringResource(Res.string.join_back), onClick = onBack)
+                TextAction(stringResource(Res.string.join_back), onClick = onCrew)
                 return@block
             }
             Column(Modifier.widthIn(max = 560.dp)) {

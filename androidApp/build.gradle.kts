@@ -52,6 +52,8 @@ kotlin {
 dependencies {
     implementation(project(":shared"))
     implementation(libs.androidx.activity.compose)
+    // For saying where one is while the app is closed.
+    implementation(libs.androidx.work)
     // Only the messages. No analytics, and no plugin that would read a file of keys from the project.
     implementation(libs.firebase.messaging)
 }

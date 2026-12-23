@@ -9,11 +9,13 @@ this folder is only a small wrapper app that shows `MainViewController()`.
 - `iosApp.xcodeproj`: one app target `iosApp` (product `Vancsplora`, bundle id `tech.hookin.vancsplora`). A Run
   Script phase runs `./gradlew :shared:embedAndSignAppleFrameworkForXcode` before Swift is compiled.
 - `iosApp/iOSApp.swift` and `iosApp/ContentView.swift`: put the Compose screen on screen, take in links from
-  invitations (`vancsplora://join/CODE`), and hear from Apple about notifications.
+  invitations (`vancsplora://join/CODE`), and hear from Apple about notifications and about moves of the phone that
+  started the app.
 - `Push.entitlements`: the right to receive notifications. Off unless you turn it on, see below.
 - `../.idea/runConfigurations/iosApp.xml`: the **iosApp** run configuration for Android Studio.
 - `Info.plist`: `CADisableMinimumFrameDurationOnPhone`, which Compose needs (without it the app stops at launch), the
-  `vancsplora` link scheme, and whether this build can receive notifications. Xcode generates the rest.
+  `vancsplora` link scheme, what iOS says when it asks about the location, and whether this build can receive
+  notifications. Xcode generates the rest.
 
 ## Running it
 

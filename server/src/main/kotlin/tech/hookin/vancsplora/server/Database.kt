@@ -41,9 +41,14 @@ class Database private constructor(private val file: Path, private val connectio
     /** Empties the log file, so that what was deleted is really gone from the disk. */
     suspend fun forget() = withContext(Dispatchers.IO) { turn.withLock { connection.simple("PRAGMA wal_checkpoint(TRUNCATE)") } }
 
-    /** A whole, tidy copy. Has its own connection, so requests go on meanwhile. [target] must not exist. */
-    suspend fun copyTo(target: Path) = withContext(Dispatchers.IO) {
+    /** A whole, tidy copy, on which [without] has run. Has its own connection, so requests go on meanwhile. [target] must not exist. */
+    suspend fun copyTo(target: Path, without: List<String> = emptyList()) = withContext(Dispatchers.IO) {
         connect(file).use { own -> own.prepareStatement("VACUUM INTO ?").use { it.setString(1, "${target.toAbsolutePath()}"); it.execute() } }
+        if (without.isNotEmpty()) SQLiteConfig().createConnection("jdbc:sqlite:${target.toAbsolutePath()}").use { copy ->
+            // Written over in place, without a second file that would hold it once more.
+            listOf("journal_mode = MEMORY", "secure_delete = ON").forEach { copy.simple("PRAGMA $it") }
+            copy.transaction("BEGIN IMMEDIATE") { without.forEach { run(it) } }
+        }
     }
 
     override fun close() = runBlocking { turn.withLock { connection.close() } }
@@ -149,7 +154,9 @@ class Row internal constructor(private val set: ResultSet) {
     fun textOrNull(column: Int): String? = set.getString(column + 1)
     fun int(column: Int): Int = set.getInt(column + 1)
     fun long(column: Int): Long = set.getLong(column + 1)
+    fun longOrNull(column: Int): Long? = set.getLong(column + 1).takeIf { !set.wasNull() }
     fun flag(column: Int): Boolean = set.getInt(column + 1) != 0
+    fun double(column: Int): Double = set.getDouble(column + 1)
     fun doubleOrNull(column: Int): Double? = set.getDouble(column + 1).takeIf { !set.wasNull() }
 }
 
@@ -220,5 +227,38 @@ internal val MIGRATIONS: List<List<String>> = listOf(
         // "seq" numbers changes across all of "kept", "searched" is the round of saved searches that was done last.
         "CREATE TABLE state (name TEXT PRIMARY KEY, value INTEGER NOT NULL) STRICT",
         "INSERT INTO state (name, value) VALUES ('seq', 0), ('searched', 0)",
+    ),
+    listOf(
+        // The highest number of "entry" that this phone was told.
+        "ALTER TABLE device ADD COLUMN lists_synced INTEGER NOT NULL DEFAULT 0",
+        // "showing" is null until they were asked. "device" is the one phone that tells where they are.
+        """CREATE TABLE sharing (
+            member TEXT PRIMARY KEY REFERENCES member(id) ON DELETE CASCADE, showing TEXT, device TEXT REFERENCES device(id) ON DELETE SET NULL) STRICT""",
+        "CREATE INDEX sharing_device ON sharing(device)",
+        """CREATE TABLE hidden (
+            member TEXT NOT NULL REFERENCES member(id) ON DELETE CASCADE, other TEXT NOT NULL REFERENCES member(id) ON DELETE CASCADE,
+            PRIMARY KEY (member, other)) STRICT, WITHOUT ROWID""",
+        "CREATE INDEX hidden_other ON hidden(other)",
+        // The latest only. "showing" says what this point is, which a moment after a change can differ from "sharing".
+        """CREATE TABLE position (
+            member TEXT PRIMARY KEY REFERENCES member(id) ON DELETE CASCADE, lat REAL NOT NULL, lon REAL NOT NULL, showing TEXT NOT NULL, at INTEGER NOT NULL) STRICT""",
+        // "outside" is since when an alien is known to be outside Metro Vancouver, null when inside or unknown. "told" is
+        // when the others last heard of a landing. It outlives switching off, or that would be a way to ring everyone's phone.
+        "CREATE TABLE landing (member TEXT PRIMARY KEY REFERENCES member(id) ON DELETE CASCADE, outside INTEGER, told INTEGER) STRICT",
+        // Without the phone that told, a place would only get older and nobody could correct it.
+        """CREATE TRIGGER teller_gone BEFORE DELETE ON device WHEN EXISTS (SELECT 1 FROM sharing WHERE device = OLD.id)
+            BEGIN
+                DELETE FROM position WHERE member = OLD.member;
+                UPDATE landing SET outside = NULL WHERE member = OLD.member;
+                UPDATE sharing SET showing = 'Off', device = NULL WHERE device = OLD.id;
+            END""",
+        // The lists of a household and their lines. The three times are the phones' own as text, "stored" is ours, "ticker" is [Entry.by].
+        """CREATE TABLE entry (
+            household TEXT NOT NULL REFERENCES household(id) ON DELETE CASCADE, id TEXT NOT NULL, list TEXT, kind TEXT, text TEXT NOT NULL, made TEXT NOT NULL,
+            written TEXT NOT NULL, gone INTEGER NOT NULL, done INTEGER NOT NULL, ticked TEXT NOT NULL, ticker TEXT REFERENCES member(id) ON DELETE SET NULL,
+            stored INTEGER NOT NULL, seq INTEGER NOT NULL, PRIMARY KEY (household, id)) STRICT""",
+        "CREATE UNIQUE INDEX entry_seq ON entry(household, seq)",
+        "CREATE INDEX entry_list ON entry(household, list)",
+        "CREATE INDEX entry_ticker ON entry(ticker)",
     ),
 )

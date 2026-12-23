@@ -29,7 +29,7 @@ import tech.hookin.vancsplora.ui.map.cross
 
 /** The logbook, what the reader keeps and likes, and the settings under it. */
 @Composable
-fun ProfileScreen(saved: Saved, onTrip: (String) -> Unit, onTrips: () -> Unit, onHome: () -> Unit, onIntro: () -> Unit, onJoin: () -> Unit, onAlien: () -> Unit) {
+fun ProfileScreen(saved: Saved, onTrip: (String) -> Unit, onTrips: () -> Unit, onHome: () -> Unit, onIntro: () -> Unit, onCrew: () -> Unit, onAlien: () -> Unit) {
     val members = LocalMembers.current
     val catalogue = LocalAtlas.current.current()
     val trips = catalogue?.trips?.filter { it.id in saved.trips }
@@ -42,7 +42,7 @@ fun ProfileScreen(saved: Saved, onTrip: (String) -> Unit, onTrips: () -> Unit, o
     checking?.let { plan ->
         CheckOffPlan(plan, today, origin, askDate = true, onDone = { done -> done?.let(saved::enter); saved.togglePlan(plan); checking = null }, onDismiss = { checking = null })
     }
-    // Who is in the crew and which phones are signed in may have changed since last time.
+    // Which phones are signed in may have changed since last time.
     LaunchedEffect(members) { members?.crew?.takeIf { it.joined }?.refresh() }
     Page {
         pageHeader(title, intro)
@@ -76,7 +76,7 @@ fun ProfileScreen(saved: Saved, onTrip: (String) -> Unit, onTrips: () -> Unit, o
             SectionTitle(stringResource(Res.string.profile_saved_plans))
             saved.plans.forEach { plan -> SavedPlan(plan, onDone = { checking = plan }, onDrop = { saved.togglePlan(plan) }) }
         }
-        members?.let { block(top = 36, key = "crew") { CrewSection(it, onJoin) } }
+        members?.let { block(top = 36, key = "crew") { AccountSection(it, onCrew) } }
         block(top = 36, key = "settings") {
             SectionTitle(stringResource(Res.string.profile_settings))
             DataRow(

@@ -10,6 +10,13 @@ interface Vault {
     /** False when it could not be put away safely. */
     fun write(token: String): Boolean
     fun clear()
+
+    /**
+     * Whether [mark] was called since the app was installed, where the phone can tell that even while it is still locked
+     * after a restart. An iPhone may start the app then to say where it is, and shows it settings that look empty.
+     */
+    val marked: Boolean get() = false
+    fun mark() {}
 }
 
 /** The phone's own safe: the Keychain on iPhones, a key in the Android Keystore elsewhere. */

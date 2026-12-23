@@ -39,9 +39,10 @@
       <li>No adverts, no analytics, no tracking cookies, with or without an account.</li>
       <li>Without an account, everything you save stays on your device. This is always so on the website, which has no accounts.</li>
       <li>With an account, what you save is also stored on our server, so that all your phones have it. You can download it or delete it in the app at any time.</li>
-      <li>Your exact home never leaves your device. An address you search for is sent once to find it, and not kept.</li>
+      <li>The home you set in the app never leaves your device exactly. An address you search for is sent once to find it, and not kept.</li>
+      <li>Members can show their crew where they are. This is off until you say yes. The server keeps only your latest position, and you can stop at any time.</li>
       <li>To show weather, events and search results, the app asks our server. The server does not record who asked for these or what you searched for.</li>
-      <li>We never sell or share personal information.</li>
+      <li>We never sell personal information. Other members see only what this page says.</li>
     </ul>
   </section>
 
@@ -55,9 +56,10 @@
     <li>The plans for today, and whether you have seen the intro tour.</li>
     <li>Your home location, if you set one (see below).</li>
     <li>The last weather, surf and event information it received, so it still works when you are offline.</li>
+    <li>With an account: the names of your crew, the lists you share with the people you live with, and, while you show where you are, the last position that was sent. Signing out removes these.</li>
   </ul>
   <p>On the web this uses your browser's local storage, not cookies. You can remove it at any time: on Android, clear the app's storage or uninstall the app; on iPhone, delete the app; in a browser, clear the site's data.</p>
-  <p>If your Android device backs up app data to your Google account, what you saved and your home location may be included in that backup, and so may the names of your crew. iPhones do the same with iCloud. That backup is between you and Google or Apple; we cannot see it. The key that signs your phone in to an account is never part of a backup.</p>
+  <p>If your Android device backs up app data to your Google account, what you saved and your home location may be included in that backup, and so may the names of your crew, your shared lists and the last position you sent. iPhones do the same with iCloud. That backup is between you and Google or Apple; we cannot see it. The key that signs your phone in to an account is never part of a backup.</p>
 
   <h2>If you join with an invitation</h2>
   <p>Accounts are only for people who were invited, and only in the Android and iPhone apps. Nobody joins by accident: you type or open a code, add a name and press Join. From then on our server stores:</p>
@@ -68,24 +70,42 @@
     <li><strong>A rough starting point,</strong> but only while you keep a wish and have set where you live: your home rounded to a grid square about 500 metres across. The server uses it to work out what the way costs. The exact place is never sent.</li>
     <li><strong>For each wish,</strong> what already matched it, so you hear only about what is new.</li>
     <li><strong>Requests for new features</strong> that you send to the tech alien. The person who runs Vancsplora reads them, with your name, and decides about them.</li>
+    <li><strong>Shared lists:</strong> the shopping and to-do lists of the people you live with, and who ticked what and when (see below).</li>
+    <li><strong>Where you are,</strong> but only after you said yes to that (see below).</li>
     <li><strong>An address for notifications,</strong> but only after you said yes to them (see below).</li>
   </ul>
-  <p>Other members see your name and whether you live in Vancouver or visit. They do not see what you save, your devices or your starting point.</p>
-  <p>We store this to give you the account you asked for (Article 6(1)(b) GDPR). Notifications rest on your consent (Article 6(1)(a) GDPR), which you can take back in the app at any time.</p>
+  <p>The members you are connected to, your crew, see your name and whether you live in Vancouver or visit. They see where you are only if you show it to them, and only the people you live with see your shared lists. They do not see what you save for yourself, your devices or your starting point.</p>
+  <p>We store this to give you the account you asked for (Article 6(1)(b) GDPR). Showing where you are and notifications each rest on your consent (Article 6(1)(a) GDPR), which you can take back in the app at any time.</p>
+
+  <h3>Showing your crew where you are</h3>
+  <p>After joining, the app asks once whether your crew may find you on the map. Your phone's own question comes only after a yes. If you say no, nothing about your location is read or sent, and everything else in the app works the same.</p>
+  <ul>
+    <li><strong>What is sent:</strong> with "About", your position rounded to a grid square about 500 metres across. It is rounded on your phone, and the server rounds it again. With "Exact", the point where your phone is. If you are at home then, that point is your home.</li>
+    <li><strong>When:</strong> while the app is open and you have moved, or some hours have passed. Only if you allow it in a second step, your phone also sends it now and then while the app is closed.</li>
+    <li><strong>What is kept:</strong> your latest position with its time. Each new one replaces the one before, so there is no record of where you have been. It is deleted after seven days without a new one, and it is not part of the nightly copies.</li>
+    <li><strong>Who sees it:</strong> your crew, also people who join it later, apart from anyone you leave out in the settings. They see your name on a map and how long ago it was.</li>
+    <li><strong>Landing in Vancouver:</strong> for visitors the server also notes since when they have been outside Metro Vancouver and when it last told others of an arrival. When a visitor arrives, those who may see them and have notifications turned on get the message "An alien has landed in Vancouver." It contains no name and no place. The first of these goes at once when the visitor stops, and the second after about three days.</li>
+    <li><strong>Stopping:</strong> one tap on "Stop" in the app. From that moment your phone sends nothing, and the server deletes your position as soon as it hears of it, which takes a connection. Signing out the phone that shows you, or deleting your account, does the same.</li>
+  </ul>
+  <p>Your phone works out where it is with the location service of its system, for which the privacy policy of Apple or of the maker of your Android phone applies. The app draws its maps itself and asks no map service.</p>
+
+  <h3>Lists you share with the people you live with</h3>
+  <p>Shopping and to-do lists belong to everyone in your household in the app. Each of you can read, change, tick and delete everything on them, and sees who ticked it. Friends in your crew do not see them. Please write nothing there that the others should not read.</p>
+  <p>The lists are part of the nightly copies. When something is deleted, its words go at once, and a note that it was removed stays for about 180 days, so that all phones remove it. If you delete your account, the lists stay for the others, but no longer say that it was you who ticked something. When nobody is left in the household, the lists are deleted too.</p>
 
   <h3>Where, and for how long</h3>
   <p>The server is a computer in a private home in Germany. It keeps your data as long as you have an account. When you remove something, the server keeps a note for about 180 days that it was removed, without what was in it, so that your other phones remove it too. Every night the server makes a safety copy, and the last seven of them are kept on the same computer. An invitation that nobody uses runs out after seven days.</p>
 
   <h3>Download, sign out, delete</h3>
   <ul>
-    <li><strong>Download my data</strong> in your profile gives you a file with your account, everything you saved and your requests. It leaves out only what is of technical use: the address for notifications and the list of what already matched a wish.</li>
-    <li><strong>Sign out</strong> removes one phone from your account. Your account stays, and so does everything saved on that phone.</li>
-    <li><strong>Delete my account and data</strong> removes all of the above from the server at once and signs out all your phones. The nightly copies that still contain it are gone after a week. What is saved on your phone stays there until you remove it or delete the app.</li>
+    <li><strong>Download my data</strong> in your profile gives you a file with your account, everything you saved, your requests, your latest position and the shared lists of your household. It leaves out only what is of technical use: the address for notifications and the list of what already matched a wish.</li>
+    <li><strong>Sign out</strong> removes one phone from your account. Your account stays, and so does what you saved for yourself on that phone. The shared lists leave the phone, and if it was the one that showed where you are, that ends.</li>
+    <li><strong>Delete my account and data</strong> removes all of the above from the server at once, apart from lists you share with others, and signs out all your phones. The nightly copies that still contain it are gone after a week. What is saved on your phone stays there until you remove it or delete the app.</li>
   </ul>
-  <p>Vancsplora works without an account. If you do not join, you miss the notifications, the tech alien and having the same things on several phones, and nothing else.</p>
+  <p>Vancsplora works without an account. If you do not join, you miss the notifications, the tech alien, the map and lists you share with your crew, and having the same things on several phones, and nothing else.</p>
 
   <h2>Notifications</h2>
-  <p>The app asks about notifications only if you have an account, and only after you keep a wish or ask for a feature. If you say yes, your phone gets an address for messages from Apple (iPhone) or Google (Android, through Firebase Cloud Messaging), and our server stores it. To give out the address, Google also creates an identifier for this installation of the app. When there is news, our server sends a short message such as "There is news about a feature you asked for." to Apple or Google, who deliver it under the <a href="https://www.apple.com/legal/privacy/">Apple privacy policy</a> or the <a href="https://policies.google.com/privacy">Google privacy policy</a>. The message does not say what you searched for, saved or wrote. We do not use Google Analytics or any other statistics.</p>
+  <p>The app asks about notifications only if you have an account, and only after you keep a wish, ask for a feature or show your crew where you are. If you say yes, your phone gets an address for messages from Apple (iPhone) or Google (Android, through Firebase Cloud Messaging), and our server stores it. To give out the address, Google also creates an identifier for this installation of the app. When there is news, our server sends a short message such as "There is news about a feature you asked for." to Apple or Google, who deliver it under the <a href="https://www.apple.com/legal/privacy/">Apple privacy policy</a> or the <a href="https://policies.google.com/privacy">Google privacy policy</a>. The message does not say what you searched for, saved or wrote, nor who is where. We do not use Google Analytics or any other statistics.</p>
   <p>Turning notifications off in the app, signing out or deleting your account removes the address from our server.</p>
 
   <h2>What our server receives</h2>
@@ -106,7 +126,7 @@
     <li><strong>Nothing.</strong> Distances start from downtown Vancouver, at Waterfront Station.</li>
   </ul>
   <p>The address or neighbourhood you choose is stored only on your device, also if you have an account. You can remove it at any time on the "Where you live" screen, or by clearing the app's data.</p>
-  <p>When the app asks our server for places sorted by distance, it sends only a rough area: your location rounded to a grid square about 500 metres across. The server rounds it again before using it, and does not keep it. The one exception is the rough starting point for wishes in an account, described above.</p>
+  <p>When the app asks our server for places sorted by distance, it sends only a rough area: your location rounded to a grid square about 500 metres across. The server rounds it again before using it, and does not keep it. The exceptions are the rough starting point for wishes in an account and showing your crew where you are, both described above.</p>
 
   <h2>Tailscale and GitHub</h2>
   <p>Requests to our server, also those of an account, pass through Tailscale Funnel, which connects it to the internet. The connection stays encrypted until it reaches our server, so Tailscale cannot read what you send, but it processes your IP address and connection details to deliver the request, under its own <a href="https://tailscale.com/privacy-policy">privacy policy</a>.</p>

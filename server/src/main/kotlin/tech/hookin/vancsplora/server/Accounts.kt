@@ -3,6 +3,8 @@ package tech.hookin.vancsplora.server
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atStartOfDayIn
 import tech.hookin.vancsplora.model.*
@@ -13,13 +15,16 @@ class Caller(val member: String, val device: String, val owner: Boolean)
 /** This device was removed between two steps of one request. */
 class SignedOut : Exception("Signed out")
 
-/** Members, their phones, invitations and feature requests. Every question is limited to the [Caller]. */
-class Accounts(private val database: Database, private val clock: Clock = Clock.System) {
+/** Members, their phones, invitations and feature requests. Every question is limited to the [Caller]. [live] are the phones that listen for changes. */
+class Accounts(private val database: Database, private val clock: Clock = Clock.System, val live: Live = Live()) {
     private fun now() = clock.now().toEpochMilliseconds()
 
     /** Work in the name of [caller], who may have been removed since the token was checked. */
     suspend fun <T> write(caller: Caller, work: Tx.() -> T): T = database.write { check(caller); work() }
     suspend fun <T> read(caller: Caller, work: Tx.() -> T): T = database.read { check(caller); work() }
+
+    /** Like [write], and what was there before does not stay behind in the log file either. Goes on to the end when the phone hangs up. */
+    suspend fun <T> erase(caller: Caller, work: Tx.() -> T): T = withContext(NonCancellable) { write(caller, work).also { database.forget() } }
 
     private fun Tx.check(caller: Caller) {
         one("SELECT 1 FROM device WHERE id = ? AND member = ?", caller.device, caller.member) { } ?: throw SignedOut()
@@ -46,18 +51,20 @@ class Accounts(private val database: Database, private val clock: Clock = Clock.
     suspend fun join(code: String, name: String, platform: Platform, device: String): Session? {
         val hash = Secrets.hash(InviteCode.read(code).orEmpty())
         val token = Secrets.token()
-        return database.write {
+        val (session, people) = database.write {
             val invite = one("DELETE FROM invite WHERE code = ? AND expires > ? RETURNING inviter, existing, kind, household", hash, now()) {
                 TakenInvite(it.text(0), it.textOrNull(1), it.text(2), it.flag(3))
-            } ?: return@write null
+            } ?: return@write null to emptyList()
             val member = invite.existing ?: newMember(name, invite.kind, if (invite.household) householdOf(invite.inviter) else null).also { connect(it, invite.inviter) }
             val id = Secrets.id()
             run(
                 "INSERT INTO device (id, member, name, platform, token, seen, made) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 id, member, device, platform, Secrets.hash(token), clock.today().toEpochDays(), now(),
             )
-            Session(token, account(member, id))
+            Session(token, account(member, id)) to if (invite.existing == null) all(PEOPLE, member) { it.text(0) } else emptyList()
         }
+        live.tell(LiveEvent.CREW, people)
+        return session
     }
 
     private class TakenInvite(val inviter: String, val existing: String?, val kind: String, val household: Boolean)
@@ -118,7 +125,7 @@ class Accounts(private val database: Database, private val clock: Clock = Clock.
 
     suspend fun account(caller: Caller): Account = read(caller) { account(caller.member, caller.device) }
 
-    private fun Tx.account(member: String, device: String): Account {
+    internal fun Tx.account(member: String, device: String): Account {
         val connected = "SELECT CASE a WHEN ?1 THEN b ELSE a END FROM connection WHERE a = ?1 OR b = ?1"
         val home = "(SELECT household FROM member WHERE id = ?1)"
         return one("SELECT id, name, kind, owner, start_lat, start_lon FROM member WHERE id = ?", member) { row ->
@@ -130,11 +137,17 @@ class Accounts(private val database: Database, private val clock: Clock = Clock.
                     Device(it.text(0), it.text(1), Platform.valueOf(it.text(2)), it.text(0) == device, LocalDate.fromEpochDays(it.int(3)).atStartOfDayIn(VANCOUVER))
                 },
                 start = row.doubleOrNull(4)?.let { lat -> row.doubleOrNull(5)?.let { lon -> GeoPoint(lat, lon) } },
+                sharing = sharing(member, device),
             )
         }!!
     }
 
-    private fun member(row: Row) = Member(row.text(0), row.text(1), MemberKind.valueOf(row.text(2)))
+    private fun Tx.sharing(member: String, device: String): Sharing {
+        val (showing, teller) = one("SELECT showing, device FROM sharing WHERE member = ?", member) { it.textOrNull(0)?.let(Showing::valueOf) to it.textOrNull(1) } ?: (null to null)
+        return Sharing(showing, all("SELECT other FROM hidden WHERE member = ? ORDER BY other", member) { it.text(0) }.toSet(), fromHere = teller == device)
+    }
+
+    internal fun member(row: Row) = Member(row.text(0), row.text(1), MemberKind.valueOf(row.text(2)))
 
     suspend fun update(caller: Caller, details: MyDetails): Account = write(caller) {
         run(
@@ -145,13 +158,22 @@ class Accounts(private val database: Database, private val clock: Clock = Clock.
     }
 
     /** The database takes everything that belongs to the member along, and the household when nobody is left in it. */
-    suspend fun delete(caller: Caller) {
-        write(caller) { run("DELETE FROM member WHERE id = ?", caller.member) }
-        database.forget()
-    }
+    suspend fun delete(caller: Caller) = remove(caller) {
+        all("SELECT id FROM device WHERE member = ?", caller.member) { it.text(0) }.also { run("DELETE FROM member WHERE id = ?", caller.member) }
+    }.let { }
 
-    /** False when the caller has no such phone. */
-    suspend fun removeDevice(caller: Caller, id: String): Boolean = write(caller) { run("DELETE FROM device WHERE id = ? AND member = ?", id, caller.member) > 0 }
+    /** False when the caller has no such phone. The place that it told goes with it. */
+    suspend fun removeDevice(caller: Caller, id: String): Boolean =
+        remove(caller) { if (run("DELETE FROM device WHERE id = ? AND member = ?", id, caller.member) > 0) listOf(id) else emptyList() }.isNotEmpty()
+
+    /** [work] says which phones it signed out. Their lines end at once, and nobody who hangs up in between can prevent that. */
+    private suspend fun remove(caller: Caller, work: Tx.() -> List<String>): List<String> = withContext(NonCancellable) {
+        val (gone, watching) = write(caller) { watchers(caller.member).let { work() to it } }
+        live.end(gone)
+        if (gone.isNotEmpty()) live.tell(LiveEvent.CREW, watching + caller.member, except = caller.device)
+        database.forget()
+        gone
+    }
 
     /** [token] null switches push off. A phone that changed hands gets messages only for whoever uses it now. */
     suspend fun push(caller: Caller, token: String?) = write(caller) {

@@ -21,7 +21,7 @@ import tech.hookin.vancsplora.model.PlaceKind
  * Overpass server asks apps to stay away, and the files of Geofabrik (1.2 GB for British Columbia) are far more than we need.
  * Nothing from another source is ever mixed into these records, so the licence's share-alike rule stays simple.
  */
-class OsmPlaces(private val out: Outbound, private val metro: Metro = Metro.load()) {
+class OsmPlaces(private val out: Outbound, private val metro: Metro = Metro.shared) {
     suspend fun places(old: List<Place>?): List<Place> {
         val fresh = ask(tries = 4)
         // Half the city does not close in a day. A sudden drop means the source is broken or was vandalised.

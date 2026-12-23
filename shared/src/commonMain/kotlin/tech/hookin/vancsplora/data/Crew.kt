@@ -6,22 +6,36 @@ import androidx.compose.runtime.setValue
 import com.russhwolf.settings.Settings
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.HttpTimeoutConfig
+import io.ktor.client.plugins.timeout
 import io.ktor.client.request.header
+import io.ktor.client.request.prepareGet
 import io.ktor.client.request.request
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.TextContent
+import io.ktor.http.contentType
 import io.ktor.http.encodeURLPathPart
 import io.ktor.http.isSuccess
+import io.ktor.utils.io.readAvailable
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
@@ -46,11 +60,17 @@ sealed interface Reply<out T> {
     data object TooMany : No
     /** This phone cannot keep a token safely, so it did not even try to join. */
     data object NoVault : No
+    /** The server has it from another phone of this member, or nothing is to be shown any more. */
+    data object NotFromHere : No
+    /** The phone does not let the app know where it is. */
+    data object NoLeave : No
 }
 
 /**
  * What members can do ([MemberApi]). The token goes into the Authorization header of requests to our server and
  * nowhere else: not into an address, a message or a log, and it never follows a redirect.
+ *
+ * There is one for the whole app, see [Post]. Everything in it happens on the thread that draws the screen.
  */
 class Crew(
     http: HttpClient = HttpClient { install(HttpTimeout) { requestTimeoutMillis = 20_000; connectTimeoutMillis = 6_000 } },
@@ -64,6 +84,8 @@ class Crew(
     private var locked = false
     /** Counts what changed in [requests] on this phone. */
     private var changes = 0
+    /** Counts what was decided in [Account.sharing] on this phone. */
+    private var shares = 0
 
     /** Names this time of being joined, so that nothing left over from an earlier account is mistaken for this one's. */
     var session by mutableStateOf<String?>(null); private set
@@ -75,11 +97,18 @@ class Crew(
     /** Null until they have been asked for. */
     var requests by mutableStateOf<List<FeatureRequest>?>(null); private set
 
+    /** Who shows where they are, as the server said last. Never kept on the phone. */
+    var seen by mutableStateOf<List<Seen>>(emptyList()); private set
+
     init {
-        // The Keychain of an iPhone outlives the app. Someone who installs it anew has not signed in.
-        if (!settings.getBoolean(KNOWN, false)) { vault.clear(); keep { settings.putBoolean(KNOWN, true) } }
+        // The Keychain of an iPhone outlives the app. Someone who installs it anew has not signed in. But a phone that was
+        // restarted and not unlocked since also shows no settings, and then the token has to stay.
+        if (settings.getBoolean(KNOWN, false)) vault.mark()
+        else if (!vault.marked && opens()) { vault.clear(); vault.mark(); keep { settings.putBoolean(KNOWN, true) } }
         load()
     }
+
+    private fun opens(): Boolean = try { vault.read(); true } catch (_: VaultLocked) { false }
 
     private fun load() {
         val found = try {
@@ -91,7 +120,8 @@ class Crew(
         if (found == null && !locked) return forget()
         token = found
         account = settings.getStringOrNull(ACCOUNT)?.let { decode(Account.serializer(), it) }
-        session = settings.getStringOrNull(SESSION) ?: newSession()
+        // While the phone is locked its settings may only look empty. A new name would then be written over the real one.
+        session = settings.getStringOrNull(SESSION) ?: if (locked) "locked" else newSession()
     }
 
     /** [code] as [InviteCode.read] gives it. Someone who leaves the page meanwhile has joined all the same: the code works only once. */
@@ -118,10 +148,11 @@ class Crew(
         }
     }
 
-    suspend fun refresh(): Reply<Account> = ask(HttpMethod.Get, MemberApi.ME) { decode(Account.serializer(), it) }.also(::learnFrom)
+    suspend fun refresh(): Reply<Account> = learning { ask(HttpMethod.Get, MemberApi.ME) { decode(Account.serializer(), it) } }
 
-    suspend fun change(details: MyDetails): Reply<Account> =
-        ask(HttpMethod.Put, MemberApi.ME, Api.json.encodeToString(MyDetails.serializer(), details.copy(name = details.name.trim().take(MemberApi.MAX_NAME)))) { decode(Account.serializer(), it) }.also(::learnFrom)
+    suspend fun change(details: MyDetails): Reply<Account> = learning {
+        ask(HttpMethod.Put, MemberApi.ME, Api.json.encodeToString(MyDetails.serializer(), details.copy(name = details.name.trim().take(MemberApi.MAX_NAME)))) { decode(Account.serializer(), it) }
+    }
 
     /** Everything about the member is gone from the server afterwards. What is saved on this phone stays. */
     suspend fun deleteAccount(): Reply<Unit> = order(HttpMethod.Delete, MemberApi.ME).also { if (it is Reply.Yes) forget() }
@@ -173,6 +204,86 @@ class Crew(
         null
     }
 
+    // ---- Where the crew is ----
+
+    suspend fun share(sharing: Sharing): Reply<Account> {
+        // Once when it starts and once when it is done, so that no answer asked for in between is believed.
+        shares++
+        return ask(HttpMethod.Put, MemberApi.SHARING, Api.json.encodeToString(Sharing.serializer(), sharing)) { decode(Account.serializer(), it) }
+            .also { if (it is Reply.Yes && token != null) { shares++; learn(it.value) } }
+    }
+
+    /** [Reply.NotFromHere] means that this phone has to stop. */
+    suspend fun tell(position: Position): Reply<Unit> =
+        order(HttpMethod.Put, MemberApi.POSITION, Api.json.encodeToString(Position.serializer(), position)).also { if (it == Reply.NotFromHere) notFromHere() }
+
+    /** Another phone has taken over. Known here before the server is asked for the rest. */
+    private fun notFromHere() { shares++; account?.let { learn(it.copy(sharing = it.sharing.copy(fromHere = false))) } }
+
+    suspend fun loadSeen(): Reply<List<Seen>> {
+        val mine = session
+        return ask(HttpMethod.Get, MemberApi.CREW) { decode(ListSerializer(Seen.serializer()), it) }.also { if (it is Reply.Yes && session == mine) seen = it.value }
+    }
+
+    // ---- What a household shares ----
+
+    suspend fun lists(request: ChecklistRequest): Reply<ChecklistAnswer> =
+        ask(HttpMethod.Post, MemberApi.LISTS, Api.json.encodeToString(ChecklistRequest.serializer(), request)) { text ->
+            // A kind of list that only newer versions know is still a list.
+            try { LENIENT.decodeFromString(ChecklistAnswer.serializer(), text) } catch (_: Exception) { null }
+        }
+
+    /**
+     * Holds one line to the server open and hands on what arrives, until it breaks or nothing comes for as long as
+     * [silence]. [heard] gets the name of an event, or null for a mere sign of life. It may be called from any thread.
+     */
+    suspend fun listen(silence: Duration = 45.seconds, heard: (String?) -> Unit): Reply.No {
+        if (locked) load()
+        val mine = token ?: return if (locked) Reply.Offline else Reply.SignedOut
+        var status: HttpStatusCode? = null
+        try {
+            coroutineScope {
+                val signs = Channel<Unit>(Channel.CONFLATED)
+                val line = launch {
+                    val ask = http.prepareGet(base + MemberApi.LIVE) {
+                        header(HttpHeaders.CacheControl, "no-store")
+                        header(HttpHeaders.Accept, ContentType.Text.EventStream.toString())
+                        header(HttpHeaders.Authorization, "Bearer $mine")
+                        // It has no end, and the engines would give up after some seconds without a word. We count ourselves.
+                        timeout { requestTimeoutMillis = HttpTimeoutConfig.INFINITE_TIMEOUT_MS; socketTimeoutMillis = HttpTimeoutConfig.INFINITE_TIMEOUT_MS }
+                    }
+                    // This way the body arrives piece by piece. An ordinary request would wait for all of it.
+                    ask.execute { response ->
+                        status = response.status
+                        if (!response.status.isSuccess() || response.contentType()?.match(ContentType.Text.EventStream) != true) return@execute
+                        val body = response.bodyAsChannel()
+                        val reader = EventReader()
+                        val piece = ByteArray(1024)
+                        var size = 0
+                        while (size >= 0) {
+                            signs.trySend(Unit)
+                            heard(null)
+                            size = body.readAvailable(piece)
+                            if (size > 0) reader.read(piece, size).forEach(heard)
+                        }
+                    }
+                }
+                line.invokeOnCompletion { signs.close() }
+                while (withTimeoutOrNull(silence) { signs.receiveCatching().isSuccess } == true) { /* It still stands. */ }
+                line.cancel()
+            }
+        } catch (_: Throwable) {
+            // Unless it was us who hung up, it just broke.
+            currentCoroutineContext().ensureActive()
+        }
+        return when (status) {
+            HttpStatusCode.Unauthorized -> { thrownOut(mine); Reply.SignedOut }
+            // The second one means that too many phones are listening.
+            HttpStatusCode.TooManyRequests, HttpStatusCode.ServiceUnavailable -> Reply.TooMany
+            else -> Reply.Offline
+        }
+    }
+
     suspend fun loadRequests(): Reply<List<FeatureRequest>> {
         while (true) {
             val before = changes
@@ -211,12 +322,9 @@ class Crew(
             }
             val status = response.status
             when {
-                status == HttpStatusCode.Unauthorized && mine != null -> {
-                    // Someone may have joined again while this was on its way.
-                    if (token == mine) { forget(); thrownOut = true; keep { settings.putBoolean(OUT, true) } }
-                    Reply.SignedOut
-                }
+                status == HttpStatusCode.Unauthorized && mine != null -> { thrownOut(mine); Reply.SignedOut }
                 status == HttpStatusCode.TooManyRequests -> Reply.TooMany
+                status == HttpStatusCode.Conflict && path == MemberApi.POSITION -> Reply.NotFromHere
                 done && status != HttpStatusCode.NoContent && status.isSuccess() -> Reply.Offline
                 status.isSuccess() -> read(response.bodyAsText())?.let { Reply.Yes(it) } ?: Reply.Offline
                 status.value in 400..499 -> Reply.Refused(decode(ApiError.serializer(), response.bodyAsText())?.message?.trim()?.take(200)?.takeIf { it.isNotEmpty() && (mine == null || mine !in it) })
@@ -229,7 +337,22 @@ class Crew(
         }
     }
 
-    private fun learnFrom(reply: Reply<Account>) { if (reply is Reply.Yes && token != null) learn(reply.value) }
+    private fun thrownOut(with: String) {
+        // Someone may have joined again while this was on its way.
+        if (token == with) { forget(); thrownOut = true; keep { settings.putBoolean(OUT, true) } }
+    }
+
+    /**
+     * An answer may be older than what was decided about showing where one is while it was on its way. Then that stays as
+     * it is: this phone must not go on telling because of it.
+     */
+    private suspend fun learning(ask: suspend () -> Reply<Account>): Reply<Account> {
+        val before = shares
+        val reply = ask()
+        if (reply !is Reply.Yes || token == null) return reply
+        val sharing = account?.sharing
+        return Reply.Yes(if (shares == before || sharing == null) reply.value else reply.value.copy(sharing = sharing)).also { learn(it.value) }
+    }
 
     private fun learn(value: Account) {
         account = value
@@ -246,6 +369,7 @@ class Crew(
         account = null
         session = null
         requests = null
+        seen = emptyList()
         settings.remove(ACCOUNT)
         settings.remove(SESSION)
     }
@@ -262,5 +386,6 @@ class Crew(
         const val KNOWN = "crew.known"
         const val PROBE = "probe"
         val READABLE = Json { prettyPrint = true }
+        val LENIENT = Json(Api.json) { coerceInputValues = true }
     }
 }

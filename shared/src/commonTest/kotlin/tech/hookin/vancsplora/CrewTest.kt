@@ -111,6 +111,31 @@ class CrewTest {
     }
 
     @Test
+    fun aPhoneThatIsNotUnlockedYetKeepsTheToken() = runTest {
+        val phone = phone()
+        phone.join()
+        val token = phone.vault.token
+        // Started in the background after a restart: the vault is shut, and the settings look as if there were none.
+        phone.vault.broken = true
+        val empty = MemorySettings()
+        val early = TestPhone(server, clock::now, empty, phone.vault)
+        early.beacon.awake(Geo.DOWNTOWN)
+        assertEquals(token, phone.vault.token)
+        assertEquals(emptySet(), empty.keys)
+        // Unlocked, but the same start still sees no settings.
+        phone.vault.broken = false
+        TestPhone(server, clock::now, empty, phone.vault)
+        assertEquals(token, phone.vault.token)
+        phone.restart()
+        assertTrue(phone.crew.joined)
+        assertEquals("Kim", phone.crew.account?.me?.name)
+        // The same on a phone that has no mark, because an older version of the app put the token there.
+        val old = MemoryVault(token, broken = true)
+        TestPhone(server, clock::now, MemorySettings(), old)
+        assertEquals(token, old.token)
+    }
+
+    @Test
     fun aTokenThatIsLostMeansSignedOut() = runTest {
         val phone = phone()
         phone.join()
@@ -166,6 +191,8 @@ class CrewTest {
         assertNull(Arrivals.errand.value)
         Arrivals.notification(PushOpen.WISHES)
         assertEquals(Errand.Wishes, Arrivals.errand.value)
+        Arrivals.notification(PushOpen.CREW)
+        assertEquals(Errand.Crew, Arrivals.errand.value)
         Arrivals.errand.value = null
         assertEquals(emptyList(), server.asked)
     }
@@ -176,6 +203,7 @@ class CrewTest {
         var asked = 0
         override val platform = Platform.Android
         override val device = "Pixel"
+        override val compass = FakeCompass()
         override suspend fun allowsNotifications() = allows
         override suspend fun askForNotifications(): Boolean { asked++; return allows }
         override fun listen() { Arrivals.pushAddress("address") }

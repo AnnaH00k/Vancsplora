@@ -19,6 +19,8 @@ class HouseholdTest {
         assertEquals("kim", both.by)
         // Ticked and unticked: the later one counts.
         assertFalse(Checklists.merged(both, both.copy(done = false, ticked = noon + 3.minutes)).done)
+        // Removed is removed, or a list would come back without its lines.
+        assertTrue(Checklists.merged(milk.copy(text = "", gone = true, written = noon + 1.minutes), corrected).gone)
     }
 
     @Test

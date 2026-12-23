@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="account_title">Your account</string>
+    <string name="account_none">Vancsplora works without one. What an invitation from the family adds is under Crew.</string>
+    <string name="account_to_crew">To your crew</string>
     <string name="crew_title">Your crew</string>
-    <string name="crew_none">Vancsplora works without an account. With an invitation from the family you can use it on several phones with the same trips, plans and logbook, get a message when a wish comes true, and ask the tech alien for new features.</string>
-    <string name="crew_thrown_out">This phone was signed out. Everything you saved is still here.</string>
+    <string name="crew_intro">Where everyone is, and what you share with the people you live with.</string>
+    <string name="crew_none">Vancsplora works without an account. With an invitation from the family you share shopping and to-do lists with the people you live with, find each other on the map if you want to, and use the app on several phones with the same trips, plans and logbook. You get a message when a wish comes true, and can ask the tech alien for new features.</string>
+    <string name="crew_thrown_out">This phone was signed out. Everything you saved is still here. The lists of your household are not on this phone any more.</string>
     <string name="crew_join">Join with an invitation</string>
     <string name="crew_loading">Your account cannot be shown right now.</string>
     <string name="kind_vancouverite">Vancouverite</string>
@@ -27,12 +31,12 @@
     <string name="crew_device_this">This phone</string>
     <string name="crew_device_seen">Last used on %1$s</string>
     <string name="crew_sign_out">Sign out</string>
-    <string name="crew_sign_out_ask">Sign out this phone? Everything saved on it stays here, but it no longer keeps in step with your other phones. To come back you need a new invitation.</string>
-    <string name="crew_sign_out_other">Sign out %1$s? What is saved on it stays there, but it no longer keeps in step.</string>
+    <string name="crew_sign_out_ask">Sign out this phone? What you saved stays on it, but it no longer keeps in step with your other phones. The lists of your household leave this phone, and if it shows where you are, that ends. To come back you need a new invitation.</string>
+    <string name="crew_sign_out_other">Sign out %1$s? What is saved on it stays there, but it no longer keeps in step. The lists of your household leave it, and it no longer shows where you are.</string>
     <string name="crew_download">Download my data</string>
     <string name="crew_delete">Delete my account and data</string>
-    <string name="crew_delete_ask">This deletes from our server, for good: your name, your devices, your saved trips, ideas, plans, lists, likes and logbook, your wishes with the rough area they count from, your feature requests and the address for notifications. All your phones are signed out. Our nightly safety copies are gone after a week.</string>
-    <string name="crew_delete_stays">What is saved on this phone stays on this phone.</string>
+    <string name="crew_delete_ask">This deletes from our server, for good: your name, your devices, your last position, your saved trips, ideas, plans, lists of places, likes and logbook, your wishes with the rough area they count from, your feature requests and the address for notifications. Shopping and to-do lists stay for the people you live with, and are deleted with the last of you. All your phones are signed out. Our nightly safety copies are gone after a week.</string>
+    <string name="crew_delete_stays">What you saved on this phone stays on this phone.</string>
     <string name="crew_delete_yes">Delete it all</string>
     <string name="crew_busy">One moment</string>
 
@@ -54,11 +58,11 @@
     <string name="join_code_wrong">That does not look like an invitation yet. The code has 20 letters and digits.</string>
     <string name="join_name">Your name, as the others see it</string>
     <string name="join_name_missing">Please add a name, so the others know who you are.</string>
-    <string name="join_stores">Our server at home in Germany then keeps your name, your devices and what you save, so all your phones have it. For your wishes it also keeps the rough area you live in, never your address.</string>
+    <string name="join_stores">Our server at home in Germany then keeps your name, your devices, what you save, and the lists you share with the people you live with. For your wishes it also keeps the rough area you live in, never your address. Whether your crew sees where you are is asked next, and it is up to you.</string>
     <string name="join_go">Join</string>
     <string name="join_failed">This invitation does not work. It may have been used already, or be too old. Ask for a new one.</string>
     <string name="join_already">This phone has joined already.</string>
-    <string name="join_back">To your profile</string>
+    <string name="join_back">To your crew</string>
 
     <string name="no_offline">Our server cannot be reached right now. Please try again later.</string>
     <string name="no_signed_out">This phone was signed out. Everything you saved is still here.</string>
@@ -88,11 +92,11 @@
 
     <string name="bell_title">Notifications</string>
     <string name="bell_ask_title">Shall we tell you?</string>
-    <string name="bell_ask">Then your phone can let you know when something new fits a wish, or when there is news about a feature you asked for.</string>
+    <string name="bell_ask">Then your phone can let you know when an alien lands in Vancouver, when something new fits a wish, or when there is news about a feature you asked for.</string>
     <string name="bell_yes">Yes, tell me</string>
     <string name="bell_no">No, thanks</string>
     <string name="bell_off">Off</string>
-    <string name="bell_on">On, for wishes and feature requests</string>
+    <string name="bell_on">On, for landings, wishes and feature requests</string>
     <string name="bell_blocked">Turned off in the settings of your phone</string>
     <string name="bell_impossible">This version of the app cannot receive any yet</string>
     <string name="bell_turn_on">Turn on</string>

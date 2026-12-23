@@ -1,6 +1,7 @@
 package tech.hookin.vancsplora
 
 import kotlinx.coroutines.flow.MutableStateFlow
+import tech.hookin.vancsplora.data.Compass
 import tech.hookin.vancsplora.model.InviteCode
 import tech.hookin.vancsplora.model.Platform
 import tech.hookin.vancsplora.model.PushOpen
@@ -10,6 +11,8 @@ interface Phone {
     val platform: Platform
     /** The model, such as "Pixel 9", to tell one's devices apart. Not the name someone gave it. */
     val device: String
+    /** Where the phone is. The same one for as long as the app runs. */
+    val compass: Compass
 
     /** False when this build of the app was made without the keys for notifications. Then nobody is asked about them. */
     val canNotify: Boolean
@@ -35,6 +38,7 @@ sealed interface Errand {
     data class Join(val code: String) : Errand
     data object Wishes : Errand
     data object Requests : Errand
+    data object Crew : Errand
 }
 
 /** What reaches the app from outside, perhaps before there is a screen to show it on. */
@@ -56,6 +60,7 @@ object Arrivals {
         errand.value = when (open) {
             PushOpen.WISHES -> Errand.Wishes
             PushOpen.REQUESTS -> Errand.Requests
+            PushOpen.CREW -> Errand.Crew
             else -> return
         }
     }

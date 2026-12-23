@@ -40,8 +40,14 @@ class Backups(private val database: Database, dataDir: Path, private val clock: 
         tidy()
         folder.createDirectories()
         val next = folder.resolve("next.db").also { it.deleteIfExists() }
-        database.copyTo(next)
-        Files.move(next, file(night()), ATOMIC_MOVE, REPLACE_EXISTING)
+        try {
+            database.copyTo(next, without = Crew.NOT_IN_COPIES)
+            Files.move(next, file(night()), ATOMIC_MOVE, REPLACE_EXISTING)
+        } finally {
+            next.deleteIfExists()
+            // A change could not empty the log file while it was being copied.
+            database.forget()
+        }
         folder.listDirectoryEntries("vancsplora-*.db").sortedByDescending { it.name }.drop(KEEP).forEach { it.deleteIfExists() }
         log.info("Backup made")
         true
@@ -51,9 +57,21 @@ class Backups(private val database: Database, dataDir: Path, private val clock: 
         false
     }
 
-    /** Removals nobody needs to hear about any more, and invitations that ran out. */
+    /** Removals nobody needs to hear about any more, old places, and invitations that ran out. */
     private suspend fun tidy() = database.write {
-        run("DELETE FROM kept WHERE value IS NULL AND stored < ?", (clock.now() - REMEMBER).toEpochMilliseconds())
+        // Not before every phone that has something has heard of it, or that phone would bring back what was removed.
+        run(
+            """DELETE FROM kept WHERE value IS NULL AND stored < ? AND NOT EXISTS
+                (SELECT 1 FROM device d WHERE d.member = kept.member AND d.synced > 0 AND d.synced < kept.seq)""",
+            (clock.now() - REMEMBER).toEpochMilliseconds(),
+        )
+        run(
+            """DELETE FROM entry WHERE gone = 1 AND stored < ? AND NOT EXISTS
+                (SELECT 1 FROM device d JOIN member m ON m.id = d.member WHERE m.household = entry.household AND d.lists_synced > 0 AND d.lists_synced < entry.seq)""",
+            (clock.now() - REMEMBER).toEpochMilliseconds(),
+        )
+        run("DELETE FROM position WHERE at <= ?", (clock.now() - Crew.KEEP).toEpochMilliseconds())
+        run("DELETE FROM landing WHERE outside IS NULL AND (told IS NULL OR told <= ?)", (clock.now() - Crew.QUIET).toEpochMilliseconds())
         run("DELETE FROM invite WHERE expires <= ?", clock.now().toEpochMilliseconds())
     }
 
@@ -65,7 +83,7 @@ class Backups(private val database: Database, dataDir: Path, private val clock: 
         const val KEEP = 7
         private val QUIET = LocalTime(3, 30)
         private val CHECK = 10.minutes
-        /** A phone that was off for longer may bring something back that was removed. */
+        /** How long a removal is kept at least. */
         private val REMEMBER = 180.days
     }
 }

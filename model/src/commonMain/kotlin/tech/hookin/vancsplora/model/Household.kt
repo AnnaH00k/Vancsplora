@@ -9,8 +9,8 @@ import kotlinx.serialization.Serializable
 @Serializable enum class Showing { Off, About, Exact }
 
 /**
- * What a member decided about showing where they are. Only one phone at a time tells the server: the one that last
- * sent anything but [Showing.Off], or a tablet at home would argue with the phone in the pocket.
+ * What a member decided about showing where they are. Only one phone at a time tells the server, or a tablet at home
+ * would argue with the phone in the pocket: the first one that sends anything but [Showing.Off], until another takes over.
  */
 @Serializable
 data class Sharing(
@@ -18,7 +18,10 @@ data class Sharing(
     val showing: Showing? = null,
     /** Ids of members who do not see it. Everyone else in the crew does, also who joins later. */
     val hiddenFrom: Set<String> = emptySet(),
-    /** Whether the phone that asks is the one that tells. Set by the server. */
+    /**
+     * In an answer: whether the phone that asks is the one that tells. In a request, true takes over from another phone,
+     * and false leaves that as it is.
+     */
     val fromHere: Boolean = false,
 )
 
@@ -57,7 +60,7 @@ data class Entry(
     val made: Instant,
     /** When [text] or [gone] last changed. */
     val written: Instant = made,
-    /** Removed. It has to travel like any other change. The lines of a list that is gone are gone too. */
+    /** Removed, and for good: whatever another phone wrote meanwhile. It travels like any other change. The lines of a list that is gone are gone too. */
     val gone: Boolean = false,
     val done: Boolean = false,
     /** When [done] last changed. */
@@ -73,9 +76,9 @@ data class Entry(
 @Serializable data class ChecklistAnswer(val at: Long, val entries: List<Entry>, val more: Boolean = false, val refused: List<String> = emptyList())
 
 object Checklists {
-    /** One entry from two versions of it: the later text and the later tick. The same whatever the order, on phones and server alike. */
+    /** One entry from two versions of it: the later text and the later tick, and gone when one of them is. The same whatever the order, on phones and server alike. */
     fun merged(a: Entry, b: Entry): Entry {
-        val words = maxOf(a, b, compareBy({ it.written }, { it.gone }, { it.text }, { it.list.orEmpty() }, { it.kind }))
+        val words = maxOf(a, b, compareBy({ it.gone }, { it.written }, { it.text }, { it.list.orEmpty() }, { it.kind }))
         val tick = maxOf(a, b, compareBy({ it.ticked }, { it.done }, { it.by.orEmpty() }))
         return words.copy(made = minOf(a.made, b.made), done = tick.done, ticked = tick.ticked, by = tick.by)
     }

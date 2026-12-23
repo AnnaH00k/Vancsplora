@@ -39,7 +39,7 @@
     <string name="intro_done_eyebrow">Ready</string>
     <string name="intro_done_title">That is all</string>
     <string name="intro_done_body">No account, no tracking. Where you live and the trips you save stay on this device.</string>
-    <string name="intro_done_body_member">No tracking. Where you live stays on this device. What you save is also on our server at home, so all your phones have it.</string>
+    <string name="intro_done_body_member">No tracking. Where you live stays on this device. What you save is also on our server at home, so all your phones have it. Your crew sees where you are only if you want that.</string>
     <string name="intro_done_alien">Something missing? A tech alien builds what the crew asks for. You find it in your profile.</string>
     <string name="intro_done_again">You can take this tour again from your profile.</string>
     <string name="intro_done_streaming">Or first: streaming in Canada, and where HBO shows are</string>

@@ -4,6 +4,7 @@
     <string name="tab_today">Today</string>
     <string name="tab_explore">Explore</string>
     <string name="tab_map">Map</string>
+    <string name="tab_crew">Crew</string>
     <string name="tab_profile">Profile</string>
     <string name="tab_streaming">Streaming</string>
     <string name="tab_trips">Trips</string>
@@ -57,7 +58,7 @@
     <string name="today_stream_open">Find a service</string>
     <string name="today_how_it_works">How Vancsplora works</string>
     <string name="about_line">No account, no tracking. Your home and what you save stay on this device.</string>
-    <string name="about_line_member">No tracking. What you save is on this device and on our server at home, so your phones stay the same. Your address stays on this device.</string>
+    <string name="about_line_member">No tracking. What you save is on this device and on our server at home, so your phones stay the same. Where you are goes to your crew only if you said yes. Your address stays on this device.</string>
     <string name="see_trips">See all trips</string>
     <string name="see_events">See all events</string>
     <string name="see_pools">Find a pool or rink</string>

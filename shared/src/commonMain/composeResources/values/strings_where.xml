@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="where_ask_title">Shall your crew find you on the map?</string>
+    <string name="where_ask">Your friends see roughly where you are, and get a message when an alien lands in Vancouver. Only your crew sees it, we keep only your latest position, and you can stop any time.</string>
+    <string name="where_yes">Yes, show me</string>
+    <string name="where_no">No, thanks</string>
+    <string name="where_ask_map">A drawing of Vancouver with an explorer and an alien on it</string>
+    <string name="where_no_leave">Your phone does not tell Vancsplora where it is, so nothing is shown. That is fine. If you want to change it, allow the location for Vancsplora in the settings of your phone, then come back and tap yes again.</string>
+    <string name="where_settings">Open the phone's settings</string>
+
+    <string name="where_nobody">Nobody sees where you are.</string>
+    <string name="where_show_me">Show me on the map</string>
+    <string name="where_untold">You are no longer shown, and this phone sends nothing. Our server has not heard of it yet, so your crew may still see your last position. It is told as soon as there is a connection. If you close the app before that, open it once when you are online.</string>
+    <string name="where_on">Your crew sees where you are</string>
+    <string name="where_on_about">Roughly, never closer than about 500 metres.</string>
+    <string name="where_on_exact">Exactly.</string>
+    <string name="where_on_exact_rough">You chose exactly, but your phone only tells us roughly.</string>
+    <string name="where_hidden">Not shown to %1$s.</string>
+    <string name="where_blocked">Your phone does not tell Vancsplora where it is at the moment, so nothing new is sent. Your crew sees your last position until you stop.</string>
+    <string name="where_allow">Allow it</string>
+    <string name="where_stop">Stop</string>
+    <string name="where_change">Change</string>
+    <string name="where_elsewhere">Another phone of yours shows where you are now. This one sends nothing.</string>
+    <string name="where_take_over">Show it from this phone</string>
+
+    <string name="where_always_title">Also while the app is closed?</string>
+    <string name="where_always">Right now your crew only sees you move while Vancsplora is open. If you allow it, your phone also tells now and then in between, without using much battery. In your phone's question, choose the answer with "always" or "all the time".</string>
+    <string name="where_always_yes">Allow always</string>
+    <string name="where_always_no">Not now</string>
+    <string name="where_always_on">On, now and then</string>
+    <string name="where_always_off">Off. You are shown while the app is open.</string>
+    <string name="where_always_row">While the app is closed</string>
+
+    <string name="where_title">Where you are</string>
+    <string name="where_how">How closely?</string>
+    <string name="where_off">Off</string>
+    <string name="where_about">About</string>
+    <string name="where_exact">Exact</string>
+    <string name="where_off_note">Nobody sees you, and our server deletes your position.</string>
+    <string name="where_about_note">Roughly: your position is rounded to a square of about 500 metres before it leaves your phone.</string>
+    <string name="where_exact_note">The point where your phone is. Good for finding each other.</string>
+    <string name="where_who">Who sees it?</string>
+    <string name="where_who_note">People who join your crew later see it too.</string>
+    <string name="where_who_none">There is nobody else in your crew yet. People who join later will see it.</string>
+
+    <string name="where_badge">Your crew sees you</string>
+
+    <string name="where_everyone">Who is where</string>
+    <string name="where_none">Nobody shows where they are right now.</string>
+    <string name="where_you">You</string>
+    <string name="where_near">Near %1$s</string>
+    <string name="where_around">Somewhere around %1$s</string>
+    <string name="where_in_town">In Metro Vancouver</string>
+    <string name="where_far">About %1$d km from Vancouver</string>
+    <string name="where_vancouver">Vancouver</string>
+    <string name="where_map">Map of Metro Vancouver.</string>
+    <string name="where_world_map">Map of the world.</string>
+    <string name="where_map_person">%1$s: %2$s, %3$s.</string>
+    <string name="where_label">%1$s, %2$s</string>
+    <string name="ago_now">just now</string>
+    <string name="ago_minutes">%1$d min ago</string>
+    <string name="ago_hours">%1$d h ago</string>
+    <plurals name="ago_days">
+        <item quantity="one">%1$d day ago</item>
+        <item quantity="other">%1$d days ago</item>
+    </plurals>
+</resources>

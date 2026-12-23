@@ -1,5 +1,5 @@
 <resources>
     <string name="app_name">Vancsplora</string>
     <string name="news_channel_id" translatable="false">news</string>
-    <string name="news_channel">Wishes and feature requests</string>
+    <string name="news_channel">Your crew, wishes and feature requests</string>
 </resources>

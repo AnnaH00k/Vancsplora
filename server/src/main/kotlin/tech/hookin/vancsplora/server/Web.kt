@@ -9,6 +9,7 @@ import io.ktor.http.content.TextContent
 import io.ktor.http.withCharset
 import io.ktor.server.application.Application
 import io.ktor.server.application.ApplicationCall
+import io.ktor.server.application.ApplicationStopPreparing
 import io.ktor.server.application.createApplicationPlugin
 import io.ktor.server.application.install
 import io.ktor.server.plugins.BadRequestException
@@ -136,6 +137,7 @@ fun Application.api(
         maxAgeInSeconds = 86_400
     }
     install(ReadOnly) { membersMayWrite = members != null }
+    if (members != null) monitor.subscribe(ApplicationStopPreparing) { members.accounts.live.stop() }
 
     routing {
         rateLimit(EVERYONE) {

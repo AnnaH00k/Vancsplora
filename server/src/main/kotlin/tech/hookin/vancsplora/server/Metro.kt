@@ -76,6 +76,9 @@ class Metro internal constructor(outlines: List<Outline>) {
     internal companion object {
         const val REGION = "Metro Vancouver"
 
+        /** One for everyone who needs it, because it is not small. */
+        val shared: Metro by lazy(::load)
+
         @OptIn(ExperimentalSerializationApi::class)
         fun load(): Metro = Metro(
             checkNotNull(Metro::class.java.getResourceAsStream("/metro.json")) { "metro.json is missing" }

@@ -8,6 +8,9 @@ import com.google.firebase.FirebaseOptions
 import tech.hookin.vancsplora.data.VaultPlace
 
 class VancsploraApp : Application() {
+    /** Not in the activity: the phone may start the app without one, only to ask where it is. */
+    val compass by lazy { AndroidCompass(this) }
+
     override fun onCreate() {
         super.onCreate()
         VaultPlace.context = this

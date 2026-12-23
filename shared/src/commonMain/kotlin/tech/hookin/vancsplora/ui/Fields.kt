@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
@@ -86,9 +87,14 @@ fun DollarField(state: TextFieldState, name: String, hint: String) {
     )
 }
 
-/** Plain text, at most [max] characters. With more than one of [lines] it starts that high and grows a little. */
+/**
+ * Plain text, at most [max] characters. With more than one of [lines] it starts that high and grows a little. With
+ * [onEnter] the enter key does that, and the keyboard stays.
+ */
 @Composable
-fun TextEntry(state: TextFieldState, hint: String, max: Int = 60, modifier: Modifier = Modifier, lines: Int = 1, keyboard: KeyboardOptions = KeyboardOptions.Default) {
+fun TextEntry(
+    state: TextFieldState, hint: String, max: Int = 60, modifier: Modifier = Modifier, lines: Int = 1, keyboard: KeyboardOptions = KeyboardOptions.Default, onEnter: (() -> Unit)? = null,
+) {
     val c = Cozy.colors
     BasicTextField(
         state,
@@ -96,6 +102,7 @@ fun TextEntry(state: TextFieldState, hint: String, max: Int = 60, modifier: Modi
         inputTransformation = remember(max) { InputTransformation.maxLengthTrim(max) },
         lineLimits = if (lines == 1) TextFieldLineLimits.SingleLine else TextFieldLineLimits.MultiLine(lines, lines * 2),
         keyboardOptions = keyboard,
+        onKeyboardAction = onEnter?.let { enter -> KeyboardActionHandler { enter() } },
         textStyle = MaterialTheme.typography.bodyLarge.copy(color = c.ink),
         cursorBrush = SolidColor(c.leather),
         decorator = { field ->

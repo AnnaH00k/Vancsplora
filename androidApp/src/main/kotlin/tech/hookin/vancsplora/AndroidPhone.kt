@@ -25,9 +25,13 @@ class AndroidPhone(private val activity: ComponentActivity) : Phone {
     override val platform = Platform.Android
     override val device: String = Build.MODEL.orEmpty().ifBlank { "Android" }
     override val canNotify = VancsploraApp.canNotify
+    override val compass = (activity.application as VancsploraApp).compass
 
     private var answer: CompletableDeferred<Boolean>? = null
     private val question = activity.registerForActivityResult(ActivityResultContracts.RequestPermission()) { answer?.complete(it) }
+    private val where = activity.registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { compass.answered() }
+    init { compass.question = { where.launch(it) } }
+
     private val file = activity.registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { place ->
         val text = toSave.also { toSave = null }
         if (place != null && text != null) try {

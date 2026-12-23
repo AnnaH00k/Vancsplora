@@ -209,6 +209,12 @@ The status is `Received`, `Approved`, `Building`, `Ready` or `Declined`. Whoever
 
 To have an approved one built, run `tools/alien.sh you@laptop` in the project folder on the **Mac**. It makes a branch, marks the request as being built, and opens Claude Code with it, which asks before it changes anything. Nothing goes online by itself.
 
+### Where people are, and the lists of a household
+
+Nobody's place is stored unless they switch that on in the app, and then only the latest one: exact, or rounded to about half a kilometre before it is written down. It is gone at once when they switch it off or sign out the phone that tells it, and after seven days anyway (at night, and nobody sees it from then on). For visitors from far away the server also remembers since when they have been away from Vancouver, and for three days that their landing was announced. Everyone they are connected to sees the place, except those they hide it from. Backups hold no places. After putting one back, everyone is asked again whether they want to show theirs. Lists and what is on them belong to the household: they stay when one member leaves and go with the last one. A line that is removed loses its text at once; that it was removed is remembered for half a year.
+
+While the app is open it keeps one request to the server open, to hear about changes. Neither Tailscale Funnel nor cloudflared should need a setting for that: both pass such answers on right away, and a sign of life every 20 seconds keeps the line from looking idle. Each lasts at most 30 minutes, then the app opens the next one. If a line breaks, the app asks now and then instead, so nothing is lost, it only takes a little longer.
+
 ### Backups
 
 Every night after 3:30 the server writes a copy of the database to `/var/lib/vancsplora/backups` and keeps the last seven. If the laptop was off, it does so soon after the next start. A failed backup is in the log: `sudo journalctl -u vancsplora | grep -i backup`. The copies are on the same disk, so put one somewhere else now and then:
@@ -283,7 +289,7 @@ The log says `push to Ios and Android`. The keys are read at the start only, so 
 | Cut off the internet at once | `sudo systemctl stop cloudflared`, or with Funnel `sudo tailscale funnel --set-path /vancsplora off` |
 | Logs of the tunnel | `sudo journalctl -u cloudflared -n 50` |
 
-The log has no addresses of visitors in it, and no searched home addresses: the log pattern also removes the query part of any web address, in case a library writes one. Tokens, invitation codes and what members save are not in it either. Keep `%safeMsg` and `%safeEx` if you ever change `logback.xml`. To keep logs small: `sudo journalctl --vacuum-size=200M`.
+The log has no addresses of visitors in it, and no searched home addresses: the log pattern also removes the query part of any web address, in case a library writes one. Tokens, invitation codes, where members are and what they save are not in it either. Keep `%safeMsg` and `%safeEx` if you ever change `logback.xml`. To keep logs small: `sudo journalctl --vacuum-size=200M`.
 
 ## Update
 

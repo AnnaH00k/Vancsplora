@@ -19,6 +19,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         // Before launching ends, or the tap that started the app would be missed.
         UNUserNotificationCenter.current().delegate = self
+        // Only for members who show their crew where they are, also while the app is closed.
+        if launchOptions?[.location] != nil { IosCompassKt.wokenByLocation() }
         return true
     }
 

@@ -7,22 +7,28 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.decodeURLPart
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.createApplicationPlugin
+import io.ktor.server.http.content.suppressCompression
+import io.ktor.server.netty.NettyApplicationCall
 import io.ktor.server.request.httpMethod
 import io.ktor.server.request.path
 import io.ktor.server.request.receiveChannel
 import io.ktor.server.response.header
 import io.ktor.server.response.respond
+import io.ktor.server.response.respondBytesWriter
 import io.ktor.server.response.respondTextWriter
 import io.ktor.server.routing.Route
+import io.ktor.server.routing.RoutingCall
 import io.ktor.server.routing.method
 import io.ktor.server.routing.route
 import io.ktor.utils.io.readBuffer
+import io.ktor.utils.io.writeStringUtf8
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.io.IOException
 import kotlinx.io.readByteArray
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
@@ -34,7 +40,7 @@ import tech.hookin.vancsplora.model.*
 import tech.hookin.vancsplora.model.Kept as Item
 
 /** Everything behind the member routes. */
-class Members(val accounts: Accounts, val keeping: Keeping, val searches: Searches)
+class Members(val accounts: Accounts, val keeping: Keeping, val searches: Searches, val crew: Crew, val lists: HouseholdLists)
 
 /** An answer that is not the one asked for. [message] is shown to people and never holds anything they sent. */
 internal class Refusal(val status: HttpStatusCode, override val message: String, val wait: Duration? = null) : Exception(message)
@@ -152,20 +158,27 @@ internal fun Route.memberRoutes(members: Members, limits: Limits, clock: Clock, 
         // Before the first byte goes out, because after that there is no way to say that something went wrong.
         val account = accounts.account(caller)
         val requests = accounts.requests(caller, own = true)
+        val position = members.crew.own(caller)
         response.header(HttpHeaders.CacheControl, "no-store")
         respondTextWriter(ContentType.Application.Json) {
             write("""{"account":${Api.json.encodeToString(Account.serializer(), account)},"requests":""")
             write(Api.json.encodeToString(ListSerializer(FeatureRequest.serializer()), requests))
-            write(""","made":"${clock.now()}","kept":[""")
+            write(""","made":"${clock.now()}"""")
+            if (position != null) write(""","position":${Api.json.encodeToString(Seen.serializer(), position)}""")
             var first = true
-            members.keeping.export(caller) { items ->
+            fun <T> pieces(type: KSerializer<T>, items: List<T>) {
                 items.forEach { item ->
                     if (!first) write(",")
                     first = false
-                    write(Api.json.encodeToString(Item.serializer(), item))
+                    write(Api.json.encodeToString(type, item))
                 }
                 flush()
             }
+            write(",\"kept\":[")
+            members.keeping.export(caller) { pieces(Item.serializer(), it) }
+            write("],\"lists\":[")
+            first = true
+            members.lists.export(caller) { pieces(Entry.serializer(), it) }
             write("]}")
         }
     }
@@ -201,13 +214,56 @@ internal fun Route.memberRoutes(members: Members, limits: Limits, clock: Clock, 
     member(HttpMethod.Post, MemberApi.SYNC) { caller ->
         val text = text(SYNC_BODY)
         val json = heavy.withLock {
-            val (after, items) = syncRequest(text)
+            val (after, items) = changes(text, "items", Item.serializer())
             val answer = members.keeping.sync(caller, after, items)
             if (items.any { it.kind == KeptKind.Wish }) members.searches.remember(caller.member)
             Api.json.encodeToString(SyncAnswer.serializer(), answer)
         }
         response.header(HttpHeaders.CacheControl, "no-store")
         body(json, HttpStatusCode.OK)
+    }
+
+    member(HttpMethod.Put, MemberApi.SHARING) { caller -> answer(Account.serializer(), members.crew.share(caller, read(Sharing.serializer()))) }
+    member(HttpMethod.Put, MemberApi.POSITION) { caller ->
+        val point = read(Position.serializer()).point
+        // Also false for what is not a number.
+        if (point.lat !in -90.0..90.0 || point.lon !in -180.0..180.0) throw bad("This is not a place on Earth.")
+        if (!members.crew.move(caller, point)) throw Refusal(HttpStatusCode.Conflict, "This phone does not show where you are.")
+        nothing()
+    }
+    member(HttpMethod.Get, MemberApi.CREW) { answer(ListSerializer(Seen.serializer()), members.crew.seen(it)) }
+
+    member(HttpMethod.Post, MemberApi.LISTS) { caller ->
+        val text = text(SYNC_BODY)
+        val json = heavy.withLock {
+            val (after, entries) = changes(text, "entries", Entry.serializer())
+            Api.json.encodeToString(ChecklistAnswer.serializer(), members.lists.sync(caller, after, entries))
+        }
+        response.header(HttpHeaders.CacheControl, "no-store")
+        body(json, HttpStatusCode.OK)
+    }
+
+    member(HttpMethod.Get, MemberApi.LIVE) { caller ->
+        val live = accounts.live
+        val line = live.open(caller.member, caller.device) ?: throw Refusal(HttpStatusCode.ServiceUnavailable, "Too many phones are listening.", 1.minutes)
+        try {
+            // Once more, now that signing out would find the line: it could have happened just before.
+            accounts.read(caller) { }
+            response.header(HttpHeaders.CacheControl, "no-store")
+            // The connection has lost its time limit, so it is not used again.
+            response.header(HttpHeaders.Connection, "close")
+            suppressCompression()
+            mayStayOpen()
+            respondBytesWriter(ContentType.Text.EventStream) {
+                try {
+                    live.talk(line) { writeStringUtf8(it); flush() }
+                } catch (_: IOException) {
+                    // The phone hung up. That is how most lines end.
+                }
+            }
+        } finally {
+            live.end(line)
+        }
     }
 
     member(HttpMethod.Get, MemberApi.REQUESTS) { answer(ListSerializer(FeatureRequest.serializer()), accounts.requests(it)) }
@@ -223,6 +279,15 @@ internal fun Route.memberRoutes(members: Members, limits: Limits, clock: Clock, 
         val status = read(FeatureDecision.serializer()).status
         answer(FeatureRequest.serializer(), accounts.decide(caller, id(), status) ?: throw missing())
     }
+}
+
+/**
+ * A phone that listens sends nothing, and Netty would take it for one that hangs and cut the line in the middle of the
+ * answer. Not in tests, which have no Netty. The name is Ktor's, see NettyChannelInitializer; the test over Netty in ChecklistsTest.kt notices when it changes.
+ */
+private fun ApplicationCall.mayStayOpen() {
+    val pipeline = ((this as? RoutingCall)?.pipelineCall?.engineCall as? NettyApplicationCall)?.context?.pipeline() ?: return
+    if (pipeline.get("readTimeout") != null) pipeline.remove("readTimeout")
 }
 
 private fun bad(message: String) = Refusal(HttpStatusCode.BadRequest, message)
@@ -282,14 +347,14 @@ internal fun isShallow(json: String): Boolean {
     return true
 }
 
-/** Like [SyncRequest], but an item that cannot be read, perhaps from a newer app, does not take the others with it. */
-private fun syncRequest(text: String): Pair<Long, List<Item>> {
+/** A [SyncRequest] or [ChecklistRequest], but an item that cannot be read, perhaps from a newer app, does not take the others with it. */
+private fun <T> changes(text: String, name: String, type: KSerializer<T>): Pair<Long, List<T>> {
     val all = runCatching { Api.json.parseToJsonElement(text) as JsonObject }.getOrNull() ?: throw bad("The request could not be read.")
     val after = all["after"]?.let { runCatching { (it as JsonPrimitive).long }.getOrNull() ?: throw bad("\"after\" must be a number.") } ?: 0
     if (after < 0) throw bad("\"after\" must not be below 0.")
-    val items = all["items"]?.let { it as? JsonArray ?: throw bad("\"items\" must be a list.") }.orEmpty()
+    val items = all[name]?.let { it as? JsonArray ?: throw bad("\"$name\" must be a list.") }.orEmpty()
     if (items.size > MemberApi.SYNC_ITEMS) throw bad("Send at most ${MemberApi.SYNC_ITEMS} items at a time.")
-    return after to items.mapNotNull { runCatching { Api.json.decodeFromJsonElement(Item.serializer(), it) }.getOrNull() }
+    return after to items.mapNotNull { runCatching { Api.json.decodeFromJsonElement(type, it) }.getOrNull() }
 }
 
 // ---- Answering ----

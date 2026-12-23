@@ -3,6 +3,7 @@ package tech.hookin.vancsplora.server
 import io.ktor.server.engine.connector
 import io.ktor.server.engine.embeddedServer
 import io.ktor.server.netty.Netty
+import io.ktor.server.netty.NettyApplicationEngine
 import kotlin.system.exitProcess
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -36,26 +37,12 @@ fun main(args: Array<String>) {
 
     val accounts = Accounts(database)
     val searches = Searches(database, feeds)
-    val members = Members(accounts, Keeping(accounts), searches)
+    val members = Members(accounts, Keeping(accounts), searches, Crew(accounts), HouseholdLists(accounts))
     scope.launch { searches.run(config.eventTimes, feeds::eventsSettled) }
     scope.launch { Outbox(database, senders).run() }
     scope.launch { Backups(database, config.dataDir).run() }
 
-    val server = embeddedServer(Netty, configure = {
-        connector {
-            host = config.host
-            port = config.port
-        }
-        // Small numbers: one laptop, little memory, short requests. Bodies have their own limits, see Members.kt.
-        connectionGroupSize = 1
-        workerGroupSize = 2
-        callGroupSize = 4
-        requestReadTimeoutSeconds = 30
-        responseWriteTimeoutSeconds = 15
-        maxInitialLineLength = 2048
-        maxHeaderSize = 8192
-        maxChunkSize = 8192
-    }) { api(config, feeds, geocoder = geocoder, members = members) }
+    val server = embeddedServer(Netty, configure = { small(config.host, config.port) }) { api(config, feeds, geocoder = geocoder, members = members) }
 
     Runtime.getRuntime().addShutdownHook(Thread {
         server.stop(gracePeriodMillis = 500, timeoutMillis = 3_000)
@@ -65,4 +52,20 @@ fun main(args: Array<String>) {
     })
     log.info("Listening on {}:{}, push to {}", config.host, config.port, senders.keys.joinToString(" and ").ifEmpty { "nobody" })
     server.start(wait = true)
+}
+
+/** Small numbers: one laptop, little memory, short requests. Bodies have their own limits, and so have the lines of [Live], see Members.kt. */
+internal fun NettyApplicationEngine.Configuration.small(host: String, port: Int) {
+    connector {
+        this.host = host
+        this.port = port
+    }
+    connectionGroupSize = 1
+    workerGroupSize = 2
+    callGroupSize = 4
+    requestReadTimeoutSeconds = 30
+    responseWriteTimeoutSeconds = 15
+    maxInitialLineLength = 2048
+    maxHeaderSize = 8192
+    maxChunkSize = 8192
 }

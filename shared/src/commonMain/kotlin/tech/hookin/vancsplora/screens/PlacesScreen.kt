@@ -109,7 +109,7 @@ private class Result(val place: Place, val km: Double?, val status: PlaceStatus?
  * [onChangeHome] opens wherever home is set.
  */
 @Composable
-fun PlacesScreen(live: Live, saved: Saved, onChangeHome: () -> Unit) {
+fun PlacesScreen(live: Live, saved: Saved, onChangeHome: () -> Unit, onCrew: () -> Unit) {
     val query = rememberTextFieldState()
     var kind by rememberSaveable { mutableStateOf<PlaceKind?>(null) }
     var openOnly by rememberSaveable { mutableStateOf(false) }
@@ -204,8 +204,9 @@ fun PlacesScreen(live: Live, saved: Saved, onChangeHome: () -> Unit) {
                 view = view,
                 onView = { glide?.cancel(); view = it },
             )
-            Box(Modifier.windowInsetsPadding(WindowInsets.statusBars.takeIf { !LocalWide.current } ?: WindowInsets(0)).padding(14.dp)) {
+            Column(Modifier.windowInsetsPadding(WindowInsets.statusBars.takeIf { !LocalWide.current } ?: WindowInsets(0)).padding(14.dp)) {
                 SearchField(query, stringResource(Res.string.places_search))
+                LocalMembers.current?.let { WhereBadge(it, onCrew) }
             }
         }
     }

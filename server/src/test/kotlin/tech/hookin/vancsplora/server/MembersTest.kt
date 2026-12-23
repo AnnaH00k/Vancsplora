@@ -63,7 +63,7 @@ class MembersTest {
     private val database = Database.open(folder)
     private val accounts = Accounts(database, clock)
     private val events = SomeEvents()
-    private val members = Members(accounts, Keeping(accounts, clock), Searches(database, events, emptyList(), emptyList(), clock))
+    private val members = Members(accounts, Keeping(accounts, clock), Searches(database, events, emptyList(), emptyList(), clock), Crew(accounts, clock), HouseholdLists(accounts, clock))
 
     @AfterTest
     fun tidy() {
@@ -563,6 +563,9 @@ class MembersTest {
         members.searches.round()
         val request = accounts.ask(caller, "Quokka mode")!!
         accounts.decide(request.id, RequestStatus.Building)
+        members.crew.share(caller, Sharing(Showing.Exact, hiddenFrom = setOf(ben.account.me.id)))
+        members.crew.move(caller, GeoPoint(52.52, 13.405))
+        members.lists.sync(caller, 0, listOf(Entry("l", kind = ChecklistKind.ToDo, text = "Quagga", made = clock.now), Entry("e", "l", text = "Quark", made = clock.now, done = true)))
         // The test only means something if there is something in every table.
         val full = database.tables().associateWith { database.count(it) }
         for (table in full.keys - setOf("state")) assertTrue(full.getValue(table) > (before[table] ?: 0) || table == "household" && full.getValue(table) > 2, "$table $full")
@@ -575,7 +578,7 @@ class MembersTest {
         assertEquals(listOf("Ben"), ask("GET", MemberApi.ME, ada.token).read<Account>().friends.map { it.name })
         // Not even in unused corners of the files.
         val files = folder.toFile().listFiles()!!.filter { it.isFile }.map { it.readBytes().toString(Charsets.ISO_8859_1) }
-        for (word in listOf("Zebulon", "zanzibar", "zebra", "Quokka", caller.member)) assertTrue(files.none { word in it }, word)
+        for (word in listOf("Zebulon", "zanzibar", "zebra", "Quokka", "Quagga", "Quark", caller.member)) assertTrue(files.none { word in it }, word)
 
         // Only the last one to go takes the household along.
         assertEquals(HttpStatusCode.NoContent, ask("DELETE", MemberApi.ME, ada.token).status)

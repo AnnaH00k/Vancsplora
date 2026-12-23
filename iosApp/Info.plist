@@ -19,6 +19,11 @@
 			</array>
 		</dict>
 	</array>
+	<!-- What iOS shows when it asks about the location. That happens only after a yes to the app's own question. -->
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Shows your crew where you are on their map. Only people you are connected to in Vancsplora see it, and you can stop any time.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Also shows your crew where you are while the app is closed, for example when you have just landed in Vancouver. You can stop any time.</string>
 	<!-- Empty unless the app is built with the push entitlement. Then the app does not offer notifications. -->
 	<key>VancsploraPush</key>
 	<string>$(VANCSPLORA_ENTITLEMENTS)</string>
