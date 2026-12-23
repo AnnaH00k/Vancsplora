@@ -165,6 +165,109 @@ other paths on.
 The app's addresses are in `shared/src/commonMain/kotlin/tech/hookin/vancsplora/AppConfig.kt` (`API`, `SITE`). The
 website's page also lists the API in its Content-Security-Policy (`webApp/src/wasmJsMain/resources/index.html`).
 
+## 4. Members
+
+Members are the few people who join with an invitation. The website and everyone else keep using the app without an account.
+
+### First, a short command
+
+The commands below run the server's own program next to the running server, as the service user. **Laptop**, once:
+
+    cat >> ~/.bashrc <<'END'
+    vancsplora() { (cd / && sudo -u vancsplora env DATA_DIR=/var/lib/vancsplora JAVA_OPTS=-Xmx64m /opt/vancsplora/current/bin/server "$@"); }
+    END
+    source ~/.bashrc
+
+### The owner
+
+The owner invites people and decides about feature requests. There is one. **Laptop**
+
+    vancsplora owner "Your Name"
+
+This prints a code. Type it into the app on your phone within 7 days. It works once. The name can be changed in the app later.
+
+### Inviting
+
+The owner makes invitations in the app, one per person. Each is a code that works once and runs out after 7 days. Whoever uses it knows the owner and everyone the owner knows. "Lives with me" puts them in the owner's household. Give the code to that person only: whoever types it first is in.
+
+### A second or a lost phone
+
+    vancsplora device "Name"
+
+This prints a code that signs another phone in as that member. The name typed on that phone is ignored. If two members have the same name, the command shows their ids: use the id instead of the name.
+
+After losing a phone, do this for the new one, then remove the old one from the list of devices in the app. From that moment it gets nothing any more. What was saved on it stays on it.
+
+### Feature requests
+
+| What | Command |
+|---|---|
+| Read them all | `vancsplora requests` |
+| Change one | `vancsplora request ID STATUS` |
+
+The status is `Received`, `Approved`, `Building`, `Ready` or `Declined`. Whoever asked gets a notification. The texts are written by other people: read them, and never paste one into a terminal as a command.
+
+To have an approved one built, run `tools/alien.sh you@laptop` in the project folder on the **Mac**. It makes a branch, marks the request as being built, and opens Claude Code with it, which asks before it changes anything. Nothing goes online by itself.
+
+### Backups
+
+Every night after 3:30 the server writes a copy of the database to `/var/lib/vancsplora/backups` and keeps the last seven. If the laptop was off, it does so soon after the next start. A failed backup is in the log: `sudo journalctl -u vancsplora | grep -i backup`. The copies are on the same disk, so put one somewhere else now and then:
+
+    sudo ls -l /var/lib/vancsplora/backups
+    sudo install -o "$USER" -m 600 /var/lib/vancsplora/backups/vancsplora-DATE.db ~/
+
+They hold names, plans and lists, so treat them like a diary. Someone who deletes their account is gone from the server at once, and from the backups after seven days. Delete copies elsewhere yourself.
+
+To put one back:
+
+    sudo systemctl stop vancsplora
+    sudo mkdir -p /root/vancsplora-before
+    sudo sh -c 'mv /var/lib/vancsplora/vancsplora.db* /root/vancsplora-before/'
+    sudo install -o vancsplora -g vancsplora -m 600 /var/lib/vancsplora/backups/vancsplora-DATE.db /var/lib/vancsplora/vancsplora.db
+    sudo systemctl start vancsplora
+
+Move all of the `vancsplora.db*` files, as above: a leftover `-wal` file would spoil the copy. Phones notice and send what the copy does not have. Phones that joined after the copy was made need a new code, and accounts that were deleted since then are back: delete them again. When all is well: `sudo rm -r /root/vancsplora-before`
+
+### Notifications
+
+Without keys everything works, only no phone rings. You need one key per kind of phone:
+
+- **iPhone**: a paid Apple Developer account. Under Certificates, Identifiers & Profiles, Keys, make a key with "Apple Push Notifications service". Download the `.p8` file (possible only once) and note the key id and your team id.
+- **Android**: in the Firebase console, Project settings, Service accounts, "Generate new private key". This gives a `.json` file.
+
+**These files are passwords. They never go into the project folder, a chat, an e-mail or a cloud folder.** Copy them straight to the laptop. **Mac**
+
+    scp ~/Downloads/AuthKey_ABCDE12345.p8 you@laptop:apns.p8
+    scp ~/Downloads/YOUR-PROJECT.json you@laptop:fcm.json
+
+**Laptop**, only root may read them:
+
+    sudo install -o root -g root -m 600 ~/apns.p8 /etc/vancsplora/apns.p8
+    sudo install -o root -g root -m 600 ~/fcm.json /etc/vancsplora/fcm.json
+    rm ~/apns.p8 ~/fcm.json
+
+The server cannot open that folder. systemd hands it a copy in memory. Tell it so with `sudo systemctl edit vancsplora`, and write between the comment lines (leave out a line whose file you do not have, or the server will not start):
+
+    [Service]
+    LoadCredential=apns.p8:/etc/vancsplora/apns.p8
+    LoadCredential=fcm.json:/etc/vancsplora/fcm.json
+
+Then in `/etc/vancsplora/server.env`:
+
+    APNS_KEY_FILE=/run/credentials/vancsplora.service/apns.p8
+    APNS_KEY_ID=ABCDE12345
+    APNS_TEAM_ID=your team id
+    APNS_TOPIC=the app's bundle id
+    APNS_SANDBOX=false
+    FCM_SERVICE_ACCOUNT_FILE=/run/credentials/vancsplora.service/fcm.json
+
+`APNS_SANDBOX=true` is for an app that was started from Xcode, `false` for TestFlight and the App Store. One server serves only one of the two. Then:
+
+    sudo systemctl restart vancsplora
+    sudo journalctl -u vancsplora -n 20
+
+The log says `push to Ios and Android`. The keys are read at the start only, so restart after changing one. If a key was seen by someone else, revoke it at Apple or Google and make a new one. Delete the downloads on the Mac too.
+
 ## Everyday commands
 
 **Laptop**
@@ -180,7 +283,7 @@ website's page also lists the API in its Content-Security-Policy (`webApp/src/wa
 | Cut off the internet at once | `sudo systemctl stop cloudflared`, or with Funnel `sudo tailscale funnel --set-path /vancsplora off` |
 | Logs of the tunnel | `sudo journalctl -u cloudflared -n 50` |
 
-The log has no addresses of visitors in it, and no searched home addresses: the log pattern also removes the query part of any web address, in case a library writes one. Keep `%safeMsg` and `%safeEx` if you ever change `logback.xml`. To keep logs small: `sudo journalctl --vacuum-size=200M`.
+The log has no addresses of visitors in it, and no searched home addresses: the log pattern also removes the query part of any web address, in case a library writes one. Tokens, invitation codes and what members save are not in it either. Keep `%safeMsg` and `%safeEx` if you ever change `logback.xml`. To keep logs small: `sudo journalctl --vacuum-size=200M`.
 
 ## Update
 
@@ -199,7 +302,7 @@ The log has no addresses of visitors in it, and no searched home addresses: the 
     sudo systemctl restart vancsplora
     sleep 15; curl http://127.0.0.1:8080/v1/health
 
-The saved data stays, so places are there right after the restart.
+The saved data stays, so places are there right after the restart. The database is brought up to date by itself. Update the server before the app: an older server leaves out saved things it does not know yet.
 
 If `deploy/vancsplora.service` changed, copy it again as in step 2 and run `sudo systemctl daemon-reload` before the restart.
 
@@ -211,9 +314,11 @@ If `deploy/vancsplora.service` changed, copy it again as in step 2 and run `sudo
     sudo ln -sfn /opt/vancsplora/releases/NAME-OF-THE-OLDER-ONE /opt/vancsplora/current
     sudo systemctl restart vancsplora
 
-Delete releases you no longer need with `sudo rm -r /opt/vancsplora/releases/NAME`. Keep the last two.
+If the older server says that the database is newer than it knows, go forward again, or put back a backup from before the update (step 4). Delete releases you no longer need with `sudo rm -r /opt/vancsplora/releases/NAME`. Keep the last two.
 
 ## Uninstall
+
+This also deletes all members, everything they saved, and the backups.
 
 **Laptop**
 
@@ -232,6 +337,7 @@ Then delete the tunnel (Zero Trust, Networks) and the `api` DNS record in the Cl
 - **Only places has a problem.** The free map server is sometimes down for hours. The server tries again by itself and shows the last good copy meanwhile.
 - **It stops again and again.** Look at the log. After five failed starts it waits for you: `sudo systemctl reset-failed vancsplora`, then start it.
 - **Not enough memory.** If `free -m` shows little left, remove the desktop: `sudo systemctl set-default multi-user.target` and reboot. The laptop then starts with a plain text screen.
+- **`The database cannot be opened`.** Usually a command was run as another user, so files in `/var/lib/vancsplora` belong to the wrong one. `sudo chown -R vancsplora:vancsplora /var/lib/vancsplora`, then start it again.
 - **You use another port.** Change it in `server.env`, in `SocketBindAllow` in the service file, and in the tunnel's `config.yml`.
 
 ## Rules of the data sources
@@ -243,4 +349,4 @@ Then delete the tunnel (Zero Trust, Networks) and the `api` DNS record in the Cl
 
 ## Docker instead
 
-Only if you already use Docker. Follow step 1, then in the project folder run `./gradlew :server:installDist`, copy `server.env.example` to `deploy/server.env` (`chmod 600`), and in `deploy` run `docker compose up -d --build`. Use this or the systemd service, not both. Docker does not keep the server away from your home network the way the service does, so the service is the safer choice.
+Only if you already use Docker. Follow step 1, then in the project folder run `./gradlew :server:installDist`, copy `server.env.example` to `deploy/server.env` (`chmod 600`), and in `deploy` run `docker compose up -d --build`. The commands for members are then `docker compose exec server sh /app/bin/server owner "Your Name"` and so on. Use this or the systemd service, not both. Docker does not keep the server away from your home network the way the service does, so the service is the safer choice.

@@ -11,14 +11,24 @@ import ch.qos.logback.classic.spi.IThrowableProxy
  */
 private val QUERY = Regex("\\?[^\\s\\])>\"']*=[^\\s\\])>\"']*")
 
-internal fun redact(text: String): String = text.replace(QUERY, "?(removed)")
+/** What someone sent, as the JSON reader quotes it in its errors, up to the end of the message. */
+private val JSON_INPUT = Regex("JSON input: .*(\\R(?!\\s*at ).*)*")
+/** Tokens of ours, of Apple and of Google, whole web tokens, and hashes. */
+private val LONG_SECRET = Regex("[A-Za-z0-9_-]{40,}(\\.[A-Za-z0-9_-]{10,})*")
+/** Invitation codes, typed in groups or not. */
+private val CODE = Regex("\\b[A-Z2-9]{4}(-[A-Z2-9]{4}){4}\\b|\\b[A-Z2-9]{20}\\b")
+/** A point, as "49.265, -123.155" or as fields. */
+private val POINT = Regex("-?\\d{2,3}\\.\\d{2,}[,; ]+(\"?lon\"?[=:])?-?\\d{2,3}\\.\\d{2,}")
 
-/** `%safeMsg` in logback.xml: the message without query strings. */
+internal fun redact(text: String): String =
+    text.replace(QUERY, "?(removed)").replace(JSON_INPUT, "JSON input: (removed)").replace(LONG_SECRET, "(removed)").replace(CODE, "(removed)").replace(POINT, "(removed)")
+
+/** `%safeMsg` in logback.xml: the message without query strings and secrets. */
 class SafeMessage : MessageConverter() {
     override fun convert(event: ILoggingEvent): String = redact(super.convert(event))
 }
 
-/** `%safeEx` in logback.xml: the stack trace without query strings. */
+/** `%safeEx` in logback.xml: the stack trace without query strings and secrets. */
 class SafeThrowable : ThrowableProxyConverter() {
     override fun throwableProxyToString(proxy: IThrowableProxy): String = redact(super.throwableProxyToString(proxy))
 }

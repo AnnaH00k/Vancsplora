@@ -15,10 +15,11 @@ java {
 
 kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
 
-// The app's own content, so the server can hand out newer ideas and trips than an installed app came with.
+// The app's own content, so the server can hand out newer ideas and trips than an installed app came with, and so that
+// saved searches find here what they find on the phone (events.json and neighbourhoods.json).
 tasks.processResources {
     from(rootProject.file("shared/src/commonMain/composeResources/files/content/en")) {
-        include("catalogue.json", "ideas.json", "trips.json")
+        include("catalogue.json", "ideas.json", "trips.json", "events.json", "neighbourhoods.json")
         into("content")
     }
 }
@@ -35,6 +36,7 @@ dependencies {
     implementation(libs.ktor.client.core)
     implementation(libs.ktor.client.cio)
     implementation(libs.logback.classic)
+    implementation(libs.sqlite.jdbc)
     testImplementation(libs.kotlin.test)
     testImplementation(libs.ktor.server.test.host)
     testImplementation(libs.ktor.client.mock)

@@ -1,0 +1,212 @@
+package tech.hookin.vancsplora.server
+
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.atStartOfDayIn
+import tech.hookin.vancsplora.model.*
+
+/** Who is asking, known from the token. */
+class Caller(val member: String, val device: String, val owner: Boolean)
+
+/** This device was removed between two steps of one request. */
+class SignedOut : Exception("Signed out")
+
+/** Members, their phones, invitations and feature requests. Every question is limited to the [Caller]. */
+class Accounts(private val database: Database, private val clock: Clock = Clock.System) {
+    private fun now() = clock.now().toEpochMilliseconds()
+
+    /** Work in the name of [caller], who may have been removed since the token was checked. */
+    suspend fun <T> write(caller: Caller, work: Tx.() -> T): T = database.write { check(caller); work() }
+    suspend fun <T> read(caller: Caller, work: Tx.() -> T): T = database.read { check(caller); work() }
+
+    private fun Tx.check(caller: Caller) {
+        one("SELECT 1 FROM device WHERE id = ? AND member = ?", caller.device, caller.member) { } ?: throw SignedOut()
+    }
+
+    /** Null for a token that nobody has. Notes the day, once a day. */
+    suspend fun caller(token: String): Caller? {
+        val today = clock.today().toEpochDays()
+        val (caller, seen) = database.read {
+            one("SELECT m.id, d.id, m.owner, d.seen FROM device d JOIN member m ON m.id = d.member WHERE d.token = ?", Secrets.hash(token)) {
+                Caller(it.text(0), it.text(1), it.flag(2)) to it.long(3)
+            }
+        } ?: return null
+        if (seen != today) database.write { run("UPDATE device SET seen = ? WHERE id = ?", today, caller.device) }
+        return caller
+    }
+
+    // ---- Coming and going ----
+
+    /**
+     * Null when the code is wrong, used or too old. All three take the same way through here: an attempt to take the
+     * code away that finds nothing. Because the code goes in that one step, two phones can never both use it.
+     */
+    suspend fun join(code: String, name: String, platform: Platform, device: String): Session? {
+        val hash = Secrets.hash(InviteCode.read(code).orEmpty())
+        val token = Secrets.token()
+        return database.write {
+            val invite = one("DELETE FROM invite WHERE code = ? AND expires > ? RETURNING inviter, existing, kind, household", hash, now()) {
+                TakenInvite(it.text(0), it.textOrNull(1), it.text(2), it.flag(3))
+            } ?: return@write null
+            val member = invite.existing ?: newMember(name, invite.kind, if (invite.household) householdOf(invite.inviter) else null).also { connect(it, invite.inviter) }
+            val id = Secrets.id()
+            run(
+                "INSERT INTO device (id, member, name, platform, token, seen, made) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                id, member, device, platform, Secrets.hash(token), clock.today().toEpochDays(), now(),
+            )
+            Session(token, account(member, id))
+        }
+    }
+
+    private class TakenInvite(val inviter: String, val existing: String?, val kind: String, val household: Boolean)
+
+    private fun Tx.householdOf(member: String): String = one("SELECT household FROM member WHERE id = ?", member) { it.text(0) }!!
+
+    private fun Tx.newMember(name: String, kind: String, household: String?, owner: Boolean = false): String {
+        val home = household ?: Secrets.id().also { run("INSERT INTO household (id) VALUES (?)", it) }
+        val id = Secrets.id()
+        run("INSERT INTO member (id, household, name, kind, owner, made) VALUES (?, ?, ?, ?, ?, ?)", id, home, name, kind, owner, now())
+        return id
+    }
+
+    /** With [inviter] and everyone they are connected to. */
+    private fun Tx.connect(member: String, inviter: String) {
+        val others = all("SELECT CASE a WHEN ?1 THEN b ELSE a END FROM connection WHERE a = ?1 OR b = ?1", inviter) { it.text(0) } + inviter
+        others.forEach { connectPair(member, it) }
+    }
+
+    private fun Tx.connectPair(one: String, other: String) {
+        if (one != other) run("INSERT OR IGNORE INTO connection (a, b) VALUES (?, ?)", minOf(one, other), maxOf(one, other))
+    }
+
+    /** Null when there are too many open ones. */
+    suspend fun invite(caller: Caller, asked: InviteRequest): Invite? = write(caller) {
+        run("DELETE FROM invite WHERE expires <= ?", now())
+        if (one("SELECT COUNT(*) FROM invite WHERE inviter = ?", caller.member) { it.int(0) }!! >= MOST_INVITES) return@write null
+        val (code, expires) = newCode(caller.member, null, asked.kind, asked.household)
+        Invite(code, asked.kind, asked.household, expires)
+    }
+
+    private fun Tx.newCode(inviter: String, existing: String?, kind: MemberKind, household: Boolean): Pair<String, Instant> {
+        val code = Secrets.code()
+        val expires = Instant.fromEpochMilliseconds(now()) + VALID
+        run(
+            "INSERT INTO invite (code, inviter, existing, kind, household, expires) VALUES (?, ?, ?, ?, ?, ?)",
+            Secrets.hash(code), inviter, existing, kind, household, expires.toEpochMilliseconds(),
+        )
+        return code to expires
+    }
+
+    /** The first member, with a code for their first phone. Null when there is an owner already. */
+    suspend fun makeOwner(name: String): Pair<String, Instant>? = database.write {
+        if (one("SELECT 1 FROM member WHERE owner = 1") { } != null) return@write null
+        val owner = newMember(name, MemberKind.Vancouverite.name, household = null, owner = true)
+        // Only when an earlier owner has left: the new one invites for everybody, so knows everybody.
+        all("SELECT id FROM member") { it.text(0) }.forEach { connectPair(owner, it) }
+        newCode(owner, owner, MemberKind.Vancouverite, household = true)
+    }
+
+    /** Id, name and kind of everyone called [name], or of the one with that id. */
+    suspend fun named(name: String): List<Member> = database.read { all("SELECT id, name, kind FROM member WHERE name = ?1 OR id = ?1 ORDER BY made", name, read = ::member) }
+
+    /** A code that signs another phone in as [member]. */
+    suspend fun newDevice(member: Member): Pair<String, Instant> = database.write { newCode(member.id, member.id, member.kind, household = true) }
+
+    // ---- Me ----
+
+    suspend fun account(caller: Caller): Account = read(caller) { account(caller.member, caller.device) }
+
+    private fun Tx.account(member: String, device: String): Account {
+        val connected = "SELECT CASE a WHEN ?1 THEN b ELSE a END FROM connection WHERE a = ?1 OR b = ?1"
+        val home = "(SELECT household FROM member WHERE id = ?1)"
+        return one("SELECT id, name, kind, owner, start_lat, start_lon FROM member WHERE id = ?", member) { row ->
+            Account(
+                me = member(row), owner = row.flag(3),
+                household = all("SELECT id, name, kind FROM member WHERE household = $home AND id <> ?1 ORDER BY name, id", member, read = ::member),
+                friends = all("SELECT id, name, kind FROM member WHERE id IN ($connected) AND household <> $home ORDER BY name, id", member, read = ::member),
+                devices = all("SELECT id, name, platform, seen FROM device WHERE member = ? ORDER BY made, id", member) {
+                    Device(it.text(0), it.text(1), Platform.valueOf(it.text(2)), it.text(0) == device, LocalDate.fromEpochDays(it.int(3)).atStartOfDayIn(VANCOUVER))
+                },
+                start = row.doubleOrNull(4)?.let { lat -> row.doubleOrNull(5)?.let { lon -> GeoPoint(lat, lon) } },
+            )
+        }!!
+    }
+
+    private fun member(row: Row) = Member(row.text(0), row.text(1), MemberKind.valueOf(row.text(2)))
+
+    suspend fun update(caller: Caller, details: MyDetails): Account = write(caller) {
+        run(
+            "UPDATE member SET name = ?, kind = ?, start_lat = ?, start_lon = ? WHERE id = ?",
+            details.name, details.kind, details.start?.lat, details.start?.lon, caller.member,
+        )
+        account(caller.member, caller.device)
+    }
+
+    /** The database takes everything that belongs to the member along, and the household when nobody is left in it. */
+    suspend fun delete(caller: Caller) {
+        write(caller) { run("DELETE FROM member WHERE id = ?", caller.member) }
+        database.forget()
+    }
+
+    /** False when the caller has no such phone. */
+    suspend fun removeDevice(caller: Caller, id: String): Boolean = write(caller) { run("DELETE FROM device WHERE id = ? AND member = ?", id, caller.member) > 0 }
+
+    /** [token] null switches push off. A phone that changed hands gets messages only for whoever uses it now. */
+    suspend fun push(caller: Caller, token: String?) = write(caller) {
+        if (token != null) run("UPDATE device SET push = NULL WHERE push = ? AND id <> ?", token, caller.device)
+        else run("DELETE FROM push_outbox WHERE device = ?", caller.device)
+        run("UPDATE device SET push = ? WHERE id = ?", token, caller.device)
+        Unit
+    }
+
+    suspend fun platform(caller: Caller): Platform = read(caller) { one("SELECT platform FROM device WHERE id = ?", caller.device) { Platform.valueOf(it.text(0)) }!! }
+
+    // ---- Feature requests ----
+
+    private val requests = "SELECT r.id, r.text, r.status, r.made, r.changed, m.id, m.name, m.kind FROM feature_request r JOIN member m ON m.id = r.member"
+
+    private fun request(row: Row) = FeatureRequest(
+        row.text(0), row.text(1), RequestStatus.valueOf(row.text(2)), Member(row.text(5), row.text(6), MemberKind.valueOf(row.text(7))),
+        Instant.fromEpochMilliseconds(row.long(3)), Instant.fromEpochMilliseconds(row.long(4)),
+    )
+
+    /** One's own, and for the owner everyone's unless [own]. */
+    suspend fun requests(caller: Caller, own: Boolean = false): List<FeatureRequest> = read(caller) {
+        all("$requests WHERE r.member = ? OR ? ORDER BY r.made DESC, r.id", caller.member, caller.owner && !own, read = ::request)
+    }
+
+    /** For the command line, which only someone with access to the laptop can use. */
+    suspend fun allRequests(): List<FeatureRequest> = database.read { all("$requests ORDER BY r.made DESC, r.id", read = ::request) }
+
+    /** Null when the caller sent [MOST_REQUESTS] within a day. */
+    suspend fun ask(caller: Caller, text: String): FeatureRequest? = write(caller) {
+        val now = now()
+        val lately = one("SELECT COUNT(*) FROM feature_request WHERE member = ? AND made > ?", caller.member, now - 1.days.inWholeMilliseconds) { it.int(0) }!!
+        if (lately >= MOST_REQUESTS) return@write null
+        val id = Secrets.id()
+        run("INSERT INTO feature_request (id, member, text, status, made, changed) VALUES (?, ?, ?, ?, ?, ?)", id, caller.member, text, RequestStatus.Received, now, now)
+        one("SELECT id FROM member WHERE owner = 1") { it.text(0) }?.takeIf { it != caller.member }
+            ?.let { tell(it, "There is a new feature request.", PushOpen.REQUESTS, now) }
+        one("$requests WHERE r.id = ?", id, read = ::request)
+    }
+
+    suspend fun decide(caller: Caller, id: String, status: RequestStatus): FeatureRequest? = write(caller) { decide(id, status, by = caller.member) }
+    suspend fun decide(id: String, status: RequestStatus): FeatureRequest? = database.write { decide(id, status, by = null) }
+
+    /** Null when there is no such request. Its author hears about it, unless they decided it themselves. */
+    private fun Tx.decide(id: String, status: RequestStatus, by: String?): FeatureRequest? {
+        val now = now()
+        val changed = run("UPDATE feature_request SET status = ?1, changed = ?2 WHERE id = ?3 AND status <> ?1", status, now, id) > 0
+        val request = one("$requests WHERE r.id = ?", id, read = ::request) ?: return null
+        if (changed && request.by.id != by) tell(request.by.id, "There is news about a feature you asked for.", PushOpen.REQUESTS, now)
+        return request
+    }
+
+    companion object {
+        val VALID = 7.days
+        const val MOST_INVITES = 20
+        const val MOST_REQUESTS = 20
+    }
+}

@@ -8,14 +8,24 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.slf4j.LoggerFactory
 
-fun main() {
+/** Without arguments this is the server, otherwise one of the commands in [command]. */
+fun main(args: Array<String>) {
+    if (args.isNotEmpty()) exitProcess(runBlocking { command(args.toList(), System.getenv(), System.out) })
     val log = LoggerFactory.getLogger("vancsplora")
-    val config = try {
-        Config.from(System.getenv())
+    val (config, senders) = try {
+        Config.from(System.getenv()).let { it to senders(it) }
     } catch (e: IllegalArgumentException) {
         log.error("Check the settings: {}", e.message)
+        exitProcess(2)
+    }
+    val database = try {
+        Database.open(config.dataDir)
+    } catch (e: Exception) {
+        log.error("The database cannot be opened: {}", if (e is NewerDatabase) e.message else e.javaClass.simpleName)
         exitProcess(2)
     }
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -24,12 +34,19 @@ fun main() {
     val feeds = Feeds(config, outbound).also { it.start(scope) }
     val geocoder = config.geocoder?.let { Geocoder(outbound, config) }
 
+    val accounts = Accounts(database)
+    val searches = Searches(database, feeds)
+    val members = Members(accounts, Keeping(accounts), searches)
+    scope.launch { searches.run(config.eventTimes, feeds::eventsSettled) }
+    scope.launch { Outbox(database, senders).run() }
+    scope.launch { Backups(database, config.dataDir).run() }
+
     val server = embeddedServer(Netty, configure = {
         connector {
             host = config.host
             port = config.port
         }
-        // Small numbers: one laptop, little memory, nothing but short GET requests.
+        // Small numbers: one laptop, little memory, short requests. Bodies have their own limits, see Members.kt.
         connectionGroupSize = 1
         workerGroupSize = 2
         callGroupSize = 4
@@ -38,13 +55,14 @@ fun main() {
         maxInitialLineLength = 2048
         maxHeaderSize = 8192
         maxChunkSize = 8192
-    }) { api(config, feeds, geocoder = geocoder) }
+    }) { api(config, feeds, geocoder = geocoder, members = members) }
 
     Runtime.getRuntime().addShutdownHook(Thread {
         server.stop(gracePeriodMillis = 500, timeoutMillis = 3_000)
         scope.cancel()
         outbound.close()
+        database.close()
     })
-    log.info("Listening on {}:{}", config.host, config.port)
+    log.info("Listening on {}:{}, push to {}", config.host, config.port, senders.keys.joinToString(" and ").ifEmpty { "nobody" })
     server.start(wait = true)
 }

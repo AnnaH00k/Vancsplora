@@ -1,0 +1,71 @@
+package tech.hookin.vancsplora.server
+
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.StandardCopyOption.ATOMIC_MOVE
+import java.nio.file.StandardCopyOption.REPLACE_EXISTING
+import kotlin.io.path.createDirectories
+import kotlin.io.path.deleteIfExists
+import kotlin.io.path.exists
+import kotlin.io.path.listDirectoryEntries
+import kotlin.io.path.name
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.minutes
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.minus
+import kotlinx.datetime.toLocalDateTime
+import org.slf4j.LoggerFactory
+
+/** One copy of the database per night, the last [KEEP] of them, and what has to be cleared away regularly. */
+class Backups(private val database: Database, dataDir: Path, private val clock: Clock = Clock.System) {
+    private val log = LoggerFactory.getLogger("vancsplora.backup")
+    private val folder = dataDir.resolve("backups")
+
+    /** Runs until cancelled. A night that was missed, because the laptop was off, is made up for soon after the start. */
+    suspend fun run() {
+        while (true) {
+            delay(CHECK)
+            if (!file(night()).exists()) makeOne()
+        }
+    }
+
+    /** False when it failed. That is logged and never stops the server. */
+    suspend fun makeOne(): Boolean = try {
+        tidy()
+        folder.createDirectories()
+        val next = folder.resolve("next.db").also { it.deleteIfExists() }
+        database.copyTo(next)
+        Files.move(next, file(night()), ATOMIC_MOVE, REPLACE_EXISTING)
+        folder.listDirectoryEntries("vancsplora-*.db").sortedByDescending { it.name }.drop(KEEP).forEach { it.deleteIfExists() }
+        log.info("Backup made")
+        true
+    } catch (e: Exception) {
+        currentCoroutineContext().ensureActive()
+        log.error("The backup failed ({})", e.javaClass.simpleName)
+        false
+    }
+
+    /** Removals nobody needs to hear about any more, and invitations that ran out. */
+    private suspend fun tidy() = database.write {
+        run("DELETE FROM kept WHERE value IS NULL AND stored < ?", (clock.now() - REMEMBER).toEpochMilliseconds())
+        run("DELETE FROM invite WHERE expires <= ?", clock.now().toEpochMilliseconds())
+    }
+
+    /** The day of the last quiet hour that has begun. */
+    private fun night(): LocalDate = clock.now().toLocalDateTime(VANCOUVER).let { if (it.time >= QUIET) it.date else it.date.minus(1, DateTimeUnit.DAY) }
+    private fun file(night: LocalDate) = folder.resolve("vancsplora-$night.db")
+
+    companion object {
+        const val KEEP = 7
+        private val QUIET = LocalTime(3, 30)
+        private val CHECK = 10.minutes
+        /** A phone that was off for longer may bring something back that was removed. */
+        private val REMEMBER = 180.days
+    }
+}

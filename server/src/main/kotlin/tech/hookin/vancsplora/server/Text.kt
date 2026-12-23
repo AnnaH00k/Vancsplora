@@ -33,3 +33,21 @@ internal fun canonicalAddress(text: String): String? =
     if (IPV4.matches(text) || (':' in text && IPV6.matches(text))) {
         runCatching { InetAddress.getByName(text).hostAddress }.getOrNull()
     } else null
+
+private val HIDDEN = setOf(
+    CharCategory.CONTROL, CharCategory.LINE_SEPARATOR, CharCategory.PARAGRAPH_SEPARATOR, CharCategory.SURROGATE, CharCategory.PRIVATE_USE,
+)
+/** Turn the direction of writing around, so that a text shows something else than it says. */
+private val TURNING = ('\u202A'..'\u202E') + ('\u2066'..'\u2069')
+
+private fun mayHide(text: String, at: Int): Boolean {
+    val c = text[at]
+    val pair = c.isHighSurrogate() && text.getOrNull(at + 1)?.isLowSurrogate() == true || c.isLowSurrogate() && at > 0 && text[at - 1].isHighSurrogate()
+    return !pair && (c.category in HIDDEN || c in TURNING)
+}
+
+/** True without control characters, tricks with the direction of writing and broken characters. Emoji are fine. */
+internal fun isPlain(text: String): Boolean = text.indices.none { mayHide(text, it) }
+
+/** Someone else's text on one line of a terminal, where control characters could do more than show. */
+internal fun forTerminal(text: String): String = text.indices.joinToString("") { if (mayHide(text, it)) " " else "${text[it]}" }.replace(SPACES, " ").trim()

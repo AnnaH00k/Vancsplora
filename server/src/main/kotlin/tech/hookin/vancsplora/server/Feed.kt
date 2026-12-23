@@ -69,6 +69,8 @@ class Feed<T>(
 
     @Volatile private var kept: Kept<T>? = null
     @Volatile private var problem: String? = null
+    /** When the last attempt ended, good or bad. */
+    @Volatile private var tried: Instant? = null
 
     /** The last good result, unless it is too old to show. */
     fun current(): Kept<T>? = kept?.takeIf { age(it) <= keepFor }
@@ -80,6 +82,9 @@ class Feed<T>(
 
     /** True when switched off, or when there is data that is not much older than it should be. */
     fun healthy(): Boolean = off != null || current()?.let { age(it) <= every * 3 } == true
+
+    /** Whether it has answered or failed since [moment], so that waiting any longer for it is no use. */
+    fun settled(moment: Instant): Boolean = off != null || listOfNotNull(tried, kept?.at).any { it >= moment }
 
     /** Runs until cancelled. */
     suspend fun run() {
@@ -122,6 +127,8 @@ class Feed<T>(
         // Only our own words and the kind of error. Messages from libraries can hold the address, and with it the key.
         log.warn("Refresh failed: {} ({})", problem, e.javaClass.simpleName)
         false
+    } finally {
+        tried = clock.now()
     }
 
     /** Puts the saved copy back after a restart. */

@@ -121,10 +121,19 @@ object PushOpen {
 /** [after] is [SyncAnswer.at] of the last answer, 0 the first time. */
 @Serializable data class SyncRequest(val after: Long = 0, val items: List<Kept> = emptyList())
 
-/** What changed since [SyncRequest.after], also through the request itself. Ask again from [at] while there is [more]. */
-@Serializable data class SyncAnswer(val at: Long, val items: List<Kept>, val more: Boolean = false)
+/**
+ * What changed since [SyncRequest.after], also through the request itself. Ask again from [at] while there is [more].
+ *
+ * An [at] below [SyncRequest.after] means that the server went back to an older copy of its database. Then it took in
+ * nothing of this request: read everything from 0, and send what it does not have.
+ */
+@Serializable data class SyncAnswer(
+    val at: Long, val items: List<Kept>, val more: Boolean = false,
+    /** Sent, but not kept: there is no room left ([MemberApi.MAX_KEPT]), or it is nothing the server can read. */
+    val refused: List<KeptKey> = emptyList(),
+)
 
-data class KeptKey(val kind: KeptKind, val id: String)
+@Serializable data class KeptKey(val kind: KeptKind, val id: String)
 val Kept.key get() = KeptKey(kind, id)
 
 object Sync {

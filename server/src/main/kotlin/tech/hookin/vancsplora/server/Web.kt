@@ -56,8 +56,14 @@ interface Data {
 /**
  * How many requests one visitor, and everyone together, may make in a minute, and how many address searches one
  * visitor may make in ten minutes. Saving a home address takes one or two.
+ *
+ * For members: attempts to join in ten minutes, for one visitor and for all, wrong tokens in ten minutes from one
+ * visitor, and requests of one member in a minute.
  */
-class Limits(val perClient: Int = 120, val total: Int = 3_000, val geocode: Int = 10)
+class Limits(
+    val perClient: Int = 120, val total: Int = 3_000, val geocode: Int = 10,
+    val joins: Int = 5, val allJoins: Int = 50, val wrongTokens: Int = 30, val perMember: Int = 120,
+)
 
 private class BadInput(override val message: String) : Exception(message)
 
@@ -73,6 +79,8 @@ fun Application.api(
     clock: Clock = Clock.System,
     /** Null when address search is off. */
     geocoder: Geocoder? = null,
+    /** Null leaves only the public API. */
+    members: Members? = null,
     /** The address of whoever is at the other end of the connection. Tests replace it. */
     peer: (ApplicationCall) -> String = { it.request.local.remoteAddress },
 ) {
@@ -87,6 +95,14 @@ fun Application.api(
     install(Compression) { gzip { minimumSize(1024) } }
     install(StatusPages) {
         exception<BadInput> { call, e -> call.problem(HttpStatusCode.BadRequest, e.message) }
+        exception<Refusal> { call, e ->
+            e.wait?.let { call.response.header(HttpHeaders.RetryAfter, "${it.inWholeSeconds + 1}") }
+            call.problem(e.status, e.message)
+        }
+        exception<SignedOut> { call, _ ->
+            call.response.header(HttpHeaders.WWWAuthenticate, "Bearer")
+            call.problem(HttpStatusCode.Unauthorized, "This phone is signed out.")
+        }
         exception<BadRequestException> { call, _ -> call.problem(HttpStatusCode.BadRequest, "The request could not be read.") }
         exception<Throwable> { call, e ->
             log.error("A request failed", e)
@@ -112,13 +128,14 @@ fun Application.api(
             requestKey { clientKey(peer(it), it.request.headers[config.clientHeader], config.trustedProxies, config.clientHeaderIsList) }
         }
     }
+    if (members != null) install(NoWebPages)
     install(CORS) {
         allowHost(config.domain, schemes = listOf("https"), subDomains = listOf("www"))
         config.allowedOrigins.forEach { allowHost(it, schemes = listOf("https")) }
         if (config.development) DEVELOPMENT_HOSTS.forEach { allowHost(it, schemes = listOf("http")) }
         maxAgeInSeconds = 86_400
     }
-    install(ReadOnly)
+    install(ReadOnly) { membersMayWrite = members != null }
 
     routing {
         rateLimit(EVERYONE) {
@@ -171,6 +188,9 @@ fun Application.api(
                 call.send(ListSerializer(SurfReport.serializer()), data.surf() ?: return@read call.notYet(), 10.minutes)
             }
             read(Api.HEALTH) { call.send(Health.serializer(), data.health(), Duration.ZERO) }
+            if (members != null) memberRoutes(members, limits, clock) {
+                clientKey(peer(it), it.request.headers[config.clientHeader], config.trustedProxies, config.clientHeaderIsList)
+            }
         }
     }
 }
@@ -184,9 +204,16 @@ private val NEAR_LON = -125.0..-121.0
 private val NUMBER = Regex("-?\\d{1,3}(\\.\\d{1,10})?")
 private val DEVELOPMENT_HOSTS = listOf("localhost:8765", "localhost:8081")
 
-/** Only GET and HEAD, and no bodies. CORS has already answered the browser's own OPTIONS questions. */
-private val ReadOnly = createApplicationPlugin("ReadOnly") {
+private class ReadOnlyConfig { var membersMayWrite = false }
+
+/**
+ * Only GET and HEAD, and no bodies, except on the paths for members, which look after themselves. CORS has already
+ * answered the browser's own OPTIONS questions.
+ */
+private val ReadOnly = createApplicationPlugin("ReadOnly", ::ReadOnlyConfig) {
+    val membersMayWrite = pluginConfig.membersMayWrite
     onCall { call ->
+        if (membersMayWrite && mayWrite(call)) return@onCall
         val headers = call.request.headers
         val length = headers[HttpHeaders.ContentLength]
         if (call.request.httpMethod != HttpMethod.Get && call.request.httpMethod != HttpMethod.Head) {
@@ -238,15 +265,16 @@ private fun RoutingContext.point(name: String): GeoPoint? = text(name, 40)?.let 
     val parts = value.split(',').map { it.trim() }
     val lat = parts.getOrNull(0)?.takeIf(NUMBER::matches)?.toDoubleOrNull()
     val lon = parts.getOrNull(1)?.takeIf(NUMBER::matches)?.toDoubleOrNull()
-    if (parts.size != 2 || lat == null || lon == null || lat !in NEAR_LAT || lon !in NEAR_LON) {
-        throw BadInput("\"$name\" must be a point in Metro Vancouver such as 49.27,-123.12.")
-    }
-    Api.snap(GeoPoint(lat, lon))
+    val point = if (parts.size == 2 && lat != null && lon != null) GeoPoint(lat, lon) else null
+    if (point == null || !isNear(point)) throw BadInput("\"$name\" must be a point in Metro Vancouver such as 49.27,-123.12.")
+    Api.snap(point)
 }
+
+internal fun isNear(point: GeoPoint): Boolean = point.lat in NEAR_LAT && point.lon in NEAR_LON
 
 // ---- Answering ----
 
-private suspend fun <T> ApplicationCall.send(type: KSerializer<T>, value: T, keep: Duration, shared: Boolean = true) {
+internal suspend fun <T> ApplicationCall.send(type: KSerializer<T>, value: T, keep: Duration, shared: Boolean = true) {
     val who = if (shared) "public" else "private"
     response.header(HttpHeaders.CacheControl, if (keep > Duration.ZERO) "$who, max-age=${keep.inWholeSeconds}" else "no-store")
     body(Api.json.encodeToString(type, value), HttpStatusCode.OK)
@@ -257,13 +285,13 @@ private suspend fun ApplicationCall.notYet() {
     problem(HttpStatusCode.ServiceUnavailable, "This is not ready yet. Try again in a minute.")
 }
 
-private suspend fun ApplicationCall.problem(code: HttpStatusCode, message: String) {
+internal suspend fun ApplicationCall.problem(code: HttpStatusCode, message: String) {
     response.headers.append(HttpHeaders.CacheControl, "no-store", safeOnly = false)
     body(Api.json.encodeToString(ApiError.serializer(), ApiError(message)), code)
 }
 
 /** HEAD gets the same headers as GET, and nothing after them. */
-private suspend fun ApplicationCall.body(json: String, code: HttpStatusCode) {
+internal suspend fun ApplicationCall.body(json: String, code: HttpStatusCode) {
     if (request.httpMethod != HttpMethod.Head) return respond(TextContent(json, JSON, code))
     respond(object : OutgoingContent.NoContent() {
         override val contentType = JSON

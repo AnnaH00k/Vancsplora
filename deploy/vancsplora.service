@@ -21,7 +21,9 @@ RestartSec=30
 SuccessExitStatus=143
 TimeoutStopSec=15
 
-# Makes /var/lib/vancsplora, the only folder the server can write to.
+# Makes /var/lib/vancsplora, the only folder the server can write to. It holds the database, its backups, and in "native"
+# the SQLite library that the server unpacks and loads at each start, so this folder must not be mounted "noexec".
+# Keys for notifications: see "Notifications" in README.md. They come in with LoadCredential, in a file of their own.
 StateDirectory=vancsplora
 StateDirectoryMode=0700
 UMask=0077

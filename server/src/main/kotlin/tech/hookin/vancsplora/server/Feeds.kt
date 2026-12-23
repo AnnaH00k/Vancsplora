@@ -63,6 +63,9 @@ class Feeds(config: Config, out: Outbound, clock: Clock = Clock.System) : Data {
 
     fun start(scope: CoroutineScope) = (core + sites).forEach { feed -> scope.launch { feed.run() } }
 
+    /** Whether every source of events has answered or failed since [moment]. */
+    fun eventsSettled(moment: Instant): Boolean = (listOf(events) + sites).all { it.settled(moment) }
+
     override fun events(): List<CityEvent> = tidyEvents(combined((listOf(events) + sites).map { it.current()?.value.orEmpty() }, today()), hidden)
     override fun places(): Pair<PlaceIndex, Instant>? = places.current()?.let { kept -> index?.let { it to kept.at } }
     override fun weather(): Weather? = weather.current()?.value

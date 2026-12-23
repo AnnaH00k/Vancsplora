@@ -29,6 +29,10 @@ class Config(
     val geocoder: Endpoint? = Endpoint(Outbound.BC_GEOCODER, ""),
     /** Sent to the address service so it knows which app is asking. */
     val geocoderAgent: String = "Vancsplora/1.0 (+https://vancsplora.fyi)",
+    /** Notifications to iPhones. Null switches them off. */
+    val apns: ApnsSettings? = null,
+    /** Google's file with the key for notifications to Android phones. Null switches them off. */
+    val fcmFile: Path? = null,
 ) {
     /** Leaves the key out, so printing this by accident is harmless. */
     override fun toString() = "Config(host=$host, port=$port, domain=$domain, development=$development)"
@@ -76,7 +80,22 @@ class Config(
                 geocoderAgent = value("GEOCODER_USER_AGENT")?.also {
                     require(it.length <= 200 && it.all { c -> c in ' '..'~' }) { "GEOCODER_USER_AGENT must be plain text" }
                 } ?: default.geocoderAgent,
+                apns = apns(::value),
+                fcmFile = value("FCM_SERVICE_ACCOUNT_FILE")?.let { Path(it) },
             )
+        }
+
+        private fun apns(value: (String) -> String?): ApnsSettings? {
+            val names = listOf("APNS_KEY_FILE", "APNS_KEY_ID", "APNS_TEAM_ID", "APNS_TOPIC")
+            val given = names.mapNotNull(value)
+            if (given.isEmpty()) return null
+            require(given.size == names.size) { "Set all of ${names.joinToString()}, or none of them" }
+            val (file, key, team, topic) = given
+            require(APPLE_ID.matches(key) && APPLE_ID.matches(team)) { "APNS_KEY_ID and APNS_TEAM_ID must be 10 capital letters and numbers" }
+            require(HOST.matches(topic.lowercase())) { "APNS_TOPIC must be the app's bundle id" }
+            val sandbox = value("APNS_SANDBOX") ?: "false"
+            require(sandbox == "true" || sandbox == "false") { "APNS_SANDBOX must be true or false" }
+            return ApnsSettings(Path(file), key, team, topic, sandbox == "true")
         }
 
         /** Only https, a plain host and a plain path: no port, no user name, no query. */
@@ -100,9 +119,13 @@ class Config(
 
         /** A name, never a bare IP address: the last part has to start with a letter. */
         private val HOST = Regex("([a-z0-9-]+\\.)+[a-z][a-z0-9-]*")
+        private val APPLE_ID = Regex("[A-Z0-9]{10}")
         private val PATH = Regex("(/[A-Za-z0-9_-]+)*")
     }
 }
 
 /** A place on the internet that is always reached over https: a host and a path that starts with "/" or is empty. */
 class Endpoint(val host: String, val path: String)
+
+/** How to reach iPhones: the key [file] from Apple with its id, the team, and the app's bundle id as [topic]. */
+class ApnsSettings(val file: Path, val keyId: String, val teamId: String, val topic: String, /** For apps started from Xcode. */ val sandbox: Boolean)
