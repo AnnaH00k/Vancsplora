@@ -20,6 +20,11 @@ import kotlinx.serialization.json.JsonElement
  * - GET [REQUESTS] → List<[FeatureRequest]>, newest first: one's own, and for the owner everyone's
  * - POST [REQUESTS] [NewFeatureRequest] → [FeatureRequest]
  * - PUT [REQUESTS]`/{id}` [FeatureDecision] → [FeatureRequest]. The owner only.
+ * - PUT [SHARING] [Sharing] → [Account]. [Showing.Off] deletes the position at once.
+ * - PUT [POSITION] [Position] → 204. 409 when this member shows nothing, or shows it from another phone: then the app stops.
+ * - GET [CREW] → List<[Seen]>: everyone connected who shows it to the one who asks, and oneself
+ * - POST [LISTS] [ChecklistRequest] → [ChecklistAnswer], for the whole household
+ * - GET [LIVE] → server-sent events, see [LiveEvent]. A comment every 20 seconds shows that the line still stands.
  */
 object MemberApi {
     const val JOIN = "/v1/join"
@@ -30,6 +35,11 @@ object MemberApi {
     const val PUSH = "/v1/me/push"
     const val SYNC = "/v1/me/sync"
     const val REQUESTS = "/v1/me/requests"
+    const val SHARING = "/v1/me/sharing"
+    const val POSITION = "/v1/me/position"
+    const val CREW = "/v1/me/crew"
+    const val LISTS = "/v1/me/lists"
+    const val LIVE = "/v1/me/live"
 
     const val MAX_NAME = 40
     const val MAX_REQUEST = 1_000
@@ -40,6 +50,10 @@ object MemberApi {
     const val MAX_VALUE = 32_000
     /** Items one member may keep in all. */
     const val MAX_KEPT = 5_000
+    /** Characters of [Entry.text]. */
+    const val MAX_ENTRY = 200
+    /** Entries one household may keep, lists and lines together. */
+    const val MAX_ENTRIES = 2_000
 }
 
 /** Aliens are visitors from far away. */
@@ -63,6 +77,7 @@ data class Account(
     val friends: List<Member> = emptyList(),
     val devices: List<Device> = emptyList(),
     val start: GeoPoint? = null,
+    val sharing: Sharing = Sharing(),
 )
 
 @Serializable
@@ -97,6 +112,7 @@ object InviteCode {
 object PushOpen {
     const val WISHES = "wishes"
     const val REQUESTS = "requests"
+    const val CREW = "crew"
 }
 
 @Serializable enum class RequestStatus { Received, Approved, Building, Ready, Declined }
@@ -105,7 +121,11 @@ object PushOpen {
 @Serializable data class FeatureRequest(val id: String, val text: String, val status: RequestStatus, val by: Member, val at: Instant, val changed: Instant = at)
 
 /** Everything the server knows about a member, for "download my data". */
-@Serializable data class Export(val account: Account, val kept: List<Kept>, val requests: List<FeatureRequest>, val made: Instant)
+@Serializable
+data class Export(
+    val account: Account, val kept: List<Kept>, val requests: List<FeatureRequest>, val made: Instant,
+    val position: Seen? = null, val lists: List<Entry> = emptyList(),
+)
 
 // ---- Keeping phones the same ----
 
