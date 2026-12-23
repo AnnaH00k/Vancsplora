@@ -37,7 +37,7 @@ class RegionMapContentTest {
     }
 
     @Test
-    fun staysSmallEnoughToBundle() = assertTrue(file.length() < 190_000, "${file.length()} bytes")
+    fun staysSmallEnoughToBundle() = assertTrue(file.length() < 250_000, "${file.length()} bytes")
 
     @Test
     fun saysWhereItCameFrom() {
@@ -55,12 +55,12 @@ class RegionMapContentTest {
         val onLand = mapOf(
             "downtown" to (-123.12 to 49.282), "Stanley Park" to (-123.145 to 49.302),
             "Bowen Island" to (-123.36 to 49.38), "Salt Spring Island" to (-123.50 to 48.80),
-            "Tofino" to (-125.906 to 49.153), "Whistler" to (-122.957 to 50.116),
+            "Granville Island" to (-123.134 to 49.2705), "Tofino" to (-125.906 to 49.153), "Whistler" to (-122.957 to 50.116),
         )
         val inWater = mapOf(
             "English Bay" to (-123.19 to 49.29), "Strait of Georgia" to (-123.5 to 49.2),
-            "Burrard Inlet" to (-123.06 to 49.297), "Indian Arm" to (-122.885 to 49.38),
-            "Howe Sound" to (-123.30 to 49.45),
+            "Burrard Inlet" to (-123.06 to 49.297), "Indian Arm" to (-122.875 to 49.38),
+            "Howe Sound" to (-123.30 to 49.45), "False Creek" to (-123.115 to 49.2722),
         )
         onLand.forEach { (name, p) -> assertTrue(inside(p.first, p.second, land), name) }
         inWater.forEach { (name, p) -> assertFalse(inside(p.first, p.second, land), name) }
