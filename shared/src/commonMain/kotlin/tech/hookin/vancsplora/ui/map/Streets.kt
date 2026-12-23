@@ -24,6 +24,9 @@ import kotlin.math.cos
 object Streets {
     val layer = Once { parse(Res.readBytes("files/maps/streets.json").decodeToString()) }
 
+    /** Residential and other small streets, made by shared/tools/streets.py. Read when a map first comes close enough. */
+    val small = Once { Lines(parseSmall(Res.readBytes("files/maps/small-streets.bin")), closed = false) }
+
     // The plane: degrees east of and north of a point in the middle of the region, east squeezed by cos(latitude).
     internal const val REF_LAT = 49.2
     internal const val REF_LON = -122.9
@@ -47,6 +50,41 @@ object Streets {
         fun areas(key: String) = Lines(doc[key]?.jsonArray.orEmpty().map { it.jsonArray.flat() }, closed = true)
         return StreetLayer(roads.map { Lines(it, closed = false) }, areas("parks"), areas("water"), named)
     }
+
+    /**
+     * How many streets, then for each how many points, then for each point its step east and north from the one before,
+     * in 1/100000 degree. Numbers take seven bits a byte, and the high bit says that more follow.
+     */
+    internal fun parseSmall(bytes: ByteArray): List<FloatArray> {
+        var at = 0
+        fun count(): Int {
+            var value = 0
+            var shift = 0
+            while (true) {
+                val byte = bytes[at++].toInt()
+                value = value or ((byte and 127) shl shift)
+                if (byte >= 0) return value
+                shift += 7
+            }
+        }
+        // The sign is in the lowest bit.
+        fun step() = count().let { (it ushr 1) xor -(it and 1) }
+        var east = 0
+        var north = 0
+        return List(count()) {
+            FloatArray(count() * 2).also { line ->
+                for (i in line.indices step 2) {
+                    east += step()
+                    north += step()
+                    line[i] = x(SMALL_WEST + east / 1e5)
+                    line[i + 1] = y(SMALL_SOUTH + north / 1e5)
+                }
+            }
+        }
+    }
+
+    private const val SMALL_WEST = -123.35
+    private const val SMALL_SOUTH = 48.99
 
     /** [[lon, lat], ...] as x, y pairs on the plane. */
     private fun JsonArray.flat(): FloatArray {

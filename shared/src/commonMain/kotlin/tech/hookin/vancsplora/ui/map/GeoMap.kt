@@ -141,7 +141,10 @@ private class SheetState {
     var current by mutableStateOf<Sheet?>(null)
 }
 
-private class Wanted(val visible: GeoBounds, val pxPerKm: Float, val size: Size, val colours: Palette, val region: RegionOutline?, val streets: StreetLayer?)
+/** Small streets show from this many dp per kilometre. Further away they would only be a grey mass. */
+private const val SMALL_FROM = 55
+
+private class Wanted(val visible: GeoBounds, val pxPerKm: Float, val size: Size, val colours: Palette, val region: RegionOutline?, val streets: StreetLayer?, val small: Lines?)
 
 /** Keeps a sheet that covers what is on screen. A new one is drawn only when the map leaves it or zooms well past it. */
 @Composable
@@ -155,20 +158,23 @@ private fun rememberSheet(bounds: GeoBounds, streets: Boolean, roams: Boolean): 
     val land by rememberUpdatedState(region)
     val roads by rememberUpdatedState(layer)
     val palette by rememberUpdatedState(colours)
+    fun project() = Size(state.size.width.toFloat(), state.size.height.toFloat()).takeIf { it.width >= 1 && it.height >= 1 }?.let { Projection(now, it) }
+    val close by remember(density, streets) { derivedStateOf { streets && project().let { it != null && it.pxPerKm >= SMALL_FROM * density } } }
+    val side by rememberUpdatedState(if (close) Streets.small.current() else null)
     LaunchedEffect(density, streets, roams) {
         snapshotFlow {
             val size = Size(state.size.width.toFloat(), state.size.height.toFloat())
             if (size.width < 1 || size.height < 1) null
-            else Projection(now, size).let { Wanted(it.visible(), it.pxPerKm, size, palette, land, roads) }
+            else Projection(now, size).let { Wanted(it.visible(), it.pxPerKm, size, palette, land, roads, side) }
         }.conflate().collect { want ->
             if (want?.region == null || (streets && want.streets == null)) return@collect
             val have = state.current
-            if (have != null && have.palette == want.colours && have.streets == streets &&
+            if (have != null && have.palette == want.colours && have.streets == streets && (have.small || want.small == null) &&
                 have.bounds.covers(want.visible) && want.pxPerKm / have.pxPerKm in 0.72f..1.4f
             ) return@collect
             val room = if (roams) 1.5f else 1f
             state.current = withContext(Dispatchers.Default) {
-                drawSheet(want.visible.stretched(room.toDouble()), want.size * room, density, want.colours, want.region, want.streets)
+                drawSheet(want.visible.stretched(room.toDouble()), want.size * room, density, want.colours, want.region, want.streets, want.small)
             }
         }
     }

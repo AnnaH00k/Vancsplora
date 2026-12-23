@@ -1,16 +1,18 @@
 package tech.hookin.vancsplora
 
 import java.io.File
+import kotlin.math.abs
 import kotlin.test.*
 import kotlinx.serialization.json.*
+import tech.hookin.vancsplora.ui.map.Streets
 
 /** Checks the shipped street layer: small enough to bundle, inside Metro Vancouver, and the roads people know. */
 class StreetsContentTest {
-    private val path = "src/commonMain/composeResources/files/maps/streets.json"
+    private fun map(name: String): File = "src/commonMain/composeResources/files/maps/$name".let { path ->
+        generateSequence(File("").absoluteFile) { it.parentFile }.flatMap { sequenceOf(File(it, path), File(it, "shared/$path")) }.first { it.isFile }
+    }
 
-    private val file: File = generateSequence(File("").absoluteFile) { it.parentFile }
-        .flatMap { sequenceOf(File(it, path), File(it, "shared/$path")) }
-        .first { it.isFile }
+    private val file = map("streets.json")
 
     private val doc by lazy { Json.parseToJsonElement(file.readText()).jsonObject }
 
@@ -32,6 +34,31 @@ class StreetsContentTest {
 
     @Test
     fun staysSmallEnoughToBundle() = assertTrue(file.length() < 600_000, "${file.length()} bytes")
+
+    @Test
+    fun smallStreetsAreReadWhereTheyBelong() {
+        val bytes = map("small-streets.bin").readBytes()
+        assertTrue(bytes.size < 600_000, "${bytes.size} bytes")
+        val lines = Streets.parseSmall(bytes)
+        assertTrue(lines.size > 40_000 && lines.all { it.size >= 4 })
+        // A few long ones at the edge run on past the box they were asked for.
+        lines.forEach { line ->
+            for (i in line.indices step 2) assertTrue(line[i] in Streets.x(-123.45)..Streets.x(-122.25) && line[i + 1] in Streets.y(49.50)..Streets.y(48.90))
+        }
+        fun around(lat: Double, lon: Double) = lines.count { line ->
+            line.indices.step(2).any { abs(line[it] - Streets.x(lon)) < 0.003 && abs(line[it + 1] - Streets.y(lat)) < 0.003 }
+        }
+        assertTrue(around(49.279, -123.088) > 20, "Strathcona")
+        assertTrue(around(49.163, -123.150) > 20, "Richmond")
+        assertEquals(0, around(49.25, -123.33), "the Strait of Georgia")
+    }
+
+    @Test
+    fun smallStreetsUnderstandLongStepsAndBothDirections() {
+        // One street of two points: 300 east and 1 south of the corner, then 2 west and 64 north.
+        val line = Streets.parseSmall(byteArrayOf(1, 2, 0xD8.toByte(), 4, 1, 3, 0x80.toByte(), 1)).single()
+        assertContentEquals(floatArrayOf(Streets.x(-123.347), Streets.y(48.98999), Streets.x(-123.34702), Streets.y(48.99063)), line)
+    }
 
     @Test
     fun saysWhereItCameFrom() {

@@ -30,7 +30,7 @@ import kotlin.math.pow
 import kotlin.math.roundToInt
 
 /** A finished drawing of the land inside [bounds]. Drawn once, then only moved and stretched while the map moves. */
-internal class Sheet(val bounds: GeoBounds, val pxPerKm: Float, val palette: Palette, val streets: Boolean, val image: ImageBitmap)
+internal class Sheet(val bounds: GeoBounds, val pxPerKm: Float, val palette: Palette, val streets: Boolean, val small: Boolean, val image: ImageBitmap)
 
 /** Peaks around Vancouver, for the little mountains. Decoration, so to the nearest few hundred metres. */
 private val PEAKS = listOf(
@@ -47,16 +47,16 @@ private val PEAKS = listOf(
 private val TOWN = GeoBounds(-123.28, 49.00, -122.45, 49.33)
 
 /** Draws the land inside [bounds] at [size] pixels. Slow on purpose: it runs off the screen's own thread. */
-internal fun drawSheet(bounds: GeoBounds, size: Size, density: Float, c: Palette, region: RegionOutline, streets: StreetLayer?): Sheet {
+internal fun drawSheet(bounds: GeoBounds, size: Size, density: Float, c: Palette, region: RegionOutline, streets: StreetLayer?, small: Lines?): Sheet {
     val image = ImageBitmap(ceil(size.width).toInt(), ceil(size.height).toInt())
     val project = Projection(bounds, size)
     CanvasDrawScope().draw(Density(density), LayoutDirection.Ltr, Canvas(image), size) {
-        land(project, bounds, c, region, streets)
+        land(project, bounds, c, region, streets, small)
     }
-    return Sheet(bounds, project.pxPerKm, c, streets != null, image)
+    return Sheet(bounds, project.pxPerKm, c, streets != null, small != null, image)
 }
 
-private fun DrawScope.land(project: Projection, bounds: GeoBounds, c: Palette, region: RegionOutline, streets: StreetLayer?) {
+private fun DrawScope.land(project: Projection, bounds: GeoBounds, c: Palette, region: RegionOutline, streets: StreetLayer?, small: Lines?) {
     drawRect(c.water)
     val ink = c.ink
     // The shake hangs on one fixed point of the region, so the coast is the same on every sheet of this scale.
@@ -88,7 +88,7 @@ private fun DrawScope.land(project: Projection, bounds: GeoBounds, c: Palette, r
     }
     val lakes = region.lakes.flatMap { it.rings }.map(::shore).filter { it.size > 2 }
     lakes.forEach { r -> ring(r, 3).let { drawPath(it, c.water); drawPath(it, ink.copy(alpha = 0.7f), style = pen(1f)) } }
-    if (streets != null) roads(streets, bounds.padded(0.2), plane, project.pxPerKm, c)
+    if (streets != null) roads(streets, small, bounds.padded(0.2), plane, project.pxPerKm, c)
 
     // The pen goes round the coast twice and never quite the same way.
     drawPath(coast, ink, style = pen(1.5f))
@@ -139,9 +139,10 @@ private inline fun DrawScope.scatter(bounds: GeoBounds, project: Projection, eve
 }
 
 /** Major roads as two ink lines with paper between, smaller ones as a single thin line. Widths follow the zoom. */
-private fun DrawScope.roads(layer: StreetLayer, bounds: GeoBounds, plane: PlaneTransform, pxPerKm: Float, c: Palette) = plane.apply(this) {
+private fun DrawScope.roads(layer: StreetLayer, small: Lines?, bounds: GeoBounds, plane: PlaneTransform, pxPerKm: Float, c: Palette) = plane.apply(this) {
     val f = (pxPerKm / (60f * density)).coerceIn(0.3f, 1.5f)
     fun line(width: Float) = Stroke(width * density / plane.sy, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = StrokeJoin.Round)
+    if (small != null) drawPath(small.within(bounds), c.road.copy(alpha = 0.45f), style = line(0.8f * f))
     if (f >= 0.6f) drawPath(layer.roads[3].within(bounds), c.road.copy(alpha = 0.75f), style = line(0.9f * f))
     if (f >= 0.45f) drawPath(layer.roads[2].within(bounds), c.road, style = line(1.2f * f))
     if (f < 0.45f) {
