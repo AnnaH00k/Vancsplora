@@ -109,13 +109,14 @@ internal class FakeServer(var page: Int = MemberApi.SYNC_ITEMS) {
 
     private fun MockRequestHandleScope.answer(asked: Asked, path: String): HttpResponseData {
         if (path == MemberApi.FAMILY) {
-            if (expected.isEmpty() || Api.json.decodeFromString(FamilyCode.serializer(), asked.body).code != CODE) return respond("""{"message":"Not a family."}""", HttpStatusCode.NotFound)
+            if (expected.isEmpty() && came.isEmpty() || Api.json.decodeFromString(FamilyCode.serializer(), asked.body).code != CODE) return respond("""{"message":"Not a family."}""", HttpStatusCode.NotFound)
             return json(ListSerializer(Member.serializer()), expected)
         }
         if (path == MemberApi.JOIN) {
             val join = Api.json.decodeFromString(JoinRequest.serializer(), asked.body)
             join.member?.let { id ->
                 val person = expected.firstOrNull { it.id == id } ?: came[id]?.takeIf { it.second == join.attempt }?.first ?: return respond("""{"message":"Taken."}""", HttpStatusCode.Conflict)
+                if (join.pin != "123456") return respond("""{"message":"Wrong PIN."}""", HttpStatusCode.Forbidden)
                 expected = expected - person
                 came[id] = person to join.attempt!!
                 if (loseAnswer) { loseAnswer = false; error("No connection") }

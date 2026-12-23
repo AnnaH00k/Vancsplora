@@ -1,7 +1,10 @@
 package tech.hookin.vancsplora.server
 
 import kotlin.time.Clock
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
@@ -40,7 +43,7 @@ class Accounts(private val database: Database, private val clock: Clock = Clock.
         } ?: return null
         // The phone has its answer. The home is there now and must not stay here, not even in the log of the database.
         if (arriving) withContext(NonCancellable) {
-            database.write { run("UPDATE prepared SET home = NULL, device = NULL, attempt = NULL WHERE device = ?", caller.device) }
+            database.write { run("UPDATE prepared SET home = NULL, device = NULL, attempt = NULL, pin = NULL WHERE device = ?", caller.device) }
             database.forget()
         }
         if (seen != today) database.write { run("UPDATE device SET seen = ? WHERE id = ?", today, caller.device) }
@@ -82,9 +85,9 @@ class Accounts(private val database: Database, private val clock: Clock = Clock.
     /**
      * Makes an account for everyone in [people] who is not there yet, all connected with each other and with everyone
      * else. The code with which each of them can say who they are is in their apps already, so one that still works is only
-     * extended, and null here. Null altogether when one of them would be a second owner.
+     * extended, and [Preparation.code] is null. Null altogether when one of them would be a second owner.
      */
-    suspend fun prepare(people: List<Prepared>): Triple<List<String>, String?, Instant>? = database.write {
+    suspend fun prepare(people: List<Prepared>): Preparation? = database.write {
         // Someone may have changed their name since they were in the file.
         fun there(name: String) = one("SELECT member FROM prepared WHERE name = ?", name) { it.text(0) } ?: one("SELECT id FROM member WHERE name = ?", name) { it.text(0) }
         val wanted = people.filter { there(it.name) == null }
@@ -93,15 +96,26 @@ class Accounts(private val database: Database, private val clock: Clock = Clock.
         val homes = people.filter { it.household != null }.mapNotNull { person ->
             there(person.name)?.let { person.household!! to householdOf(it) }
         }.toMap().toMutableMap()
-        wanted.forEach { person ->
+        val made = wanted.map { person ->
             val id = newMember(person.name, person.kind.name, person.household?.let(homes::get), person.owner)
             person.household?.let { homes[it] = householdOf(id) }
             all("SELECT id FROM member") { it.text(0) }.forEach { connectPair(id, it) }
-            run("INSERT INTO prepared (member, name, home) VALUES (?, ?, ?)", id, person.name, person.home?.let { Api.json.encodeToString(Home.serializer(), it) })
+            val pin = Secrets.pin()
+            run("INSERT INTO prepared (member, name, home, pin) VALUES (?, ?, ?, ?)", id, person.name, person.home?.let { Api.json.encodeToString(Home.serializer(), it) }, Secrets.hashPin(id, pin))
+            person.name to pin
         }
         val until = Instant.fromEpochMilliseconds(now()) + FAMILY_VALID
         val works = run("UPDATE family SET expires = ? WHERE expires > ?", until.toEpochMilliseconds(), now()) > 0
-        Triple(wanted.map { it.name }, if (works) null else familyCode().first, until)
+        Preparation(made, if (works) null else familyCode().first, until)
+    }
+
+    /** [made] are the new ones, each with the PIN only they should get. */
+    class Preparation(val made: List<Pair<String, String>>, val code: String?, val until: Instant)
+
+    /** Another PIN for someone who has not come yet. The old one ends, and so does waiting after wrong ones. */
+    suspend fun newPin(name: String): String? = database.write {
+        val member = one("SELECT p.member FROM prepared p JOIN member m ON m.id = p.member WHERE p.came = 0 AND (p.name = ?1 OR m.id = ?1)", name) { it.text(0) } ?: return@write null
+        Secrets.pin().also { run("UPDATE prepared SET pin = ?, wrong = 0, again = 0 WHERE member = ?", Secrets.hashPin(member, it), member) }
     }
 
     /** A new code for those who have not come yet. The old one ends. Null when everyone is there. */
@@ -131,8 +145,9 @@ class Accounts(private val database: Database, private val clock: Clock = Clock.
     /**
      * [member] has come, with their first phone. Each account can be taken once: [Taken.Gone] when it was. Only the phone that
      * took it may ask again with the same [attempt], until it has used its token, because an answer can get lost on the way.
+     * After every [PIN_ATTEMPTS] wrong PINs the next one has to wait, each time twice as long.
      */
-    suspend fun claim(code: String, member: String, platform: Platform, device: String, attempt: String?): Taken {
+    suspend fun claim(code: String, member: String, pin: String, platform: Platform, device: String, attempt: String?): Taken {
         val token = Secrets.token()
         val secret = attempt?.takeIf { it.length >= 32 }?.let(Secrets::hash)
         return database.write {
@@ -143,6 +158,15 @@ class Accounts(private val database: Database, private val clock: Clock = Clock.
             if (before != null) {
                 if (secret == null || before != secret) return@write Taken.Gone
                 run("DELETE FROM device WHERE id = ? AND member = ?", phone, member)
+            } else {
+                val (right, wrong, again) = one("SELECT pin, wrong, again FROM prepared WHERE member = ?", member) { Triple(it.textOrNull(0), it.int(1), it.long(2)) }!!
+                if (again > now()) return@write Taken.Wait((again - now()).milliseconds)
+                if (right != Secrets.hashPin(member, pin)) {
+                    val tries = wrong + 1
+                    val wait = if (tries % PIN_ATTEMPTS == 0) minOf(PIN_WAIT * (1 shl (tries / PIN_ATTEMPTS - 1).coerceAtMost(10)), 1.days) else Duration.ZERO
+                    run("UPDATE prepared SET wrong = ?, again = ? WHERE member = ?", tries, now() + wait.inWholeMilliseconds, member)
+                    return@write Taken.NotThem
+                }
             }
             val new = newDevice(member, platform, device, token)
             run("UPDATE prepared SET came = 1, attempt = ?, device = ? WHERE member = ?", secret, new, member)
@@ -156,6 +180,8 @@ class Accounts(private val database: Database, private val clock: Clock = Clock.
     sealed interface Taken {
         class Yes(val session: Session) : Taken
         data object Gone : Taken
+        data object NotThem : Taken
+        class Wait(val time: Duration) : Taken
         data object Wrong : Taken
     }
 
@@ -322,6 +348,9 @@ class Accounts(private val database: Database, private val clock: Clock = Clock.
         val VALID = 7.days
         /** Until everyone has their phone in hand. */
         val FAMILY_VALID = 60.days
+        /** From everywhere together. One address gets fewer, so nobody can easily keep somebody else waiting. */
+        const val PIN_ATTEMPTS = 25
+        private val PIN_WAIT = 15.minutes
         const val MOST_INVITES = 20
         const val MOST_REQUESTS = 20
     }

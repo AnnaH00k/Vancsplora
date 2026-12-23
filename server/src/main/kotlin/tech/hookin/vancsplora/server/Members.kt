@@ -131,6 +131,9 @@ internal fun Route.memberRoutes(members: Members, limits: Limits, clock: Clock, 
         }
     }
 
+    // For each address and name, so that whoever guesses keeps only themselves waiting.
+    val wrongPins = Allowance(5, 15.minutes, clock)
+    fun manyPins(wait: Duration) = Refusal(HttpStatusCode.TooManyRequests, "That was a lot of wrong PINs. Try again later.", wait)
     fun tooMany(wait: Duration) = Refusal(HttpStatusCode.TooManyRequests, "That was a lot of attempts. Try again in 10 minutes.", wait)
     fun wrongCode() = Refusal(HttpStatusCode.NotFound, "This code does not work. It may be mistyped, used already or too old.")
     // Only wrong codes count here, so strangers who guess cannot keep the family out.
@@ -153,10 +156,14 @@ internal fun Route.memberRoutes(members: Members, limits: Limits, clock: Clock, 
                 val asked = call.read(JoinRequest.serializer())
                 (if (asked.member == null) joins.take(who(call)) ?: allJoins.take("all") else looks.take(who(call)))?.let { throw tooMany(it) }
                 val member = asked.member
+                val guesser = "${who(call)} $member"
+                if (member != null) wrongPins.wait(guesser)?.let { throw manyPins(it) }
                 val session = if (member == null) accounts.join(asked.code, name(asked.name), asked.platform, name(asked.device)) ?: throw wrongCode()
-                else when (val taken = accounts.claim(asked.code, member, asked.platform, name(asked.device), asked.attempt)) {
+                else when (val taken = accounts.claim(asked.code, member, asked.pin.orEmpty(), asked.platform, name(asked.device), asked.attempt)) {
                     is Accounts.Taken.Yes -> taken.session
                     Accounts.Taken.Gone -> throw Refusal(HttpStatusCode.Conflict, "Someone has already come as this person. If that was not you, ask the owner for a code.")
+                    Accounts.Taken.NotThem -> { wrongPins.take(guesser); throw Refusal(HttpStatusCode.Forbidden, "This PIN does not belong to this name.") }
+                    is Accounts.Taken.Wait -> throw manyPins(taken.time)
                     Accounts.Taken.Wrong -> throw wrongLook()
                 }
                 call.answer(Session.serializer(), session)

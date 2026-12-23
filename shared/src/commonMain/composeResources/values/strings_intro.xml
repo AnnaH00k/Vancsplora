@@ -14,10 +14,13 @@
 
     <string name="intro_who_eyebrow">Who are you?</string>
     <string name="intro_who_title">Are you one of these people?</string>
-    <string name="intro_who_body">Somebody has been here before you and got things ready. Pick your name, and the app is set up for you.</string>
+    <string name="intro_who_body">Somebody has been here before you and got things ready. Pick your name and type the PIN you were given, and the app is set up for you.</string>
     <string name="intro_who_other">Somebody else</string>
     <string name="intro_who_other_body">Welcome all the same. Everything in this app works without an account, and an invitation can follow later.</string>
     <string name="intro_who_me">I am %1$s</string>
+    <string name="intro_who_pin">PIN for %1$s</string>
+    <string name="intro_who_pin_hint">Six digits</string>
+    <string name="intro_who_pin_short">The PIN has six digits. You get it from whoever set up the app.</string>
     <string name="intro_who_hello">Good to see you, %1$s</string>
     <string name="intro_who_vancouverite">You are in. The people you live with share shopping and to-do lists with you.</string>
     <string name="intro_who_alien">You are in. Your friends in Vancouver can hear about it when you land, if you want that.</string>

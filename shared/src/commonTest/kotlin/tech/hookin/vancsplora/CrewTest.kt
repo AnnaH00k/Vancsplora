@@ -34,13 +34,16 @@ class CrewTest {
         val phone = phone()
         assertEquals(listOf(ada, ben), assertIs<Reply.Yes<List<Member>>>(phone.crew.family(CODE)).value)
         assertFalse(phone.crew.joined)
-        assertIs<Reply.Yes<Account>>(phone.crew.claim(CODE, ben, Platform.Ios, "iPhone") { phone.saved.chooseHome(it) })
+        assertEquals(Reply.Refused("Wrong PIN."), phone.crew.claim(CODE, ben, "654321", Platform.Ios, "iPhone") { phone.saved.chooseHome(it) })
+        assertFalse(phone.crew.joined)
+        assertNull(phone.saved.home)
+        assertIs<Reply.Yes<Account>>(phone.crew.claim(CODE, ben, "123456", Platform.Ios, "iPhone") { phone.saved.chooseHome(it) })
         assertEquals("Ben" to "1 Example Street", phone.crew.account?.me?.name to phone.saved.home?.label)
         phone.restart()
         assertTrue(phone.crew.joined)
         // Too late for the second one, and nothing changes there.
         val late = phone()
-        assertEquals(Reply.Refused("Taken."), late.crew.claim(CODE, ben, Platform.Ios, "iPhone") { late.saved.chooseHome(it) })
+        assertEquals(Reply.Refused("Taken."), late.crew.claim(CODE, ben, "123456", Platform.Ios, "iPhone") { late.saved.chooseHome(it) })
         assertFalse(late.crew.joined)
         assertNull(late.saved.home)
         // The address is nowhere but in the settings of the phone it belongs to.
@@ -53,10 +56,14 @@ class CrewTest {
         server.expected = listOf(ben)
         server.loseAnswer = true
         val phone = phone()
-        assertEquals(Reply.Offline, phone.crew.claim(CODE, ben, Platform.Ios, "iPhone") { })
+        assertEquals(Reply.Offline, phone.crew.claim(CODE, ben, "123456", Platform.Ios, "iPhone") { })
         assertFalse(phone.crew.joined)
-        assertEquals(Reply.Refused("Taken."), phone().crew.claim(CODE, ben, Platform.Ios, "iPhone") { })
-        assertIs<Reply.Yes<Account>>(phone.crew.claim(CODE, ben, Platform.Ios, "iPhone") { })
+        assertEquals(Reply.Refused("Taken."), phone().crew.claim(CODE, ben, "123456", Platform.Ios, "iPhone") { })
+        // Also after the app was closed in between: the name is still offered on this phone, and only here.
+        phone.restart()
+        assertEquals(listOf(ben), assertIs<Reply.Yes<List<Member>>>(phone.crew.family(CODE)).value)
+        assertEquals(emptyList(), assertIs<Reply.Yes<List<Member>>>(phone().crew.family(CODE)).value)
+        assertIs<Reply.Yes<Account>>(phone.crew.claim(CODE, ben, "123456", Platform.Ios, "iPhone") { })
         assertTrue(phone.crew.joined)
     }
 

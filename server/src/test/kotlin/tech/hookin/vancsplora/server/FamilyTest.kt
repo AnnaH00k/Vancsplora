@@ -23,6 +23,8 @@ class FamilyTest : MemberApiTest() {
         Prepared("Dora", MemberKind.Alien),
     )
 
+    private val pins = HashMap<String, String>()
+
     private suspend fun run(vararg args: String): Pair<Int, String> {
         val out = ByteArrayOutputStream()
         val code = command(args.toList(), mapOf("DATA_DIR" to "$folder"), PrintStream(out, true, Charsets.UTF_8), clock)
@@ -31,20 +33,21 @@ class FamilyTest : MemberApiTest() {
 
     private suspend fun made(people: List<Prepared>): Pair<Int, String> {
         val file = folder.resolve("people.json").also { it.writeText(Api.json.encodeToString(ListSerializer(Prepared.serializer()), people)) }
-        return run("people", "$file").also { file.toFile().delete() }
+        return run("people", "$file").also { (_, text) -> file.toFile().delete(); PIN.findAll(text).forEach { pins[it.groupValues[1]] = it.groupValues[2] } }
     }
 
     private fun code(text: String) = Regex("[A-Z2-9]{4}(-[A-Z2-9]{4}){4}").find(text)!!.value
 
     private suspend fun io.ktor.server.testing.ApplicationTestBuilder.names(code: String): List<Member> = ask("POST", MemberApi.FAMILY, body = json(FamilyCode(code))).read()
-    private suspend fun io.ktor.server.testing.ApplicationTestBuilder.come(code: String, member: String, attempt: String? = null) =
-        ask("POST", MemberApi.JOIN, body = json(JoinRequest(code, "ignored", Platform.Ios, "Phone", member, attempt)))
+    private suspend fun io.ktor.server.testing.ApplicationTestBuilder.come(code: String, member: String, attempt: String? = null, pin: String? = null, from: String? = null) =
+        ask("POST", MemberApi.JOIN, body = json(JoinRequest(code, "ignored", Platform.Ios, "Phone", member, attempt, pin ?: pins.getValue(accounts.named(member).single().name))), from = from)
 
     @Test
     fun everyoneComesOnceAndFindsTheOthers() = api {
         val (status, text) = made(family)
         assertEquals(0, status, text)
-        assertTrue("Ada, Ben, Cleo, Dora" in text && "Example Street" !in text)
+        assertEquals(setOf("Ada", "Ben", "Cleo", "Dora"), pins.keys)
+        assertTrue("Example Street" !in text)
         val code = code(text)
         val people = names(code)
         assertEquals(listOf("Ada" to MemberKind.Alien, "Ben" to MemberKind.Vancouverite, "Cleo" to MemberKind.Vancouverite, "Dora" to MemberKind.Alien), people.map { it.name to it.kind })
@@ -87,6 +90,40 @@ class FamilyTest : MemberApiTest() {
     }
 
     @Test
+    fun onlyTheRightPinOpensAnAccount() = api {
+        val code = code(made(family).second)
+        val (ada, ben) = names(code).map { it.id }
+        val right = pins.getValue("Ben")
+        fun wrong(it: Int) = "%06d".format((right.toInt() + it) % 1_000_000)
+        assertEquals(HttpStatusCode.Forbidden, ask("POST", MemberApi.JOIN, body = json(JoinRequest(code, "x", Platform.Ios, "Phone", ben))).status)
+        for (i in 1..4) assertEquals(HttpStatusCode.Forbidden, come(code, ben, pin = wrong(i)).status)
+        // Now even the right one has to wait, but only here and only for this name.
+        assertEquals(HttpStatusCode.TooManyRequests, come(code, ben).status)
+        come(code, ada).read<Session>()
+        // Guesses from many places are stopped too.
+        for (address in 1..4) for (i in 1..5) assertEquals(HttpStatusCode.Forbidden, come(code, ben, pin = wrong(i), from = "203.0.113.$address").status)
+        assertEquals(HttpStatusCode.TooManyRequests, come(code, ben, from = "203.0.113.9").status)
+        clock.now += 16.minutes
+        assertEquals("Ben", come(code, ben).read<Session>().account.me.name)
+        // The database holds no PIN that could be read.
+        assertTrue(files().none { file -> pins.values.any { ":$it" in file } })
+    }
+
+    @Test
+    fun aLostPinIsReplaced() = api {
+        val code = code(made(family).second)
+        val ben = names(code)[1].id
+        val old = pins.getValue("Ben")
+        val (status, text) = run("pin", "Ben")
+        assertEquals(0, status)
+        val new = Regex("[0-9]{6}").find(text)!!.value
+        if (new != old) assertEquals(HttpStatusCode.Forbidden, come(code, ben, pin = old).status)
+        come(code, ben, pin = new).read<Session>()
+        assertEquals(1, run("pin", "Ben").first)
+        assertEquals(1, run("pin", "Nobody").first)
+    }
+
+    @Test
     fun strangersWhoGuessDoNotKeepTheFamilyOut() = api {
         val code = code(made(family).second)
         val answers = (1..20).flatMap { address -> (1..5).map { ask("POST", MemberApi.FAMILY, body = json(FamilyCode("ABCD-EFGH-JKLM-NPQR-STUV")), from = "203.0.113.$address").status } }
@@ -126,7 +163,7 @@ class FamilyTest : MemberApiTest() {
         ask("PUT", MemberApi.ME, ben.token, json(MyDetails("Benny", MemberKind.Vancouverite)))
         val (status, text) = made(listOf(family[1], Prepared("Eli", MemberKind.Vancouverite, "harbour")))
         assertEquals(0, status, text)
-        assertTrue("Made: Eli\n" in text)
+        assertEquals(listOf("Eli"), PIN.findAll(text).map { it.groupValues[1] }.toList())
         // The code in everyone's app goes on working.
         assertEquals(listOf("Ada", "Cleo", "Dora", "Eli"), names(first).map { it.name })
         val household = ask("GET", MemberApi.ME, ben.token).read<Account>().household.map { it.name }
@@ -163,4 +200,6 @@ class FamilyTest : MemberApiTest() {
         val example = generateSequence(java.io.File("").absoluteFile) { it.parentFile }.map { java.io.File(it, "deploy/people.example.json") }.first { it.isFile }
         assertEquals(0, run("people", example.path).first)
     }
+
+    private companion object { val PIN = Regex("  (\\w+): ([0-9]{6})") }
 }

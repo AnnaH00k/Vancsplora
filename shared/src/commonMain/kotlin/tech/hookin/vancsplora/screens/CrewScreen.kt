@@ -281,7 +281,7 @@ internal fun JoinScreen(members: Members, code: String, onBack: () -> Unit, onCr
                     val who = name.text.toString().trim()
                     nameless = who.isEmpty()
                     if (read != null && who.isNotEmpty()) joining.start {
-                        crew.join(read, who, members.phone.platform, members.phone.device).let { reply ->
+                        crew.join(read, who, members.phone.platform, members.phone.device) { if (members.saved.home == null) members.saved.chooseHome(it) }.let { reply ->
                             if (reply is Reply.Refused) look(read)
                             if (reply is Reply.Refused && family != null) Reply.Yes(Unit) else reply
                         }

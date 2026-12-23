@@ -271,4 +271,10 @@ internal val MIGRATIONS: List<List<String>> = listOf(
         // One code for all of them, as a hash.
         "CREATE TABLE family (code TEXT PRIMARY KEY, expires INTEGER NOT NULL) STRICT, WITHOUT ROWID",
     ),
+    listOf(
+        // What only that person was told, see [Secrets.hashPin]. "wrong" counts the wrong ones, and before "again" no other is looked at.
+        "ALTER TABLE prepared ADD COLUMN pin TEXT",
+        "ALTER TABLE prepared ADD COLUMN wrong INTEGER NOT NULL DEFAULT 0",
+        "ALTER TABLE prepared ADD COLUMN again INTEGER NOT NULL DEFAULT 0",
+    ),
 )

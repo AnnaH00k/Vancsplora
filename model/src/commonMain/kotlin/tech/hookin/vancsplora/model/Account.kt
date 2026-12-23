@@ -13,7 +13,8 @@ import kotlinx.serialization.json.JsonElement
  * - POST [JOIN] [JoinRequest] → [Session]. 404 when the code is wrong, used or too old, without saying which.
  * - POST [FAMILY] [FamilyCode] → List<[Member]>: whom the owner prepared an account for and who has not come yet, so empty
  *   when everyone is there. 404 as above.
- *   One of them joins through [JOIN] with the same code and their id in [JoinRequest.member]: 409 when someone was quicker.
+ *   One of them joins through [JOIN] with the same code and their id in [JoinRequest.member]: 409 when someone was quicker,
+ *   403 when the PIN is wrong, 429 after a few wrong ones.
  * - GET [ME] → [Account]; PUT [ME] [MyDetails] → [Account]; DELETE [ME] → 204, and everything about the member is gone
  * - GET [EXPORT] → [Export]
  * - POST [INVITES] [InviteRequest] → [Invite]. The owner only, otherwise 403.
@@ -67,10 +68,16 @@ object MemberApi {
 @Serializable data class Member(val id: String, val name: String, val kind: MemberKind)
 
 /**
- * With [member], [code] is that of the family, and [name] does not count. [attempt] is then a secret the phone made up: with
+ * With [member], [code] is that of the family, and [name] does not count. [pin] is the one the owner
+ * gave that person. [attempt] is then a secret the phone made up: with
  * the same one it may ask again when it never heard the answer.
  */
-@Serializable data class JoinRequest(val code: String, val name: String, val platform: Platform, val device: String, val member: String? = null, val attempt: String? = null)
+@Serializable data class JoinRequest(
+    val code: String, val name: String, val platform: Platform, val device: String, val member: String? = null, val attempt: String? = null,
+    val pin: String? = null,
+) {
+    companion object { const val PIN_LENGTH = 6 }
+}
 @Serializable data class FamilyCode(val code: String)
 /**
  * [token] is shown this one time. The server keeps only its hash. [home] is what the owner wrote down for a prepared

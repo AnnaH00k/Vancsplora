@@ -11,6 +11,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -18,6 +20,9 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -33,6 +38,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -41,6 +48,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapNotNull
@@ -60,11 +69,13 @@ import tech.hookin.vancsplora.data.Reply
 import tech.hookin.vancsplora.data.Saved
 import tech.hookin.vancsplora.data.isMember
 import tech.hookin.vancsplora.model.*
+import tech.hookin.vancsplora.model.JoinRequest
 import tech.hookin.vancsplora.model.Member
 import tech.hookin.vancsplora.model.MemberKind
 import tech.hookin.vancsplora.resources.*
 import tech.hookin.vancsplora.theme.Cozy
 import tech.hookin.vancsplora.ui.*
+import tech.hookin.vancsplora.ui.TextEntry
 import tech.hookin.vancsplora.ui.map.GeoBounds
 import tech.hookin.vancsplora.ui.map.GeoMap
 import tech.hookin.vancsplora.ui.map.RouteMap
@@ -85,12 +96,15 @@ fun IntroScreen(saved: Saved, live: Live, onDone: (AfterIntro) -> Unit) {
     val members = LocalMembers.current
     // The build for the family knows its code. Everyone else may have come through an invitation, which can be the same code.
     var family by remember { mutableStateOf(members?.takeIf { !it.crew.joined }?.let { it.phone.family ?: (Arrivals.errand.value as? Errand.Join)?.code?.takeIf(String::isNotEmpty) }) }
-    val pages = remember(family) { IntroPage.entries.filter { it != IntroPage.Who || family != null } }
+    // Whoever took a profile with an address does not need to be asked for it. It can be changed in the settings.
+    var known by rememberSaveable { mutableStateOf(members?.crew?.joined == true && saved.home != null) }
+    val pages = remember(family, known) { IntroPage.entries.filter { (it != IntroPage.Who || family != null) && (it != IntroPage.Home || !known) } }
     val pager = rememberPagerState { pages.size }
     val scope = rememberCoroutineScope()
     val reduce = LocalReduceMotion.current
     val last = pager.currentPage == pages.lastIndex
 
+    val now by rememberUpdatedState(pages)
     fun go(index: Int) {
         scope.launch { if (reduce) pager.scrollToPage(index) else pager.animateScrollToPage(index) }
     }
@@ -102,13 +116,17 @@ fun IntroScreen(saved: Saved, live: Live, onDone: (AfterIntro) -> Unit) {
         val begun = pager.currentPage > 0
         family = code
         // In a job of its own: this one ends with the change.
-        if (begun) scope.launch { snapshotFlow { pager.pageCount }.first { it == IntroPage.entries.size }; pager.scrollToPage(IntroPage.Who.ordinal) }
+        if (begun) scope.launch { snapshotFlow { pager.pageCount }.first { IntroPage.Who in now }; pager.scrollToPage(now.indexOf(IntroPage.Who)) }
     }
 
     // The system back button turns back a page; on the first page it leaves as usual.
     BackHandler(enabled = pager.currentPage > 0) { go(pager.currentPage - 1) }
 
-    Column(Modifier.fillMaxSize()) {
+    // While someone types, the room goes to the page and not to the buttons below it.
+    val density = LocalDensity.current
+    val keyboard = WindowInsets.ime
+    val typing by remember(density) { derivedStateOf { keyboard.getBottom(density) > 0 } }
+    Column(Modifier.fillMaxSize().imePadding()) {
         Row(
             Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(start = 20.dp, end = 8.dp).heightIn(min = 56.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -127,7 +145,7 @@ fun IntroScreen(saved: Saved, live: Live, onDone: (AfterIntro) -> Unit) {
             CompositionLocalProvider(LocalReduceMotion provides (reduce || !active)) {
                 when (pages[index]) {
                     IntroPage.Welcome -> WelcomePage(active)
-                    IntroPage.Who -> WhoPage(members!!, family!!)
+                    IntroPage.Who -> WhoPage(members!!, family!!) { known = saved.home != null }
                     IntroPage.Home -> HomePage(saved, live)
                     IntroPage.Trips -> TripsPage(saved.home, active)
                     IntroPage.Near -> NearPage(saved.origin, saved.home, active)
@@ -135,8 +153,8 @@ fun IntroScreen(saved: Saved, live: Live, onDone: (AfterIntro) -> Unit) {
                 }
             }
         }
-        HorizontalDivider(color = Cozy.colors.line)
-        Row(
+        if (!typing) HorizontalDivider(color = Cozy.colors.line)
+        if (!typing) Row(
             Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -265,7 +283,7 @@ private fun WelcomeMap(active: Boolean, modifier: Modifier) {
 
 /** [code] is that of a family, or of a single invitation. Only the server knows which. */
 @Composable
-private fun WhoPage(members: Members, code: String) {
+private fun WhoPage(members: Members, code: String, onCome: () -> Unit) {
     val crew = members.crew
     var people by remember { mutableStateOf<List<Member>?>(null) }
     val asking = rememberAsking()
@@ -290,7 +308,7 @@ private fun WhoPage(members: Members, code: String) {
             val names = people
             when {
                 names != null && names.isEmpty() -> Text(stringResource(Res.string.intro_who_nobody), style = MaterialTheme.typography.bodyLarge)
-                names != null -> WhoChoice(members, code, names, { people = it })
+                names != null -> WhoChoice(members, code, names, { people = it }, onCome)
                 asking.no is Reply.Refused -> Text(
                     stringResource(if (members.phone.family == code) Res.string.intro_who_ended else Res.string.intro_who_invited), style = MaterialTheme.typography.bodyLarge,
                 )
@@ -312,6 +330,8 @@ internal fun ColumnScope.WhoChoice(members: Members, code: String, people: List<
     var chosen by rememberSaveable { mutableStateOf<String?>(null) }
     var other by rememberSaveable { mutableStateOf(false) }
     // What went wrong belongs to the name it was said about, also when that one has left the list.
+    val pin = rememberTextFieldState()
+    var short by remember { mutableStateOf(false) }
     var tried by remember { mutableStateOf<Member?>(null) }
     val coming = rememberAsking {
         // The invitation has done its work.
@@ -324,23 +344,36 @@ internal fun ColumnScope.WhoChoice(members: Members, code: String, people: List<
 
     val person = people.firstOrNull { it.id == chosen }
     Column(Modifier.selectableGroup()) {
-        people.forEach { each -> WhoRow(each.name, stringResource(each.kind.label), each.id == chosen) { if (!coming.busy) { chosen = each.id; other = false } } }
+        people.forEach { each -> WhoRow(each.name, stringResource(each.kind.label), each.id == chosen) { if (!coming.busy && chosen != each.id) { chosen = each.id; other = false; short = false; pin.clearText() } } }
         WhoRow(stringResource(Res.string.intro_who_other), null, other) { if (!coming.busy) { other = true; chosen = null } }
     }
-    coming.no?.takeIf { person == null && !other || person?.id == tried?.id }?.let { Notice(wordsFor(it), Modifier.padding(vertical = 8.dp)) }
+    val no = coming.no?.takeIf { person == null && !other || person?.id == tried?.id }
+    if (person == null) no?.let { Notice(wordsFor(it), Modifier.padding(vertical = 8.dp)) }
     if (other) Aside(stringResource(Res.string.intro_who_other_body))
     if (person != null) {
-        Aside(stringResource(Res.string.join_stores))
-        LinkAction(stringResource(Res.string.privacy), AppConfig.privacyUrl)
-        Spacer(Modifier.height(8.dp))
-        PrimaryButton(if (coming.busy) stringResource(Res.string.crew_busy) else stringResource(Res.string.intro_who_me, person.name), Modifier.fillMaxWidth().bringIntoViewRequester(button)) {
+        val focus = LocalFocusManager.current
+        fun go() {
+            // Without the keyboard, what the server says has room to be seen.
+            focus.clearFocus()
+            val typed = pin.text.filter { it.isDigit() }.toString()
+            short = typed.length != JoinRequest.PIN_LENGTH
+            if (short) return
             tried = person
             coming.start {
                 // Where they live is theirs to say. What somebody else wrote down only fills the gap.
-                crew.claim(code, person, members.phone.platform, members.phone.device) { if (members.saved.home == null) members.saved.chooseHome(it) }
-                    .also { if (it is Reply.Refused) crew.family(code).let { now -> if (now is Reply.Yes) { chosen = null; onPeople(now.value) } } }
+                crew.claim(code, person, typed, members.phone.platform, members.phone.device) { if (members.saved.home == null) members.saved.chooseHome(it) }
+                    // The PIN was wrong, or somebody else was quicker. The names tell which.
+                    .also { if (it is Reply.Refused) crew.family(code).let { now -> if (now is Reply.Yes) { if (now.value.none { each -> each.id == person.id }) chosen = null; onPeople(now.value) } } }
             }
         }
+        Text(stringResource(Res.string.intro_who_pin, person.name), Modifier.padding(top = 8.dp, bottom = 4.dp), style = MaterialTheme.typography.labelLarge, color = Cozy.colors.inkSoft)
+        TextEntry(pin, stringResource(Res.string.intro_who_pin_hint), max = JoinRequest.PIN_LENGTH, keyboard = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), onEnter = ::go)
+        if (short) Notice(stringResource(Res.string.intro_who_pin_short), Modifier.padding(vertical = 8.dp))
+        else no?.let { Notice(wordsFor(it), Modifier.padding(vertical = 8.dp)) }
+        Aside(stringResource(Res.string.join_stores))
+        LinkAction(stringResource(Res.string.privacy), AppConfig.privacyUrl)
+        Spacer(Modifier.height(8.dp))
+        PrimaryButton(if (coming.busy) stringResource(Res.string.crew_busy) else stringResource(Res.string.intro_who_me, person.name), Modifier.fillMaxWidth().bringIntoViewRequester(button), ::go)
     }
 }
 

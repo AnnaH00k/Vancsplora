@@ -188,13 +188,17 @@ This prints a code. Type it into the app on your phone within 7 days. It works o
 
 ### Accounts prepared for the family
 
+`deploy/install.sh` does all of this together with an update of the server: put it, `server.tar`, `vancsplora.service` and `people.json` into one folder of your own on the laptop and run `sudo bash install.sh`. It goes back to the version before if the new one does not answer. By hand it goes like this.
+
 Instead of inviting everyone one by one, write them down in a file, as in `people.example.json`: name, `Vancouverite` or `Alien`, the same word under `household` for those who live together, `owner` for one, and the home if you know it. **The file holds names and an address. Never put it into the project, which is public.** Copy it to the laptop, readable for the server only, and then: **Laptop**
 
     sudo install -o vancsplora -m 600 ~/people.json /var/lib/vancsplora/people.json
     vancsplora people /var/lib/vancsplora/people.json
     sudo rm /var/lib/vancsplora/people.json; rm ~/people.json
 
-This prints one code for all of them. It goes into the app when you build it for the family (`vancsplora.family` in `local.properties` for Android, `VANCSPLORA_FAMILY` for iPhones, see `iosApp/README.md`), or into an invitation link. The tour then asks: are you one of these people? Everyone can be taken once. The home goes to that phone and is deleted here as soon as it has arrived. Whoever has the code sees the names, so it is for the family only. It ends after 60 days, and homes that nobody fetched are deleted then. `vancsplora family` makes a new code and ends the old one, so the apps then need the new one.
+This prints a PIN for each of them and one code for all. **The PINs are shown only this once.** Give everyone theirs, and only theirs: with it the tour lets them take their name. After 5 wrong PINs the phone that typed them has to wait 15 minutes. `vancsplora pin "Name"` makes a new one, also after a backup was put back.
+
+The code goes into the app when you build it for the family (`vancsplora.family` in `local.properties` for Android, `VANCSPLORA_FAMILY` for iPhones, see `iosApp/README.md`), or into an invitation link. The tour then asks: are you one of these people? Everyone can be taken once. The home goes to that phone and is deleted here as soon as it has arrived. Whoever has the code sees the names, so it is for the family only. It ends after 60 days, and homes that nobody fetched are deleted then. `vancsplora family` makes a new code and ends the old one, so the apps then need the new one.
 
 To add someone later, run it again with that person in the file. Whoever is there already stays as they are, also when they changed their name in the app, and the code stays the same for another 60 days. Include one person of a household to let someone new move in there.
 

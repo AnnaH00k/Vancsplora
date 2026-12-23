@@ -126,20 +126,33 @@ class Crew(
 
     /** Whom the owner prepared an account for and who has not come yet. [Reply.Refused] when [code] is not that of a family or too old. */
     suspend fun family(code: String): Reply<List<Member>> =
-        ask(HttpMethod.Post, MemberApi.FAMILY, Api.json.encodeToString(FamilyCode.serializer(), FamilyCode(code))) { decode(ListSerializer(Member.serializer()), it) }
+        ask(HttpMethod.Post, MemberApi.FAMILY, Api.json.encodeToString(FamilyCode.serializer(), FamilyCode(code))) { text ->
+            // Someone whose answer got lost has come already as far as the server knows. This phone may still try again.
+            decode(ListSerializer(Member.serializer()), text)?.let { all -> all + listOfNotNull(unheard()?.first?.takeIf { mine -> all.none { it.id == mine.id } }) }
+        }
 
-    /** [code] as [InviteCode.read] gives it. */
-    suspend fun join(code: String, name: String, platform: Platform, device: String): Reply<Account> =
-        signIn(JoinRequest(code, name.trim().take(MemberApi.MAX_NAME), platform, device.take(MemberApi.MAX_NAME))).account()
+    /** [code] as [InviteCode.read] gives it. [onHome] as in [claim], for somebody the owner prepared an account for. */
+    suspend fun join(code: String, name: String, platform: Platform, device: String, onHome: (Home) -> Unit = {}): Reply<Account> =
+        signIn(JoinRequest(code, name.trim().take(MemberApi.MAX_NAME), platform, device.take(MemberApi.MAX_NAME))).account(onHome)
 
-    /** One secret for each person tried, so that asking again after a lost answer is not taken for somebody else. */
-    private val attempts = HashMap<String, String>()
+    /** Whom this phone tried to be without hearing the answer, and the secret with which it may ask again, also after a restart. */
+    private fun unheard(): Pair<Member, String>? =
+        settings.getStringOrNull(TRIED)?.let { decode(Member.serializer(), it) }?.let { who -> settings.getStringOrNull(ATTEMPT)?.let { who to it } }
 
     /** This phone's owner is [member]. The home the owner of the family wrote down comes along this one time, see [Session.home]. */
-    suspend fun claim(code: String, member: Member, platform: Platform, device: String, onHome: (Home) -> Unit): Reply<Account> =
-        signIn(JoinRequest(code, member.name, platform, device.take(MemberApi.MAX_NAME), member.id, attempts.getOrPut(member.id) { @OptIn(ExperimentalUuidApi::class) Uuid.random().toString() })).also { if (it is Reply.Yes) it.value.home?.let(onHome) }.account()
+    suspend fun claim(code: String, member: Member, pin: String, platform: Platform, device: String, onHome: (Home) -> Unit): Reply<Account> =
+        withContext(NonCancellable) {
+            val attempt = unheard()?.takeIf { it.first.id == member.id }?.second ?: @OptIn(ExperimentalUuidApi::class) Uuid.random().toString()
+            keep { settings.putString(TRIED, Api.json.encodeToString(Member.serializer(), member)); settings.putString(ATTEMPT, attempt) }
+            val reply = signIn(JoinRequest(code, member.name, platform, device.take(MemberApi.MAX_NAME), member.id, attempt, pin))
+            if (reply is Reply.Yes || reply is Reply.Refused) { settings.remove(TRIED); settings.remove(ATTEMPT) }
+            reply.account(onHome)
+        }
 
-    private fun Reply<Session>.account(): Reply<Account> = when (this) { is Reply.Yes -> Reply.Yes(value.account); is Reply.No -> this }
+    private fun Reply<Session>.account(onHome: (Home) -> Unit): Reply<Account> = when (this) {
+        is Reply.Yes -> { value.home?.let(onHome); Reply.Yes(value.account) }
+        is Reply.No -> this
+    }
 
     /** Someone who leaves the page meanwhile has joined all the same: the code works only once. */
     private suspend fun signIn(body: JoinRequest): Reply<Session> = withContext(NonCancellable) {
@@ -401,6 +414,8 @@ class Crew(
         const val OUT = "crew.out"
         const val KNOWN = "crew.known"
         const val PROBE = "probe"
+        const val TRIED = "crew.tried"
+        const val ATTEMPT = "crew.attempt"
         val READABLE = Json { prettyPrint = true }
         val LENIENT = Json(Api.json) { coerceInputValues = true }
     }

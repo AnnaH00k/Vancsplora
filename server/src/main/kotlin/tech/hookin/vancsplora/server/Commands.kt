@@ -23,6 +23,7 @@ private val USAGE = """
     server owner "Name"            makes the owner and a code for their first phone
     server device "Name"           makes a code that signs another phone in as that member
     server people FILE             makes the accounts written down in FILE, and one code with which they say who they are
+    server pin "Name"              another PIN for someone who has not come yet
     server family                  makes a new code for those who have not come yet
     server requests                lists the feature requests
     server request <id> <status>   changes one: ${RequestStatus.entries.joinToString()}
@@ -34,7 +35,7 @@ private val USAGE = """
  */
 internal suspend fun command(args: List<String>, env: Map<String, String>, out: PrintStream, clock: Clock = Clock.System): Int {
     val known = when (args.firstOrNull()) {
-        "owner", "device", "people" -> args.size == 2
+        "owner", "device", "people", "pin" -> args.size == 2
         "requests", "family" -> args.size == 1
         "request" -> args.size == 3
         else -> false
@@ -78,11 +79,16 @@ private suspend fun run(args: List<String>, accounts: Accounts, out: PrintStream
                 return 2.also { out.println("${args[1]} cannot be read. See people.example.json for how it has to look.") }
             }
             wrongIn(people)?.let { return 2.also { _ -> out.println(it) } }
-            val (names, code, until) = accounts.prepare(people) ?: return 1.also { out.println("There is an owner already. Take \"owner\" out of the file.") }
-            out.println(if (names.isEmpty()) "Everyone in the file has an account already." else "Made: ${names.joinToString()}")
-            family(code, until, out)
+            val done = accounts.prepare(people) ?: return 1.also { out.println("There is an owner already. Take \"owner\" out of the file.") }
+            if (done.made.isEmpty()) out.println("Everyone in the file has an account already.")
+            else {
+                out.println("Made. Each of them needs their own PIN, which is shown only now:")
+                done.made.forEach { (name, pin) -> out.println("  $name: $pin") }
+            }
+            family(done.code, done.until, out)
             if (people.any { it.home != null }) out.println("The file holds addresses. Delete it once everybody has joined.")
         }
+        "pin" -> out.println("PIN for ${args[1].trim()}: ${accounts.newPin(args[1].trim()) ?: return 1.also { out.println("Nobody who is still to come is called that in the file.") }}")
         "family" -> {
             val (names, code, until) = accounts.newFamilyCode() ?: return 1.also { out.println("Nobody is missing.") }
             out.println("Not here yet: ${names.joinToString()}")
@@ -117,7 +123,7 @@ private fun wrongIn(people: List<Prepared>): String? = when {
 private fun family(code: String?, until: Instant, out: PrintStream) {
     if (code == null) return out.println("The code for the family stays the same and works until ${day(until)}. To end it and get a new one: family")
     out.println("Code for the family, until ${day(until)}: ${InviteCode.show(code)}")
-    out.println("Whoever has it sees the names and can come as any of them. Give it to nobody else.")
+    out.println("Whoever has it sees the names. To come as one of them they need the PIN too.")
 }
 
 private fun day(at: Instant) = at.toLocalDateTime(VANCOUVER).date
