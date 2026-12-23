@@ -9,8 +9,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import tech.hookin.vancsplora.AppConfig
-import tech.hookin.vancsplora.data.Bundled
+import tech.hookin.vancsplora.data.LocalAtlas
 import tech.hookin.vancsplora.data.Saved
+import tech.hookin.vancsplora.model.minutesFrom
 import tech.hookin.vancsplora.resources.*
 import tech.hookin.vancsplora.theme.Cozy
 import tech.hookin.vancsplora.ui.*
@@ -18,7 +19,7 @@ import tech.hookin.vancsplora.ui.*
 /** What the reader keeps, and the settings under it. */
 @Composable
 fun ProfileScreen(saved: Saved, onTrip: (String) -> Unit, onTrips: () -> Unit, onHome: () -> Unit, onIntro: () -> Unit) {
-    val trips = Bundled.trips.current()?.filter { it.id in saved.trips }
+    val trips = LocalAtlas.current.trips()?.filter { it.id in saved.trips }
     val origin = saved.origin
     val title = stringResource(Res.string.profile_title)
     val intro = stringResource(Res.string.profile_intro)

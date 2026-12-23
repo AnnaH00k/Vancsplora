@@ -1551,6 +1551,3161 @@
     }
   },
   {
+    "id": "grouse-mountain",
+    "name": "Grouse Mountain",
+    "summary": "Ride the Skyride from the edge of the city into snow. You can skate, snowshoe and look back over Vancouver, all reachable by SeaBus and one bus.",
+    "region": "North Shore",
+    "travelMinutes": 55,
+    "travelSummary": "SeaBus, then bus 236 to the Skyride",
+    "travelSteps": [
+      "Take the SeaBus from Waterfront Station to Lonsdale Quay.",
+      "Change to TransLink bus 236 and ride to the last stop at Grouse Mountain.",
+      "Ride the Skyride or the Blue Grouse Gondola up. Your admission ticket covers it.",
+      "From December 19 to January 3 a free winter shuttle also leaves from Canada Place for people with round-trip admission."
+    ],
+    "nights": 0,
+    "tags": [
+      "CarFree",
+      "DayTrip",
+      "Snow"
+    ],
+    "seasons": [
+      "Spring",
+      "Summer",
+      "Autumn",
+      "Winter"
+    ],
+    "budget": "Low",
+    "highlights": [
+      "Mountaintop skating pond and snowshoe trails in winter.",
+      "The Light Walk, included with admission.",
+      "Wide views over the city from the top on a clear day.",
+      "The Peak of Christmas, with Santa and reindeer, until December 24."
+    ],
+    "tips": [
+      "Ask at Guest Services about the $10 discount for arriving by transit. It cannot be combined with other offers.",
+      "Lower Mainland residents pay a lower admission rate.",
+      "Bring warm waterproof layers. It is much colder at the top than downtown.",
+      "Check the conditions for the day before you leave, because activities can change with the weather."
+    ],
+    "links": [
+      {
+        "label": "Grouse Mountain: getting here",
+        "url": "https://www.grousemountain.com/location-getting-here"
+      },
+      {
+        "label": "Grouse Mountain: admission prices",
+        "url": "https://www.grousemountain.com/skatingpond/mountain-admission-tickets"
+      },
+      {
+        "label": "TransLink bus 236",
+        "url": "https://www.translink.ca/schedules-and-maps/route/236/direction/0/schedule"
+      }
+    ],
+    "checked": "2026-12-23",
+    "point": {
+      "lat": 49.3802,
+      "lon": -123.0818
+    },
+    "legs": [
+      {
+        "mode": "SeaBus",
+        "label": "SeaBus to Lonsdale Quay",
+        "minutes": 20,
+        "path": [
+          {
+            "lat": 49.2869,
+            "lon": -123.1094
+          },
+          {
+            "lat": 49.2881,
+            "lon": -123.1061
+          },
+          {
+            "lat": 49.2897,
+            "lon": -123.1029
+          },
+          {
+            "lat": 49.2931,
+            "lon": -123.0983
+          },
+          {
+            "lat": 49.2965,
+            "lon": -123.0937
+          },
+          {
+            "lat": 49.2982,
+            "lon": -123.0922
+          },
+          {
+            "lat": 49.3038,
+            "lon": -123.0881
+          },
+          {
+            "lat": 49.3095,
+            "lon": -123.0839
+          }
+        ]
+      },
+      {
+        "mode": "Bus",
+        "label": "Bus 236 to Grouse Mountain",
+        "minutes": 35,
+        "path": [
+          {
+            "lat": 49.3103,
+            "lon": -123.0838
+          },
+          {
+            "lat": 49.3107,
+            "lon": -123.0834
+          },
+          {
+            "lat": 49.3111,
+            "lon": -123.0839
+          },
+          {
+            "lat": 49.3124,
+            "lon": -123.0826
+          },
+          {
+            "lat": 49.3138,
+            "lon": -123.0859
+          },
+          {
+            "lat": 49.3173,
+            "lon": -123.0858
+          },
+          {
+            "lat": 49.3202,
+            "lon": -123.0917
+          },
+          {
+            "lat": 49.3238,
+            "lon": -123.102
+          },
+          {
+            "lat": 49.3239,
+            "lon": -123.1141
+          },
+          {
+            "lat": 49.3246,
+            "lon": -123.1141
+          },
+          {
+            "lat": 49.3239,
+            "lon": -123.1141
+          },
+          {
+            "lat": 49.324,
+            "lon": -123.1189
+          },
+          {
+            "lat": 49.3272,
+            "lon": -123.1191
+          },
+          {
+            "lat": 49.3302,
+            "lon": -123.1173
+          },
+          {
+            "lat": 49.3328,
+            "lon": -123.1172
+          },
+          {
+            "lat": 49.3344,
+            "lon": -123.116
+          },
+          {
+            "lat": 49.3386,
+            "lon": -123.1144
+          },
+          {
+            "lat": 49.3397,
+            "lon": -123.1145
+          },
+          {
+            "lat": 49.343,
+            "lon": -123.1134
+          },
+          {
+            "lat": 49.3448,
+            "lon": -123.1111
+          },
+          {
+            "lat": 49.3484,
+            "lon": -123.1113
+          },
+          {
+            "lat": 49.3488,
+            "lon": -123.1093
+          },
+          {
+            "lat": 49.3501,
+            "lon": -123.1081
+          },
+          {
+            "lat": 49.356,
+            "lon": -123.1061
+          },
+          {
+            "lat": 49.3583,
+            "lon": -123.1069
+          },
+          {
+            "lat": 49.3609,
+            "lon": -123.104
+          },
+          {
+            "lat": 49.364,
+            "lon": -123.1033
+          },
+          {
+            "lat": 49.3688,
+            "lon": -123.0999
+          },
+          {
+            "lat": 49.3714,
+            "lon": -123.0987
+          },
+          {
+            "lat": 49.3718,
+            "lon": -123.0991
+          }
+        ]
+      }
+    ],
+    "price": {
+      "lines": [
+        {
+          "label": "TransLink SeaBus and bus, return",
+          "low": 6,
+          "high": 10
+        },
+        {
+          "label": "Mountain admission, adult",
+          "low": 78,
+          "high": 93
+        }
+      ],
+      "note": "TransLink fares are Compass card to cash, from its current fare page. The SeaBus costs a two zone fare on weekdays before 6:30 pm. Admission is $74 for Lower Mainland residents and $89 otherwise, with 5% GST added. Lift tickets and rentals are not included.",
+      "checked": "2026-12-23"
+    }
+  },
+  {
+    "id": "cypress-mountain",
+    "name": "Cypress Mountain",
+    "summary": "Snowshoe trails through snowy forest and a tube park, high above West Vancouver. A private shuttle takes you up from downtown.",
+    "region": "North Shore",
+    "travelMinutes": 70,
+    "travelSummary": "Shuttle from the Vancouver Art Gallery",
+    "travelSteps": [
+      "Book a seat online with Cypress Coach Lines before you go.",
+      "Walk to the Vancouver Art Gallery stop.",
+      "Ride the shuttle to the downhill area, about 45 minutes to an hour. Cross country, snowshoe and tubing areas are lower down the same road, so check where to get off."
+    ],
+    "nights": 0,
+    "tags": [
+      "CarFree",
+      "DayTrip",
+      "Snow"
+    ],
+    "seasons": [
+      "Winter"
+    ],
+    "budget": "Low",
+    "highlights": [
+      "11 km of self-guided snowshoe trails on Hollyburn Ridge. Snowshoes can be rented.",
+      "A tube park for ages 6 and up, with five chutes.",
+      "Skiing and snowboarding, with night skiing on most days."
+    ],
+    "tips": [
+      "On December 24 and 25 the resort is open 9 am to 4 pm, with no night skiing.",
+      "Check the return times before you go up, and leave time to get back to your stop.",
+      "Drivers need winter tires on Cypress Bowl Road from October 1 to April 30.",
+      "You need snowshoes on the snowshoe trails. Spikes are not allowed there."
+    ],
+    "links": [
+      {
+        "label": "Cypress Coach Lines: book the shuttle",
+        "url": "https://ccl.zaui.net/booking/web/#/guest/p2p"
+      },
+      {
+        "label": "Cypress Mountain: getting here",
+        "url": "https://www.cypressmountain.com/getting-here"
+      },
+      {
+        "label": "Cypress Mountain: snowshoeing",
+        "url": "https://www.cypressmountain.com/winter-activities/snowshoeing"
+      }
+    ],
+    "checked": "2026-12-23",
+    "point": {
+      "lat": 49.3962,
+      "lon": -123.2045
+    },
+    "legs": [
+      {
+        "mode": "Walk",
+        "label": "Walk to the Art Gallery stop",
+        "minutes": 10,
+        "path": [
+          {
+            "lat": 49.2855,
+            "lon": -123.1112
+          },
+          {
+            "lat": 49.2854,
+            "lon": -123.1109
+          },
+          {
+            "lat": 49.2852,
+            "lon": -123.1112
+          },
+          {
+            "lat": 49.2851,
+            "lon": -123.1112
+          },
+          {
+            "lat": 49.285,
+            "lon": -123.1114
+          },
+          {
+            "lat": 49.286,
+            "lon": -123.1129
+          },
+          {
+            "lat": 49.2861,
+            "lon": -123.1129
+          },
+          {
+            "lat": 49.2864,
+            "lon": -123.1135
+          },
+          {
+            "lat": 49.2866,
+            "lon": -123.1139
+          },
+          {
+            "lat": 49.2809,
+            "lon": -123.1224
+          },
+          {
+            "lat": 49.2816,
+            "lon": -123.1234
+          },
+          {
+            "lat": 49.2832,
+            "lon": -123.121
+          }
+        ]
+      },
+      {
+        "mode": "Shuttle",
+        "label": "Cypress shuttle to the mountain",
+        "minutes": 60,
+        "path": [
+          {
+            "lat": 49.2832,
+            "lon": -123.121
+          },
+          {
+            "lat": 49.2948,
+            "lon": -123.1367
+          },
+          {
+            "lat": 49.2974,
+            "lon": -123.136
+          },
+          {
+            "lat": 49.2978,
+            "lon": -123.1309
+          },
+          {
+            "lat": 49.3008,
+            "lon": -123.1302
+          },
+          {
+            "lat": 49.3,
+            "lon": -123.1265
+          },
+          {
+            "lat": 49.3014,
+            "lon": -123.1252
+          },
+          {
+            "lat": 49.3033,
+            "lon": -123.1313
+          },
+          {
+            "lat": 49.3118,
+            "lon": -123.1398
+          },
+          {
+            "lat": 49.3083,
+            "lon": -123.1415
+          },
+          {
+            "lat": 49.3093,
+            "lon": -123.144
+          },
+          {
+            "lat": 49.3264,
+            "lon": -123.1272
+          },
+          {
+            "lat": 49.3275,
+            "lon": -123.1349
+          },
+          {
+            "lat": 49.3411,
+            "lon": -123.1346
+          },
+          {
+            "lat": 49.3462,
+            "lon": -123.1447
+          },
+          {
+            "lat": 49.3429,
+            "lon": -123.1517
+          },
+          {
+            "lat": 49.345,
+            "lon": -123.1838
+          },
+          {
+            "lat": 49.35,
+            "lon": -123.1871
+          },
+          {
+            "lat": 49.3519,
+            "lon": -123.2033
+          },
+          {
+            "lat": 49.3542,
+            "lon": -123.1921
+          },
+          {
+            "lat": 49.3538,
+            "lon": -123.1775
+          },
+          {
+            "lat": 49.3577,
+            "lon": -123.198
+          },
+          {
+            "lat": 49.3583,
+            "lon": -123.2128
+          },
+          {
+            "lat": 49.3612,
+            "lon": -123.2058
+          },
+          {
+            "lat": 49.3629,
+            "lon": -123.1876
+          },
+          {
+            "lat": 49.3653,
+            "lon": -123.1925
+          },
+          {
+            "lat": 49.3718,
+            "lon": -123.1957
+          },
+          {
+            "lat": 49.3887,
+            "lon": -123.1892
+          },
+          {
+            "lat": 49.3942,
+            "lon": -123.1943
+          },
+          {
+            "lat": 49.3962,
+            "lon": -123.2045
+          }
+        ]
+      }
+    ],
+    "price": {
+      "lines": [
+        {
+          "label": "Cypress Coach Lines shuttle, return",
+          "low": 40,
+          "high": 42
+        }
+      ],
+      "note": "The shuttle showed a fare from $19.75 each way; the high figure allows for tax. Trail, tube and lift tickets and rentals are extra and are not included, because prices are sold online by date.",
+      "checked": "2026-12-23"
+    }
+  },
+  {
+    "id": "capilano-suspension-bridge",
+    "name": "Capilano Suspension Bridge Park",
+    "summary": "A swaying footbridge over a deep forest canyon, lit up after dark in winter. A free shuttle from Canada Place makes it an easy outing.",
+    "region": "North Shore",
+    "travelMinutes": 35,
+    "travelSummary": "Free park shuttle from Canada Place",
+    "travelSteps": [
+      "Buy a timed ticket online. It costs less than at the window.",
+      "Catch the free park shuttle at Canada Place. Seats are first come, first served.",
+      "Ride about 20 minutes to the park. Keep your ticket, because you need it for the ride back.",
+      "By transit instead, take the SeaBus to Lonsdale Quay and then bus 236."
+    ],
+    "nights": 0,
+    "tags": [
+      "CarFree",
+      "DayTrip"
+    ],
+    "seasons": [
+      "Spring",
+      "Summer",
+      "Autumn",
+      "Winter"
+    ],
+    "budget": "Low",
+    "highlights": [
+      "The suspension bridge across the Capilano canyon.",
+      "Treetops Adventure, a walk on small bridges among the trees.",
+      "Cliffwalk, a narrow path along the canyon wall.",
+      "Canyon Lights, the winter light display, until January 10, 2027."
+    ],
+    "tips": [
+      "Until January 10 the park is open 11 am to 10 pm, with gates closing at 9 pm. It is closed on December 25.",
+      "The bridge, Treetops Adventure and Cliffwalk are not wheelchair accessible.",
+      "Under 15s must come with an adult.",
+      "BC residents can get a free annual pass with a paid visit."
+    ],
+    "links": [
+      {
+        "label": "Capilano: tickets and hours",
+        "url": "https://www.capbridge.com/tickets-and-hours/"
+      },
+      {
+        "label": "Capilano: free shuttle schedule",
+        "url": "https://www.capbridge.com/shuttle-schedule/"
+      },
+      {
+        "label": "Capilano: Canyon Lights",
+        "url": "https://www.capbridge.com/explore/canyon-lights/"
+      }
+    ],
+    "checked": "2026-12-23",
+    "point": {
+      "lat": 49.3429,
+      "lon": -123.1149
+    },
+    "legs": [
+      {
+        "mode": "Walk",
+        "label": "Walk to Canada Place",
+        "minutes": 5,
+        "path": [
+          {
+            "lat": 49.2856,
+            "lon": -123.1115
+          },
+          {
+            "lat": 49.2861,
+            "lon": -123.1114
+          },
+          {
+            "lat": 49.2863,
+            "lon": -123.1114
+          },
+          {
+            "lat": 49.2866,
+            "lon": -123.1113
+          },
+          {
+            "lat": 49.287,
+            "lon": -123.1112
+          },
+          {
+            "lat": 49.2874,
+            "lon": -123.1112
+          },
+          {
+            "lat": 49.2878,
+            "lon": -123.1112
+          },
+          {
+            "lat": 49.2883,
+            "lon": -123.1112
+          }
+        ]
+      },
+      {
+        "mode": "Shuttle",
+        "label": "Free park shuttle",
+        "minutes": 30,
+        "path": [
+          {
+            "lat": 49.2882,
+            "lon": -123.1112
+          },
+          {
+            "lat": 49.2874,
+            "lon": -123.1129
+          },
+          {
+            "lat": 49.2889,
+            "lon": -123.1181
+          },
+          {
+            "lat": 49.2883,
+            "lon": -123.1189
+          },
+          {
+            "lat": 49.2877,
+            "lon": -123.1161
+          },
+          {
+            "lat": 49.2871,
+            "lon": -123.117
+          },
+          {
+            "lat": 49.2904,
+            "lon": -123.1304
+          },
+          {
+            "lat": 49.2946,
+            "lon": -123.1366
+          },
+          {
+            "lat": 49.2972,
+            "lon": -123.1362
+          },
+          {
+            "lat": 49.2975,
+            "lon": -123.1316
+          },
+          {
+            "lat": 49.3008,
+            "lon": -123.1302
+          },
+          {
+            "lat": 49.3,
+            "lon": -123.1265
+          },
+          {
+            "lat": 49.3014,
+            "lon": -123.1252
+          },
+          {
+            "lat": 49.3024,
+            "lon": -123.1266
+          },
+          {
+            "lat": 49.3033,
+            "lon": -123.1313
+          },
+          {
+            "lat": 49.3118,
+            "lon": -123.1398
+          },
+          {
+            "lat": 49.3083,
+            "lon": -123.1415
+          },
+          {
+            "lat": 49.3093,
+            "lon": -123.144
+          },
+          {
+            "lat": 49.3254,
+            "lon": -123.1293
+          },
+          {
+            "lat": 49.3255,
+            "lon": -123.1286
+          },
+          {
+            "lat": 49.3235,
+            "lon": -123.131
+          },
+          {
+            "lat": 49.3232,
+            "lon": -123.1302
+          },
+          {
+            "lat": 49.3243,
+            "lon": -123.1288
+          },
+          {
+            "lat": 49.3232,
+            "lon": -123.1302
+          },
+          {
+            "lat": 49.3235,
+            "lon": -123.131
+          },
+          {
+            "lat": 49.3256,
+            "lon": -123.1284
+          },
+          {
+            "lat": 49.3242,
+            "lon": -123.1226
+          },
+          {
+            "lat": 49.3271,
+            "lon": -123.1192
+          },
+          {
+            "lat": 49.3302,
+            "lon": -123.1173
+          },
+          {
+            "lat": 49.3429,
+            "lon": -123.1135
+          }
+        ]
+      }
+    ],
+    "price": {
+      "lines": [
+        {
+          "label": "Park admission, adult",
+          "low": 81,
+          "high": 84
+        }
+      ],
+      "note": "The online adult price was $76.95 and the window price $79.95, with 5% GST added. The shuttle is free.",
+      "checked": "2026-12-23"
+    }
+  },
+  {
+    "id": "lighthouse-park",
+    "name": "Lighthouse Park",
+    "summary": "Old forest, rocky shore and a view of a working lighthouse, at the end of a single bus ride. No ticket needed.",
+    "region": "West Vancouver",
+    "travelMinutes": 60,
+    "travelSummary": "Bus 250 from Georgia Street",
+    "travelSteps": [
+      "Take TransLink bus 250 toward Horseshoe Bay from Georgia Street downtown.",
+      "Get off at Beacon Lane on Marine Drive.",
+      "Walk down Beacon Lane, about 350 m, to the parking lot where the trails start."
+    ],
+    "nights": 0,
+    "tags": [
+      "CarFree",
+      "DayTrip",
+      "Hiking"
+    ],
+    "seasons": [
+      "Spring",
+      "Summer",
+      "Autumn",
+      "Winter"
+    ],
+    "budget": "Low",
+    "highlights": [
+      "The lighthouse viewpoint, an easy walk along the wide Beacon Lane Trail.",
+      "A loop of about 6 km through old forest, around 2.5 hours.",
+      "East Beach, with views back to downtown.",
+      "Eagles often seen overhead."
+    ],
+    "tips": [
+      "The lighthouse itself is closed to the public.",
+      "Trails can be rooty and slippery when wet. Wear shoes with grip and turn back before dark.",
+      "There are toilets near the parking lot and near the lighthouse."
+    ],
+    "links": [
+      {
+        "label": "Destination Vancouver: Lighthouse Park hike",
+        "url": "https://www.destinationvancouver.com/inspirations/outdoors/januarys-vancouver-hike-of-the-month-lighthouse-park"
+      },
+      {
+        "label": "Destination Vancouver: things to do",
+        "url": "https://www.destinationvancouver.com/inspirations/outdoors/5-things-to-do-at-lighthouse-park"
+      },
+      {
+        "label": "TransLink bus 250",
+        "url": "https://www.translink.ca/schedules-and-maps/route/250/direction/0/schedule"
+      }
+    ],
+    "checked": "2026-12-23",
+    "point": {
+      "lat": 49.3331,
+      "lon": -123.2637
+    },
+    "legs": [
+      {
+        "mode": "Walk",
+        "label": "Walk to Georgia Street",
+        "minutes": 5,
+        "path": [
+          {
+            "lat": 49.2856,
+            "lon": -123.1115
+          },
+          {
+            "lat": 49.2854,
+            "lon": -123.1124
+          },
+          {
+            "lat": 49.2851,
+            "lon": -123.1132
+          },
+          {
+            "lat": 49.2846,
+            "lon": -123.1149
+          },
+          {
+            "lat": 49.2844,
+            "lon": -123.1158
+          },
+          {
+            "lat": 49.2842,
+            "lon": -123.1167
+          },
+          {
+            "lat": 49.284,
+            "lon": -123.1176
+          },
+          {
+            "lat": 49.2838,
+            "lon": -123.1186
+          }
+        ]
+      },
+      {
+        "mode": "Bus",
+        "label": "Bus 250 to Beacon Lane",
+        "minutes": 45,
+        "path": [
+          {
+            "lat": 49.2836,
+            "lon": -123.1184
+          },
+          {
+            "lat": 49.2831,
+            "lon": -123.1191
+          },
+          {
+            "lat": 49.2948,
+            "lon": -123.1366
+          },
+          {
+            "lat": 49.2974,
+            "lon": -123.136
+          },
+          {
+            "lat": 49.2978,
+            "lon": -123.1309
+          },
+          {
+            "lat": 49.3008,
+            "lon": -123.1302
+          },
+          {
+            "lat": 49.3,
+            "lon": -123.1265
+          },
+          {
+            "lat": 49.3014,
+            "lon": -123.1252
+          },
+          {
+            "lat": 49.3033,
+            "lon": -123.1313
+          },
+          {
+            "lat": 49.3118,
+            "lon": -123.1398
+          },
+          {
+            "lat": 49.3083,
+            "lon": -123.1415
+          },
+          {
+            "lat": 49.3093,
+            "lon": -123.144
+          },
+          {
+            "lat": 49.3269,
+            "lon": -123.1276
+          },
+          {
+            "lat": 49.326,
+            "lon": -123.1279
+          },
+          {
+            "lat": 49.3272,
+            "lon": -123.1336
+          },
+          {
+            "lat": 49.327,
+            "lon": -123.1524
+          },
+          {
+            "lat": 49.3285,
+            "lon": -123.1578
+          },
+          {
+            "lat": 49.3287,
+            "lon": -123.1642
+          },
+          {
+            "lat": 49.331,
+            "lon": -123.1718
+          },
+          {
+            "lat": 49.3332,
+            "lon": -123.1751
+          },
+          {
+            "lat": 49.335,
+            "lon": -123.1823
+          },
+          {
+            "lat": 49.3335,
+            "lon": -123.1825
+          },
+          {
+            "lat": 49.3349,
+            "lon": -123.1824
+          },
+          {
+            "lat": 49.342,
+            "lon": -123.2121
+          },
+          {
+            "lat": 49.3384,
+            "lon": -123.2193
+          },
+          {
+            "lat": 49.342,
+            "lon": -123.2284
+          },
+          {
+            "lat": 49.3405,
+            "lon": -123.2367
+          },
+          {
+            "lat": 49.3414,
+            "lon": -123.2448
+          },
+          {
+            "lat": 49.3403,
+            "lon": -123.2637
+          },
+          {
+            "lat": 49.3396,
+            "lon": -123.2612
+          }
+        ]
+      },
+      {
+        "mode": "Walk",
+        "label": "Walk down Beacon Lane",
+        "minutes": 8,
+        "path": [
+          {
+            "lat": 49.3396,
+            "lon": -123.2612
+          },
+          {
+            "lat": 49.3396,
+            "lon": -123.262
+          },
+          {
+            "lat": 49.3396,
+            "lon": -123.2628
+          },
+          {
+            "lat": 49.3398,
+            "lon": -123.2632
+          },
+          {
+            "lat": 49.3401,
+            "lon": -123.2638
+          },
+          {
+            "lat": 49.3399,
+            "lon": -123.264
+          },
+          {
+            "lat": 49.3397,
+            "lon": -123.264
+          },
+          {
+            "lat": 49.339,
+            "lon": -123.2635
+          },
+          {
+            "lat": 49.3385,
+            "lon": -123.2635
+          },
+          {
+            "lat": 49.338,
+            "lon": -123.2634
+          },
+          {
+            "lat": 49.3373,
+            "lon": -123.263
+          },
+          {
+            "lat": 49.3369,
+            "lon": -123.2627
+          }
+        ]
+      }
+    ],
+    "price": {
+      "lines": [
+        {
+          "label": "TransLink bus, 1 zone each way",
+          "low": 6,
+          "high": 7
+        }
+      ],
+      "note": "TransLink fares are Compass card to cash, from its current fare page.",
+      "checked": "2026-12-23"
+    }
+  },
+  {
+    "id": "new-westminster-quay",
+    "name": "New Westminster Quay",
+    "summary": "A riverside boardwalk, a by-donation city museum and views of the working Fraser River. The SkyTrain gets you there in about half an hour.",
+    "region": "New Westminster",
+    "travelMinutes": 35,
+    "travelSummary": "SkyTrain to New Westminster",
+    "travelSteps": [
+      "Take the Expo Line from Waterfront to New Westminster Station. Both branches stop there.",
+      "Walk down to the river at the Quay.",
+      "Follow the boardwalk to Westminster Pier Park. The museum is uphill at the Anvil Centre on Columbia Street."
+    ],
+    "nights": 0,
+    "tags": [
+      "CarFree",
+      "DayTrip",
+      "Culture"
+    ],
+    "seasons": [
+      "Spring",
+      "Summer",
+      "Autumn",
+      "Winter"
+    ],
+    "budget": "Low",
+    "highlights": [
+      "Westminster Pier Park, with a 325 m boardwalk over the river.",
+      "A 2.5 km walk along the waterfront.",
+      "New Westminster Museum in the Anvil Centre, open every week, by donation.",
+      "Irving House, a heritage house open on weekend afternoons."
+    ],
+    "tips": [
+      "The museum is open weekdays 10 am to 8 pm and weekends 10 am to 5 pm. Call ahead around holidays.",
+      "Irving House opens Saturday and Sunday, noon to 4 pm.",
+      "The Samson V sternwheeler museum is closed until May 2027."
+    ],
+    "links": [
+      {
+        "label": "City of New Westminster: the museum",
+        "url": "https://www.newwestcity.ca/community-culture/museums-archives/new-westminster-museum"
+      },
+      {
+        "label": "City of New Westminster: Pier Park",
+        "url": "https://www.newwestcity.ca/parks-recreation/parks/westminster-pier-park"
+      }
+    ],
+    "checked": "2026-12-23",
+    "point": {
+      "lat": 49.2001,
+      "lon": -122.9106
+    },
+    "legs": [
+      {
+        "mode": "Train",
+        "label": "Expo Line to New Westminster",
+        "minutes": 30,
+        "path": [
+          {
+            "lat": 49.2862,
+            "lon": -123.1118
+          },
+          {
+            "lat": 49.2856,
+            "lon": -123.1198
+          },
+          {
+            "lat": 49.2832,
+            "lon": -123.116
+          },
+          {
+            "lat": 49.2794,
+            "lon": -123.1093
+          },
+          {
+            "lat": 49.2732,
+            "lon": -123.1004
+          },
+          {
+            "lat": 49.2619,
+            "lon": -123.0691
+          },
+          {
+            "lat": 49.2485,
+            "lon": -123.056
+          },
+          {
+            "lat": 49.2442,
+            "lon": -123.0459
+          },
+          {
+            "lat": 49.2384,
+            "lon": -123.0317
+          },
+          {
+            "lat": 49.2298,
+            "lon": -123.0127
+          },
+          {
+            "lat": 49.2258,
+            "lon": -123.0039
+          },
+          {
+            "lat": 49.2201,
+            "lon": -122.9884
+          },
+          {
+            "lat": 49.2121,
+            "lon": -122.9592
+          },
+          {
+            "lat": 49.2,
+            "lon": -122.949
+          },
+          {
+            "lat": 49.2014,
+            "lon": -122.9127
+          }
+        ]
+      },
+      {
+        "mode": "Walk",
+        "label": "Walk to the Quay",
+        "minutes": 5,
+        "path": [
+          {
+            "lat": 49.2014,
+            "lon": -122.9127
+          },
+          {
+            "lat": 49.2013,
+            "lon": -122.9122
+          },
+          {
+            "lat": 49.2012,
+            "lon": -122.9119
+          },
+          {
+            "lat": 49.2011,
+            "lon": -122.9117
+          },
+          {
+            "lat": 49.2009,
+            "lon": -122.9112
+          },
+          {
+            "lat": 49.2008,
+            "lon": -122.9108
+          },
+          {
+            "lat": 49.2005,
+            "lon": -122.9107
+          },
+          {
+            "lat": 49.2001,
+            "lon": -122.9106
+          }
+        ]
+      }
+    ],
+    "price": {
+      "lines": [
+        {
+          "label": "TransLink SkyTrain, return",
+          "low": 6,
+          "high": 10
+        }
+      ],
+      "note": "TransLink fares are Compass card to cash, from its current fare page. The trip is two zones on weekdays before 6:30 pm, one zone otherwise. The museum takes donations.",
+      "checked": "2026-12-23"
+    }
+  },
+  {
+    "id": "port-moody-rocky-point",
+    "name": "Port Moody and Rocky Point",
+    "summary": "A flat shoreline walk at the head of Burrard Inlet, with a pier, birds and a small local museum. An easy half day by SkyTrain.",
+    "region": "Tri-Cities",
+    "travelMinutes": 50,
+    "travelSummary": "SkyTrain to Moody Centre, then a short walk",
+    "travelSteps": [
+      "Take the SkyTrain to the Millennium Line and ride east to Moody Centre Station.",
+      "Walk to Rocky Point Park on the water, about 10 minutes.",
+      "Start the Shoreline Trail from the pier."
+    ],
+    "nights": 0,
+    "tags": [
+      "CarFree",
+      "DayTrip",
+      "Hiking",
+      "Culture"
+    ],
+    "seasons": [
+      "Spring",
+      "Summer",
+      "Autumn",
+      "Winter"
+    ],
+    "budget": "Low",
+    "highlights": [
+      "The Shoreline Trail, about 6 km there and back toward Old Orchard Park, around two hours.",
+      "A boardwalk section along Pigeon Cove.",
+      "The pier at Rocky Point Park.",
+      "PoMo Museum, the local history museum, by donation."
+    ],
+    "tips": [
+      "PoMo Museum is open Wednesday to Sunday, noon to 4 pm, from September to May. It closes on statutory holidays.",
+      "One path is paved and shared with bikes. The other is gravel and for walking.",
+      "Keep dogs on a leash."
+    ],
+    "links": [
+      {
+        "label": "City of Port Moody: Shoreline Trail",
+        "url": "https://www.portmoody.ca/parks-recreation-and-environment/trails-and-paths/shoreline-trail/"
+      },
+      {
+        "label": "PoMo Museum: hours",
+        "url": "https://www.pomo.museum/hours-admission"
+      }
+    ],
+    "checked": "2026-12-23",
+    "point": {
+      "lat": 49.2812,
+      "lon": -122.849
+    },
+    "legs": [
+      {
+        "mode": "Train",
+        "label": "SkyTrain to Moody Centre",
+        "minutes": 40,
+        "path": [
+          {
+            "lat": 49.2862,
+            "lon": -123.1118
+          },
+          {
+            "lat": 49.2856,
+            "lon": -123.1198
+          },
+          {
+            "lat": 49.2832,
+            "lon": -123.116
+          },
+          {
+            "lat": 49.2794,
+            "lon": -123.1093
+          },
+          {
+            "lat": 49.2732,
+            "lon": -123.1004
+          },
+          {
+            "lat": 49.2619,
+            "lon": -123.0691
+          },
+          {
+            "lat": 49.2589,
+            "lon": -123.0453
+          },
+          {
+            "lat": 49.2607,
+            "lon": -123.0331
+          },
+          {
+            "lat": 49.265,
+            "lon": -123.0134
+          },
+          {
+            "lat": 49.2664,
+            "lon": -123.0017
+          },
+          {
+            "lat": 49.2647,
+            "lon": -122.9821
+          },
+          {
+            "lat": 49.2592,
+            "lon": -122.9639
+          },
+          {
+            "lat": 49.2546,
+            "lon": -122.939
+          },
+          {
+            "lat": 49.2534,
+            "lon": -122.9181
+          },
+          {
+            "lat": 49.2485,
+            "lon": -122.8968
+          },
+          {
+            "lat": 49.2614,
+            "lon": -122.8899
+          },
+          {
+            "lat": 49.2779,
+            "lon": -122.8455
+          }
+        ]
+      },
+      {
+        "mode": "Walk",
+        "label": "Walk to Rocky Point Park",
+        "minutes": 10,
+        "path": [
+          {
+            "lat": 49.2778,
+            "lon": -122.8451
+          },
+          {
+            "lat": 49.2772,
+            "lon": -122.8451
+          },
+          {
+            "lat": 49.2772,
+            "lon": -122.8502
+          },
+          {
+            "lat": 49.2792,
+            "lon": -122.8502
+          },
+          {
+            "lat": 49.2795,
+            "lon": -122.8501
+          },
+          {
+            "lat": 49.2798,
+            "lon": -122.8502
+          },
+          {
+            "lat": 49.2801,
+            "lon": -122.8503
+          },
+          {
+            "lat": 49.2802,
+            "lon": -122.8503
+          },
+          {
+            "lat": 49.2809,
+            "lon": -122.8495
+          },
+          {
+            "lat": 49.281,
+            "lon": -122.8494
+          },
+          {
+            "lat": 49.2811,
+            "lon": -122.8495
+          }
+        ]
+      }
+    ],
+    "price": {
+      "lines": [
+        {
+          "label": "TransLink SkyTrain, return",
+          "low": 6,
+          "high": 13
+        },
+        {
+          "label": "Museum donation, if you go in",
+          "low": 0,
+          "high": 5
+        }
+      ],
+      "note": "TransLink fares are Compass card to cash, from its current fare page. The trip is three zones on weekdays before 6:30 pm, one zone otherwise. The museum suggests $5.",
+      "checked": "2026-12-23"
+    }
+  },
+  {
+    "id": "belcarra-park",
+    "name": "Belcarra Regional Park",
+    "summary": "Forest paths, a lakeshore loop and a pier on Indian Arm, quiet in winter when the summer crowds are gone.",
+    "region": "Tri-Cities",
+    "travelMinutes": 80,
+    "travelSummary": "SkyTrain to Moody Centre, then bus 182",
+    "travelSteps": [
+      "Take the SkyTrain to the Millennium Line and ride to Moody Centre Station.",
+      "Change to TransLink bus 182 and ride to the Belcarra picnic area.",
+      "Check the return times before you set off walking. The bus to White Pine Beach, route 150, does not run in winter."
+    ],
+    "nights": 0,
+    "tags": [
+      "CarFree",
+      "DayTrip",
+      "Hiking"
+    ],
+    "seasons": [
+      "Spring",
+      "Summer",
+      "Autumn",
+      "Winter"
+    ],
+    "budget": "Low",
+    "highlights": [
+      "The pier and shore at the picnic area, with views over Indian Arm.",
+      "Sasamat Lake Loop, 3.2 km, with a floating walkway across the lake.",
+      "Woodhaven Swamp Loop, a short 1.2 km circle of a wetland.",
+      "Starfish, crabs and mussels to look for along the shore."
+    ],
+    "tips": [
+      "A bridge on the Woodhaven Swamp Loop is closed after storm damage, so you may have to walk back the way you came.",
+      "Washrooms at the picnic area are closed for repairs. There are portable toilets.",
+      "Drinking water is off for winter. Bring your own.",
+      "The park is open 7 am to 6 pm until January 25, then to 7 pm until March 1."
+    ],
+    "links": [
+      {
+        "label": "Metro Vancouver: Belcarra park",
+        "url": "https://metrovancouver.org/services/regional-parks/park/t%C9%99mt%C9%99m%C3%ADx%CA%B7t%C9%99n-belcarra-regional-park"
+      },
+      {
+        "label": "TransLink bus 182",
+        "url": "https://www.translink.ca/schedules-and-maps/route/182/direction/0/schedule"
+      },
+      {
+        "label": "Destination Vancouver: Belcarra",
+        "url": "https://www.destinationvancouver.com/inspirations/outdoors/7-things-to-do-at-belcarra-regional-park"
+      }
+    ],
+    "checked": "2026-12-23",
+    "point": {
+      "lat": 49.3145,
+      "lon": -122.924
+    },
+    "legs": [
+      {
+        "mode": "Train",
+        "label": "SkyTrain to Moody Centre",
+        "minutes": 40,
+        "path": [
+          {
+            "lat": 49.2862,
+            "lon": -123.1118
+          },
+          {
+            "lat": 49.2856,
+            "lon": -123.1198
+          },
+          {
+            "lat": 49.2832,
+            "lon": -123.116
+          },
+          {
+            "lat": 49.2794,
+            "lon": -123.1093
+          },
+          {
+            "lat": 49.2732,
+            "lon": -123.1004
+          },
+          {
+            "lat": 49.2619,
+            "lon": -123.0691
+          },
+          {
+            "lat": 49.2589,
+            "lon": -123.0453
+          },
+          {
+            "lat": 49.2607,
+            "lon": -123.0331
+          },
+          {
+            "lat": 49.265,
+            "lon": -123.0134
+          },
+          {
+            "lat": 49.2664,
+            "lon": -123.0017
+          },
+          {
+            "lat": 49.2647,
+            "lon": -122.9821
+          },
+          {
+            "lat": 49.2592,
+            "lon": -122.9639
+          },
+          {
+            "lat": 49.2546,
+            "lon": -122.939
+          },
+          {
+            "lat": 49.2534,
+            "lon": -122.9181
+          },
+          {
+            "lat": 49.2485,
+            "lon": -122.8968
+          },
+          {
+            "lat": 49.2614,
+            "lon": -122.8899
+          },
+          {
+            "lat": 49.2779,
+            "lon": -122.8455
+          }
+        ]
+      },
+      {
+        "mode": "Bus",
+        "label": "Bus 182 to Belcarra",
+        "minutes": 40,
+        "path": [
+          {
+            "lat": 49.2775,
+            "lon": -122.8458
+          },
+          {
+            "lat": 49.2777,
+            "lon": -122.8643
+          },
+          {
+            "lat": 49.2783,
+            "lon": -122.8643
+          },
+          {
+            "lat": 49.2778,
+            "lon": -122.8502
+          },
+          {
+            "lat": 49.2767,
+            "lon": -122.8502
+          },
+          {
+            "lat": 49.2764,
+            "lon": -122.8293
+          },
+          {
+            "lat": 49.2775,
+            "lon": -122.827
+          },
+          {
+            "lat": 49.2842,
+            "lon": -122.8284
+          },
+          {
+            "lat": 49.2851,
+            "lon": -122.8337
+          },
+          {
+            "lat": 49.2874,
+            "lon": -122.836
+          },
+          {
+            "lat": 49.2885,
+            "lon": -122.8407
+          },
+          {
+            "lat": 49.2908,
+            "lon": -122.8438
+          },
+          {
+            "lat": 49.2948,
+            "lon": -122.8599
+          },
+          {
+            "lat": 49.2992,
+            "lon": -122.8649
+          },
+          {
+            "lat": 49.3023,
+            "lon": -122.8705
+          },
+          {
+            "lat": 49.3026,
+            "lon": -122.8734
+          },
+          {
+            "lat": 49.309,
+            "lon": -122.8736
+          },
+          {
+            "lat": 49.3108,
+            "lon": -122.8769
+          },
+          {
+            "lat": 49.314,
+            "lon": -122.8766
+          },
+          {
+            "lat": 49.3141,
+            "lon": -122.8898
+          },
+          {
+            "lat": 49.3172,
+            "lon": -122.8897
+          },
+          {
+            "lat": 49.321,
+            "lon": -122.8946
+          },
+          {
+            "lat": 49.3228,
+            "lon": -122.8953
+          },
+          {
+            "lat": 49.3235,
+            "lon": -122.8983
+          },
+          {
+            "lat": 49.3231,
+            "lon": -122.9019
+          },
+          {
+            "lat": 49.3204,
+            "lon": -122.9072
+          },
+          {
+            "lat": 49.3158,
+            "lon": -122.9114
+          },
+          {
+            "lat": 49.3144,
+            "lon": -122.9139
+          },
+          {
+            "lat": 49.3127,
+            "lon": -122.921
+          },
+          {
+            "lat": 49.3145,
+            "lon": -122.9235
+          }
+        ]
+      }
+    ],
+    "price": {
+      "lines": [
+        {
+          "label": "TransLink SkyTrain and bus, return",
+          "low": 6,
+          "high": 13
+        }
+      ],
+      "note": "TransLink fares are Compass card to cash, from its current fare page. The trip is three zones on weekdays before 6:30 pm, one zone otherwise.",
+      "checked": "2026-12-23"
+    }
+  },
+  {
+    "id": "white-rock",
+    "name": "White Rock",
+    "summary": "A long pier, a flat seaside promenade and a small museum in an old train station. In winter the waterfront has a free light walk.",
+    "region": "White Rock",
+    "travelMinutes": 115,
+    "travelSummary": "Canada Line to Bridgeport, then bus 354",
+    "travelSteps": [
+      "Take the Canada Line to Bridgeport Station.",
+      "Change to TransLink bus 354 toward White Rock South.",
+      "Get off on Marine Drive near the water, then walk west along the promenade to the pier."
+    ],
+    "nights": 0,
+    "tags": [
+      "CarFree",
+      "DayTrip",
+      "Beach"
+    ],
+    "seasons": [
+      "Spring",
+      "Summer",
+      "Autumn",
+      "Winter"
+    ],
+    "budget": "Low",
+    "highlights": [
+      "Walking out on White Rock Pier.",
+      "The promenade along Semiahmoo Bay.",
+      "White Rock Museum, in the heritage train station at 14970 Marine Drive.",
+      "Bright Walk, lights in Memorial Park, 4 to 8 pm until January 10."
+    ],
+    "tips": [
+      "The museum lists hours of 10:30 am to 4:30 pm, Tuesday to Sunday. Call ahead in the holidays.",
+      "It is windy by the water. Bring a warm layer.",
+      "Check the last bus back before an evening visit."
+    ],
+    "links": [
+      {
+        "label": "TransLink bus 354",
+        "url": "https://www.translink.ca/schedules-and-maps/route/354/direction/1/schedule"
+      },
+      {
+        "label": "White Rock Museum: visit",
+        "url": "https://www.whiterockmuseum.ca/visit/"
+      },
+      {
+        "label": "Surrey Now-Leader: winter break events",
+        "url": "https://surreynowleader.com/2026/12/19/keep-the-kids-busy-over-christmas-break/"
+      }
+    ],
+    "checked": "2026-12-23",
+    "point": {
+      "lat": 49.0214,
+      "lon": -122.8055
+    },
+    "legs": [
+      {
+        "mode": "Train",
+        "label": "Canada Line to Bridgeport",
+        "minutes": 22,
+        "path": [
+          {
+            "lat": 49.286,
+            "lon": -123.1115
+          },
+          {
+            "lat": 49.282,
+            "lon": -123.1189
+          },
+          {
+            "lat": 49.2745,
+            "lon": -123.1219
+          },
+          {
+            "lat": 49.2666,
+            "lon": -123.1157
+          },
+          {
+            "lat": 49.2628,
+            "lon": -123.1145
+          },
+          {
+            "lat": 49.2492,
+            "lon": -123.1159
+          },
+          {
+            "lat": 49.2332,
+            "lon": -123.1166
+          },
+          {
+            "lat": 49.2263,
+            "lon": -123.1161
+          },
+          {
+            "lat": 49.2097,
+            "lon": -123.117
+          },
+          {
+            "lat": 49.1956,
+            "lon": -123.1259
+          }
+        ]
+      },
+      {
+        "mode": "Bus",
+        "label": "Bus 354 to White Rock",
+        "minutes": 80,
+        "path": [
+          {
+            "lat": 49.1958,
+            "lon": -123.1255
+          },
+          {
+            "lat": 49.191,
+            "lon": -123.1245
+          },
+          {
+            "lat": 49.1901,
+            "lon": -123.1161
+          },
+          {
+            "lat": 49.1707,
+            "lon": -123.0874
+          },
+          {
+            "lat": 49.1333,
+            "lon": -123.0884
+          },
+          {
+            "lat": 49.1102,
+            "lon": -123.0615
+          },
+          {
+            "lat": 49.0959,
+            "lon": -123.0295
+          },
+          {
+            "lat": 49.0906,
+            "lon": -123.0026
+          },
+          {
+            "lat": 49.0901,
+            "lon": -122.9349
+          },
+          {
+            "lat": 49.0769,
+            "lon": -122.9363
+          },
+          {
+            "lat": 49.0901,
+            "lon": -122.9349
+          },
+          {
+            "lat": 49.0901,
+            "lon": -122.9126
+          },
+          {
+            "lat": 49.0982,
+            "lon": -122.9127
+          },
+          {
+            "lat": 49.1003,
+            "lon": -122.9021
+          },
+          {
+            "lat": 49.0991,
+            "lon": -122.8985
+          },
+          {
+            "lat": 49.0922,
+            "lon": -122.894
+          },
+          {
+            "lat": 49.0903,
+            "lon": -122.8968
+          },
+          {
+            "lat": 49.0919,
+            "lon": -122.8975
+          },
+          {
+            "lat": 49.0921,
+            "lon": -122.8937
+          },
+          {
+            "lat": 49.0886,
+            "lon": -122.8435
+          },
+          {
+            "lat": 49.0529,
+            "lon": -122.7937
+          },
+          {
+            "lat": 49.0317,
+            "lon": -122.7704
+          },
+          {
+            "lat": 49.0311,
+            "lon": -122.7755
+          },
+          {
+            "lat": 49.0432,
+            "lon": -122.7908
+          },
+          {
+            "lat": 49.0311,
+            "lon": -122.7902
+          },
+          {
+            "lat": 49.0311,
+            "lon": -122.7957
+          },
+          {
+            "lat": 49.0239,
+            "lon": -122.7957
+          },
+          {
+            "lat": 49.0238,
+            "lon": -122.7862
+          },
+          {
+            "lat": 49.0184,
+            "lon": -122.7861
+          },
+          {
+            "lat": 49.0197,
+            "lon": -122.7959
+          }
+        ]
+      },
+      {
+        "mode": "Walk",
+        "label": "Walk to the pier",
+        "minutes": 12,
+        "path": [
+          {
+            "lat": 49.0197,
+            "lon": -122.7959
+          },
+          {
+            "lat": 49.0211,
+            "lon": -122.8006
+          },
+          {
+            "lat": 49.0213,
+            "lon": -122.8004
+          },
+          {
+            "lat": 49.0216,
+            "lon": -122.8003
+          },
+          {
+            "lat": 49.0216,
+            "lon": -122.8005
+          },
+          {
+            "lat": 49.0217,
+            "lon": -122.801
+          },
+          {
+            "lat": 49.0216,
+            "lon": -122.8034
+          },
+          {
+            "lat": 49.0217,
+            "lon": -122.8041
+          },
+          {
+            "lat": 49.0218,
+            "lon": -122.8046
+          },
+          {
+            "lat": 49.022,
+            "lon": -122.8055
+          },
+          {
+            "lat": 49.0216,
+            "lon": -122.8057
+          },
+          {
+            "lat": 49.0216,
+            "lon": -122.8055
+          }
+        ]
+      }
+    ],
+    "price": {
+      "lines": [
+        {
+          "label": "TransLink train and bus, return",
+          "low": 6,
+          "high": 10
+        }
+      ],
+      "note": "TransLink fares are Compass card to cash, from its current fare page. The train to Bridgeport is two zones on weekdays before 6:30 pm, and the bus adds nothing.",
+      "checked": "2026-12-23"
+    }
+  },
+  {
+    "id": "gibsons",
+    "name": "Gibsons",
+    "summary": "A short ferry sail across Howe Sound to a harbour town with a waterfront walk. A good slow day without a car.",
+    "region": "Sunshine Coast",
+    "travelMinutes": 150,
+    "travelSummary": "Bus, a 40 minute ferry, then a local bus",
+    "travelSteps": [
+      "Take TransLink bus 257 from downtown to Horseshoe Bay.",
+      "Sail with BC Ferries to Langdale, about 40 minutes.",
+      "Take BC Transit route 1 or route 90 from the terminal to Gibsons. Buses are timed around the ferry.",
+      "Go back the same way, and check the last connections first."
+    ],
+    "nights": 0,
+    "tags": [
+      "CarFree",
+      "DayTrip",
+      "Culture"
+    ],
+    "seasons": [
+      "Spring",
+      "Summer",
+      "Autumn",
+      "Winter"
+    ],
+    "budget": "Low",
+    "highlights": [
+      "The view of Howe Sound from the ferry deck.",
+      "Gibsons harbour and the seawalk.",
+      "Sunshine Coast Museum and Archives, a look at local and shíshálh Nation history.",
+      "Small shops and places to eat near the water."
+    ],
+    "tips": [
+      "The museum is closed December 20 to January 4. It usually opens Tuesday to Saturday, 10:30 am to 4:30 pm.",
+      "Gibsons Public Art Gallery is closed for building repairs until March 11, 2027.",
+      "Bus times change over the holidays, December 24 to January 1.",
+      "Between February 3 and 23 work at the Langdale dock changes the ferry schedule."
+    ],
+    "links": [
+      {
+        "label": "BC Ferries: Langdale sailings today",
+        "url": "https://www.bcferries.com/current-conditions-beta/HSB-LNG"
+      },
+      {
+        "label": "BC Transit Sunshine Coast",
+        "url": "https://www.bctransit.com/sunshine-coast/"
+      },
+      {
+        "label": "Sunshine Coast Museum",
+        "url": "https://www.sunshinecoastmuseum.ca/"
+      }
+    ],
+    "checked": "2026-12-23",
+    "point": {
+      "lat": 49.3997,
+      "lon": -123.5076
+    },
+    "legs": [
+      {
+        "mode": "Bus",
+        "label": "Bus 257 to Horseshoe Bay",
+        "minutes": 50,
+        "path": [
+          {
+            "lat": 49.2855,
+            "lon": -123.1112
+          },
+          {
+            "lat": 49.285,
+            "lon": -123.1114
+          },
+          {
+            "lat": 49.2877,
+            "lon": -123.1161
+          },
+          {
+            "lat": 49.2875,
+            "lon": -123.1204
+          },
+          {
+            "lat": 49.2904,
+            "lon": -123.1304
+          },
+          {
+            "lat": 49.3031,
+            "lon": -123.145
+          },
+          {
+            "lat": 49.3099,
+            "lon": -123.1436
+          },
+          {
+            "lat": 49.3264,
+            "lon": -123.1272
+          },
+          {
+            "lat": 49.3273,
+            "lon": -123.1347
+          },
+          {
+            "lat": 49.338,
+            "lon": -123.1346
+          },
+          {
+            "lat": 49.3388,
+            "lon": -123.1465
+          },
+          {
+            "lat": 49.3431,
+            "lon": -123.1559
+          },
+          {
+            "lat": 49.3447,
+            "lon": -123.1845
+          },
+          {
+            "lat": 49.3472,
+            "lon": -123.1911
+          },
+          {
+            "lat": 49.3465,
+            "lon": -123.2186
+          },
+          {
+            "lat": 49.3489,
+            "lon": -123.2306
+          },
+          {
+            "lat": 49.3491,
+            "lon": -123.2413
+          },
+          {
+            "lat": 49.351,
+            "lon": -123.2465
+          },
+          {
+            "lat": 49.3516,
+            "lon": -123.2514
+          },
+          {
+            "lat": 49.3602,
+            "lon": -123.2557
+          },
+          {
+            "lat": 49.3619,
+            "lon": -123.2618
+          },
+          {
+            "lat": 49.3609,
+            "lon": -123.2716
+          },
+          {
+            "lat": 49.3622,
+            "lon": -123.2755
+          },
+          {
+            "lat": 49.3757,
+            "lon": -123.2716
+          }
+        ]
+      },
+      {
+        "mode": "Ferry",
+        "label": "BC Ferries to Langdale",
+        "minutes": 80,
+        "path": [
+          {
+            "lat": 49.3757,
+            "lon": -123.2718
+          },
+          {
+            "lat": 49.3802,
+            "lon": -123.2713
+          },
+          {
+            "lat": 49.3822,
+            "lon": -123.2704
+          },
+          {
+            "lat": 49.3837,
+            "lon": -123.2702
+          },
+          {
+            "lat": 49.386,
+            "lon": -123.2711
+          },
+          {
+            "lat": 49.4159,
+            "lon": -123.2961
+          },
+          {
+            "lat": 49.4179,
+            "lon": -123.2983
+          },
+          {
+            "lat": 49.4197,
+            "lon": -123.3008
+          },
+          {
+            "lat": 49.4209,
+            "lon": -123.304
+          },
+          {
+            "lat": 49.4219,
+            "lon": -123.3073
+          },
+          {
+            "lat": 49.4225,
+            "lon": -123.3112
+          },
+          {
+            "lat": 49.4232,
+            "lon": -123.3218
+          },
+          {
+            "lat": 49.4264,
+            "lon": -123.4358
+          },
+          {
+            "lat": 49.4266,
+            "lon": -123.4433
+          },
+          {
+            "lat": 49.4274,
+            "lon": -123.4496
+          },
+          {
+            "lat": 49.4285,
+            "lon": -123.4545
+          },
+          {
+            "lat": 49.4306,
+            "lon": -123.4583
+          },
+          {
+            "lat": 49.4356,
+            "lon": -123.4634
+          },
+          {
+            "lat": 49.4366,
+            "lon": -123.4651
+          },
+          {
+            "lat": 49.4369,
+            "lon": -123.4676
+          },
+          {
+            "lat": 49.4367,
+            "lon": -123.4693
+          },
+          {
+            "lat": 49.4358,
+            "lon": -123.4707
+          },
+          {
+            "lat": 49.435,
+            "lon": -123.4715
+          },
+          {
+            "lat": 49.4336,
+            "lon": -123.472
+          },
+          {
+            "lat": 49.4339,
+            "lon": -123.4723
+          }
+        ]
+      },
+      {
+        "mode": "Bus",
+        "label": "BC Transit to Gibsons",
+        "minutes": 20,
+        "path": [
+          {
+            "lat": 49.4338,
+            "lon": -123.472
+          },
+          {
+            "lat": 49.4333,
+            "lon": -123.4724
+          },
+          {
+            "lat": 49.4334,
+            "lon": -123.4765
+          },
+          {
+            "lat": 49.4336,
+            "lon": -123.477
+          },
+          {
+            "lat": 49.4338,
+            "lon": -123.4776
+          },
+          {
+            "lat": 49.4341,
+            "lon": -123.4784
+          },
+          {
+            "lat": 49.4344,
+            "lon": -123.4791
+          },
+          {
+            "lat": 49.4293,
+            "lon": -123.4801
+          },
+          {
+            "lat": 49.4251,
+            "lon": -123.4831
+          },
+          {
+            "lat": 49.4227,
+            "lon": -123.4835
+          },
+          {
+            "lat": 49.4209,
+            "lon": -123.4834
+          },
+          {
+            "lat": 49.4202,
+            "lon": -123.4838
+          },
+          {
+            "lat": 49.4192,
+            "lon": -123.4849
+          },
+          {
+            "lat": 49.4147,
+            "lon": -123.4917
+          },
+          {
+            "lat": 49.4135,
+            "lon": -123.493
+          },
+          {
+            "lat": 49.4125,
+            "lon": -123.4959
+          },
+          {
+            "lat": 49.412,
+            "lon": -123.4967
+          },
+          {
+            "lat": 49.4112,
+            "lon": -123.4973
+          },
+          {
+            "lat": 49.4093,
+            "lon": -123.498
+          },
+          {
+            "lat": 49.4072,
+            "lon": -123.4996
+          },
+          {
+            "lat": 49.4055,
+            "lon": -123.5017
+          },
+          {
+            "lat": 49.4026,
+            "lon": -123.5041
+          },
+          {
+            "lat": 49.4019,
+            "lon": -123.505
+          },
+          {
+            "lat": 49.4018,
+            "lon": -123.5054
+          },
+          {
+            "lat": 49.402,
+            "lon": -123.5057
+          },
+          {
+            "lat": 49.401,
+            "lon": -123.5074
+          },
+          {
+            "lat": 49.3997,
+            "lon": -123.5089
+          },
+          {
+            "lat": 49.3997,
+            "lon": -123.5076
+          }
+        ]
+      }
+    ],
+    "price": {
+      "lines": [
+        {
+          "label": "TransLink bus, 1 zone each way",
+          "low": 6,
+          "high": 7
+        },
+        {
+          "label": "BC Ferries foot passenger, return",
+          "low": 17,
+          "high": 18
+        },
+        {
+          "label": "Sunshine Coast bus, return",
+          "low": 4,
+          "high": 4
+        }
+      ],
+      "note": "TransLink fares are Compass card to cash. The ferry fare is $17.25 from the BC Ferries fare calculator, paid once at Horseshoe Bay. The local bus is $2 a ride.",
+      "checked": "2026-12-23"
+    }
+  },
+  {
+    "id": "reifel-bird-sanctuary",
+    "name": "Reifel Bird Sanctuary",
+    "summary": "Winter home of snow geese on an island in the Fraser delta. Flat trails, close views of ducks and a very cheap day out once you are there.",
+    "region": "Delta",
+    "travelMinutes": 60,
+    "travelSummary": "Car to Westham Island, about an hour",
+    "travelSteps": [
+      "Reserve your visit online first. It is required, and it holds a parking spot.",
+      "Book a car share or rental.",
+      "Drive to Ladner, follow River Road west and cross the bridge to Westham Island. The sanctuary is at 5191 Robertson Road."
+    ],
+    "nights": 0,
+    "tags": [
+      "DayTrip",
+      "Wildlife"
+    ],
+    "seasons": [
+      "Spring",
+      "Summer",
+      "Autumn",
+      "Winter"
+    ],
+    "budget": "Low",
+    "highlights": [
+      "Snow geese in winter.",
+      "Ducks and other water birds close to the trails.",
+      "Black-capped chickadees that may take seed from your hand.",
+      "Borrowing binoculars at the gift shop."
+    ],
+    "tips": [
+      "Bookings open three days ahead and close at 8 am on the day.",
+      "Open 9 am to 4 pm, last entry for bookings at 3 pm. Closed most Mondays.",
+      "December 24 and 31 close at 2 pm with last entry at 1 pm. Closed December 25.",
+      "No dogs, not even waiting in the car. Buy bird seed there and do not bring your own."
+    ],
+    "links": [
+      {
+        "label": "Reifel: hours, admission and directions",
+        "url": "https://www.reifelbirdsanctuary.com/planning.html"
+      },
+      {
+        "label": "Reifel: holiday hours and bookings",
+        "url": "https://www.reifelbirdsanctuary.com/"
+      },
+      {
+        "label": "Modo: Day Tripper rate",
+        "url": "https://www.modo.coop/faqs/whats-the-day-tripper"
+      }
+    ],
+    "checked": "2026-12-23",
+    "point": {
+      "lat": 49.0975,
+      "lon": -123.177
+    },
+    "legs": [
+      {
+        "mode": "Car",
+        "label": "Drive to Westham Island",
+        "minutes": 60,
+        "path": [
+          {
+            "lat": 49.2855,
+            "lon": -123.1112
+          },
+          {
+            "lat": 49.285,
+            "lon": -123.1114
+          },
+          {
+            "lat": 49.286,
+            "lon": -123.1129
+          },
+          {
+            "lat": 49.2853,
+            "lon": -123.1139
+          },
+          {
+            "lat": 49.2841,
+            "lon": -123.1119
+          },
+          {
+            "lat": 49.278,
+            "lon": -123.1211
+          },
+          {
+            "lat": 49.2738,
+            "lon": -123.115
+          },
+          {
+            "lat": 49.2665,
+            "lon": -123.1152
+          },
+          {
+            "lat": 49.266,
+            "lon": -123.1265
+          },
+          {
+            "lat": 49.2054,
+            "lon": -123.1302
+          },
+          {
+            "lat": 49.1911,
+            "lon": -123.1175
+          },
+          {
+            "lat": 49.1704,
+            "lon": -123.0872
+          },
+          {
+            "lat": 49.1312,
+            "lon": -123.0868
+          },
+          {
+            "lat": 49.1123,
+            "lon": -123.0649
+          },
+          {
+            "lat": 49.1042,
+            "lon": -123.0724
+          },
+          {
+            "lat": 49.1019,
+            "lon": -123.0723
+          },
+          {
+            "lat": 49.0919,
+            "lon": -123.0842
+          },
+          {
+            "lat": 49.09,
+            "lon": -123.082
+          },
+          {
+            "lat": 49.0883,
+            "lon": -123.0826
+          },
+          {
+            "lat": 49.0883,
+            "lon": -123.085
+          },
+          {
+            "lat": 49.0893,
+            "lon": -123.085
+          },
+          {
+            "lat": 49.0893,
+            "lon": -123.094
+          },
+          {
+            "lat": 49.0846,
+            "lon": -123.1086
+          },
+          {
+            "lat": 49.0851,
+            "lon": -123.1207
+          },
+          {
+            "lat": 49.0794,
+            "lon": -123.1262
+          },
+          {
+            "lat": 49.0923,
+            "lon": -123.1583
+          },
+          {
+            "lat": 49.0904,
+            "lon": -123.1605
+          },
+          {
+            "lat": 49.0904,
+            "lon": -123.1658
+          },
+          {
+            "lat": 49.0973,
+            "lon": -123.166
+          },
+          {
+            "lat": 49.0978,
+            "lon": -123.1769
+          }
+        ]
+      }
+    ],
+    "price": {
+      "lines": [
+        {
+          "label": "Car share for a day, half each",
+          "low": 50,
+          "high": 75
+        },
+        {
+          "label": "Admission, adult",
+          "low": 10,
+          "high": 10
+        }
+      ],
+      "note": "The car is a rough guide based on the Modo Day Tripper rate of $100 a day, split by two; a rental, fuel or extra kilometres can cost more.",
+      "checked": "2026-12-23"
+    }
+  },
+  {
+    "id": "boundary-bay",
+    "name": "Boundary Bay and Centennial Beach",
+    "summary": "Big skies, mudflats and dune trails at the bottom of Delta, where birds of prey, herons and many other birds gather. Flat and free.",
+    "region": "Delta",
+    "travelMinutes": 55,
+    "travelSummary": "Car to Centennial Beach",
+    "travelSteps": [
+      "Book a car share or rental.",
+      "Drive south through Richmond and the Massey Tunnel to Tsawwassen.",
+      "Head for the Centennial Beach entrance on Boundary Bay Road. Parking on the road itself is not allowed."
+    ],
+    "nights": 0,
+    "tags": [
+      "DayTrip",
+      "Wildlife",
+      "Beach"
+    ],
+    "seasons": [
+      "Spring",
+      "Summer",
+      "Autumn",
+      "Winter"
+    ],
+    "budget": "Low",
+    "highlights": [
+      "Savannah and Raptor trails, flat walking loops of about 4 km return.",
+      "Watching birds of prey over the open fields.",
+      "Great blue herons and flocks of migrating birds.",
+      "Low tide across the wide mudflats."
+    ],
+    "tips": [
+      "Some trails are closed after storm damage, including part of the 12 Avenue Dyke Trail. Follow the signs.",
+      "Soft mud can be dangerous and the tide comes in fast. Do not wander far out.",
+      "The park is open 7 am to 6 pm until January 25, then to 7 pm until March 1.",
+      "Dogs are not allowed in the wildlife reserves or on most of Centennial Beach."
+    ],
+    "links": [
+      {
+        "label": "Metro Vancouver: Boundary Bay park",
+        "url": "https://metrovancouver.org/services/regional-parks/park/boundary-bay-regional-park"
+      },
+      {
+        "label": "Modo: Day Tripper rate",
+        "url": "https://www.modo.coop/faqs/whats-the-day-tripper"
+      }
+    ],
+    "checked": "2026-12-23",
+    "point": {
+      "lat": 49.0163,
+      "lon": -123.0412
+    },
+    "legs": [
+      {
+        "mode": "Car",
+        "label": "Drive to Centennial Beach",
+        "minutes": 55,
+        "path": [
+          {
+            "lat": 49.2855,
+            "lon": -123.1112
+          },
+          {
+            "lat": 49.285,
+            "lon": -123.1114
+          },
+          {
+            "lat": 49.286,
+            "lon": -123.1129
+          },
+          {
+            "lat": 49.2853,
+            "lon": -123.1139
+          },
+          {
+            "lat": 49.2841,
+            "lon": -123.1119
+          },
+          {
+            "lat": 49.278,
+            "lon": -123.1211
+          },
+          {
+            "lat": 49.2738,
+            "lon": -123.115
+          },
+          {
+            "lat": 49.2665,
+            "lon": -123.1152
+          },
+          {
+            "lat": 49.266,
+            "lon": -123.1168
+          },
+          {
+            "lat": 49.266,
+            "lon": -123.1265
+          },
+          {
+            "lat": 49.2198,
+            "lon": -123.1286
+          },
+          {
+            "lat": 49.2149,
+            "lon": -123.13
+          },
+          {
+            "lat": 49.2054,
+            "lon": -123.1302
+          },
+          {
+            "lat": 49.1911,
+            "lon": -123.1175
+          },
+          {
+            "lat": 49.1707,
+            "lon": -123.0874
+          },
+          {
+            "lat": 49.131,
+            "lon": -123.0867
+          },
+          {
+            "lat": 49.1108,
+            "lon": -123.0623
+          },
+          {
+            "lat": 49.1082,
+            "lon": -123.0576
+          },
+          {
+            "lat": 49.0527,
+            "lon": -123.0574
+          },
+          {
+            "lat": 49.0473,
+            "lon": -123.0605
+          },
+          {
+            "lat": 49.043,
+            "lon": -123.0687
+          },
+          {
+            "lat": 49.0247,
+            "lon": -123.0687
+          },
+          {
+            "lat": 49.0245,
+            "lon": -123.0584
+          },
+          {
+            "lat": 49.0186,
+            "lon": -123.0575
+          },
+          {
+            "lat": 49.0169,
+            "lon": -123.056
+          },
+          {
+            "lat": 49.0138,
+            "lon": -123.0505
+          },
+          {
+            "lat": 49.0132,
+            "lon": -123.0487
+          },
+          {
+            "lat": 49.0145,
+            "lon": -123.042
+          },
+          {
+            "lat": 49.0161,
+            "lon": -123.0423
+          },
+          {
+            "lat": 49.0161,
+            "lon": -123.0414
+          }
+        ]
+      }
+    ],
+    "price": {
+      "lines": [
+        {
+          "label": "Car share for a day, half each",
+          "low": 50,
+          "high": 75
+        }
+      ],
+      "note": "The car is a rough guide based on the Modo Day Tripper rate of $100 a day, split by two; a rental, fuel or extra kilometres can cost more.",
+      "checked": "2026-12-23"
+    }
+  },
+  {
+    "id": "britannia-mine",
+    "name": "Britannia Mine Museum",
+    "summary": "Ride a mine train into a real tunnel and pan for gold at an old copper mine on Howe Sound. A good plan for a wet day.",
+    "region": "Sea to Sky",
+    "travelMinutes": 65,
+    "travelSummary": "Car up Highway 99, about an hour",
+    "travelSteps": [
+      "Reserve your entry online. Booking closes 12 hours before your visit.",
+      "Book a car share or rental.",
+      "Drive Highway 99 north to Britannia Beach, about halfway to Whistler. Arrive 15 minutes early."
+    ],
+    "nights": 0,
+    "tags": [
+      "DayTrip",
+      "Culture"
+    ],
+    "seasons": [
+      "Spring",
+      "Summer",
+      "Autumn",
+      "Winter"
+    ],
+    "budget": "Medium",
+    "highlights": [
+      "The underground train into a mining tunnel, with a guide.",
+      "BOOM!, a live action show inside the old Mill No. 3 building.",
+      "Gold panning. You keep what you find.",
+      "Allow 1.5 to 3 hours."
+    ],
+    "tips": [
+      "Closed December 25, January 1 and January 4 to 8. It closes at 2 pm on December 24 and 31.",
+      "Winter tire signs on Highway 99 apply from October 1 into spring. Follow them.",
+      "It is cool underground, so bring a warm layer."
+    ],
+    "links": [
+      {
+        "label": "Britannia Mine Museum: prices and hours",
+        "url": "https://www.britanniaminemuseum.ca/pages/plan-your-visit"
+      },
+      {
+        "label": "BC Ferries: about the museum",
+        "url": "https://www.bcferries.com/activities/BRITANNIAMINEMUSEUM"
+      },
+      {
+        "label": "Province of BC: winter driving",
+        "url": "https://www2.gov.bc.ca/gov/content/transportation/driving-and-cycling/traveller-information/seasonal/winter-driving"
+      }
+    ],
+    "checked": "2026-12-23",
+    "point": {
+      "lat": 49.625,
+      "lon": -123.2036
+    },
+    "legs": [
+      {
+        "mode": "Car",
+        "label": "Drive Highway 99 to Britannia Beach",
+        "minutes": 65,
+        "path": [
+          {
+            "lat": 49.2855,
+            "lon": -123.1112
+          },
+          {
+            "lat": 49.2904,
+            "lon": -123.1304
+          },
+          {
+            "lat": 49.3031,
+            "lon": -123.145
+          },
+          {
+            "lat": 49.3099,
+            "lon": -123.1436
+          },
+          {
+            "lat": 49.3264,
+            "lon": -123.1272
+          },
+          {
+            "lat": 49.3275,
+            "lon": -123.1349
+          },
+          {
+            "lat": 49.3301,
+            "lon": -123.1321
+          },
+          {
+            "lat": 49.338,
+            "lon": -123.1346
+          },
+          {
+            "lat": 49.3473,
+            "lon": -123.1913
+          },
+          {
+            "lat": 49.3462,
+            "lon": -123.2137
+          },
+          {
+            "lat": 49.3491,
+            "lon": -123.2413
+          },
+          {
+            "lat": 49.3524,
+            "lon": -123.2531
+          },
+          {
+            "lat": 49.3602,
+            "lon": -123.2557
+          },
+          {
+            "lat": 49.363,
+            "lon": -123.2737
+          },
+          {
+            "lat": 49.3795,
+            "lon": -123.265
+          },
+          {
+            "lat": 49.4023,
+            "lon": -123.2431
+          },
+          {
+            "lat": 49.425,
+            "lon": -123.2318
+          },
+          {
+            "lat": 49.4387,
+            "lon": -123.2374
+          },
+          {
+            "lat": 49.4622,
+            "lon": -123.2363
+          },
+          {
+            "lat": 49.4852,
+            "lon": -123.2482
+          },
+          {
+            "lat": 49.5031,
+            "lon": -123.2482
+          },
+          {
+            "lat": 49.5089,
+            "lon": -123.2589
+          },
+          {
+            "lat": 49.5257,
+            "lon": -123.2602
+          },
+          {
+            "lat": 49.5526,
+            "lon": -123.2342
+          },
+          {
+            "lat": 49.5651,
+            "lon": -123.2335
+          },
+          {
+            "lat": 49.5817,
+            "lon": -123.2219
+          },
+          {
+            "lat": 49.607,
+            "lon": -123.2155
+          },
+          {
+            "lat": 49.6095,
+            "lon": -123.2073
+          },
+          {
+            "lat": 49.6141,
+            "lon": -123.2107
+          },
+          {
+            "lat": 49.6249,
+            "lon": -123.2036
+          }
+        ]
+      }
+    ],
+    "price": {
+      "lines": [
+        {
+          "label": "Car share for a day, half each",
+          "low": 50,
+          "high": 75
+        },
+        {
+          "label": "Museum admission, adult",
+          "low": 43,
+          "high": 45
+        }
+      ],
+      "note": "The car is a rough guide based on the Modo Day Tripper rate of $100 a day, split by two; a rental, fuel or extra kilometres can cost more. The museum lists $42.95 for adults; the high figure adds 5% GST.",
+      "checked": "2026-12-23"
+    }
+  },
+  {
+    "id": "golden-ears",
+    "name": "Golden Ears and Alouette Lake",
+    "summary": "Tall mossy forest and a mountain lake at the edge of Maple Ridge. Busy in summer, very quiet on a winter weekday.",
+    "region": "Maple Ridge",
+    "travelMinutes": 80,
+    "travelSummary": "Car through Maple Ridge, about 80 minutes",
+    "travelSteps": [
+      "Check the park advisories before you leave.",
+      "Book a car share or rental.",
+      "Drive to Maple Ridge, then take 232nd Street and Fern Crescent into the park.",
+      "Go to the Alouette Lake day-use area."
+    ],
+    "nights": 0,
+    "tags": [
+      "DayTrip",
+      "Hiking"
+    ],
+    "seasons": [
+      "Spring",
+      "Summer",
+      "Autumn",
+      "Winter"
+    ],
+    "budget": "Low",
+    "highlights": [
+      "The shore at the Alouette Lake day-use area.",
+      "Forest walks on the park trails.",
+      "Canoe and kayak rentals at the lake in summer.",
+      "Mountain views across the water on a clear day."
+    ],
+    "tips": [
+      "The gate is open 7 am to 7 pm from mid October to March. Snow and ice can close the road.",
+      "From January 11 to February 8, cars cannot go past the lake day-use and boat launch area.",
+      "Some trails are still closed after storm damage in 2024.",
+      "A free day-use pass is needed Friday to Monday and holidays from May to early September. Phone signal is poor."
+    ],
+    "links": [
+      {
+        "label": "BC Parks: Golden Ears",
+        "url": "https://bcparks.ca/golden-ears-park/"
+      },
+      {
+        "label": "BC Parks: day-use passes",
+        "url": "https://bcparks.ca/reservations/day-use-passes"
+      },
+      {
+        "label": "DriveBC road conditions",
+        "url": "https://www.drivebc.ca/"
+      }
+    ],
+    "checked": "2026-12-23",
+    "point": {
+      "lat": 49.293,
+      "lon": -122.4943
+    },
+    "legs": [
+      {
+        "mode": "Car",
+        "label": "Drive to Alouette Lake",
+        "minutes": 80,
+        "path": [
+          {
+            "lat": 49.2855,
+            "lon": -123.1112
+          },
+          {
+            "lat": 49.2824,
+            "lon": -123.1036
+          },
+          {
+            "lat": 49.2811,
+            "lon": -123.032
+          },
+          {
+            "lat": 49.2629,
+            "lon": -123.0257
+          },
+          {
+            "lat": 49.2581,
+            "lon": -123.0195
+          },
+          {
+            "lat": 49.2571,
+            "lon": -122.9819
+          },
+          {
+            "lat": 49.2431,
+            "lon": -122.9668
+          },
+          {
+            "lat": 49.2371,
+            "lon": -122.9448
+          },
+          {
+            "lat": 49.2369,
+            "lon": -122.9264
+          },
+          {
+            "lat": 49.246,
+            "lon": -122.9038
+          },
+          {
+            "lat": 49.2342,
+            "lon": -122.8775
+          },
+          {
+            "lat": 49.2282,
+            "lon": -122.8205
+          },
+          {
+            "lat": 49.2252,
+            "lon": -122.8119
+          },
+          {
+            "lat": 49.2306,
+            "lon": -122.7748
+          },
+          {
+            "lat": 49.2443,
+            "lon": -122.7548
+          },
+          {
+            "lat": 49.25,
+            "lon": -122.7356
+          },
+          {
+            "lat": 49.2211,
+            "lon": -122.6642
+          },
+          {
+            "lat": 49.2204,
+            "lon": -122.5792
+          },
+          {
+            "lat": 49.2419,
+            "lon": -122.5795
+          },
+          {
+            "lat": 49.244,
+            "lon": -122.562
+          },
+          {
+            "lat": 49.244,
+            "lon": -122.5684
+          },
+          {
+            "lat": 49.2384,
+            "lon": -122.5686
+          },
+          {
+            "lat": 49.2349,
+            "lon": -122.5568
+          },
+          {
+            "lat": 49.237,
+            "lon": -122.5471
+          },
+          {
+            "lat": 49.2479,
+            "lon": -122.5414
+          },
+          {
+            "lat": 49.2605,
+            "lon": -122.5216
+          },
+          {
+            "lat": 49.2716,
+            "lon": -122.5195
+          },
+          {
+            "lat": 49.2815,
+            "lon": -122.5094
+          },
+          {
+            "lat": 49.2844,
+            "lon": -122.4979
+          },
+          {
+            "lat": 49.293,
+            "lon": -122.4943
+          }
+        ]
+      }
+    ],
+    "price": {
+      "lines": [
+        {
+          "label": "Car share for a day, half each",
+          "low": 50,
+          "high": 75
+        }
+      ],
+      "note": "The car is a rough guide based on the Modo Day Tripper rate of $100 a day, split by two; a rental, fuel or extra kilometres can cost more.",
+      "checked": "2026-12-23"
+    }
+  },
+  {
     "id": "whistler",
     "name": "Whistler",
     "summary": "A mountain village you can reach by coach, with skiing until spring and lakes and trails in summer. One night lets you slow down.",

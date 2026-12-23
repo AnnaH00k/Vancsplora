@@ -1,13 +1,8 @@
-package tech.hookin.vancsplora
+package tech.hookin.vancsplora.model
 
 import kotlin.test.*
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
-import tech.hookin.vancsplora.model.CityEvent
-import tech.hookin.vancsplora.model.GeoPoint
-import tech.hookin.vancsplora.model.Neighbourhood
-import tech.hookin.vancsplora.model.Topic
-import tech.hookin.vancsplora.screens.*
 
 class EventLogicTest {
     private val sunday = LocalDate(2026, 12, 20)
@@ -76,6 +71,21 @@ class EventLogicTest {
         assertEquals(LocalDate(2027, 3, 12), merged[1].start)
         assertNull(merged[1].whenText)
         assertEquals(merged.size, merged.map { it.id }.toSet().size)
+    }
+
+    @Test
+    fun aLiveListingAddsWhatWeDoNotKnow() {
+        val live = event("Jazz Night", "2027-01-08", time = "19:00", id = "live").copy(endTime = "23:00", point = Geo.DOWNTOWN)
+        for (ours in listOf(event("Jazz Night", months = setOf(1), id = "ours"), event("Jazz Night", "2027-01-08", id = "ours"))) {
+            val merged = mergeEvents(listOf(ours), listOf(live)).single()
+            assertEquals(listOf("ours", "19:00", "23:00", Geo.DOWNTOWN), listOf(merged.id, merged.startTime, merged.endTime, merged.point))
+        }
+    }
+
+    @Test
+    fun oneProgrammeInTwoBranchesIsTwoEvents() {
+        val branches = listOf("Kitsilano", "Kerrisdale").map { event("Story time", "2027-01-08", time = "10:30", id = it).copy(venue = it) }
+        assertEquals(2, mergeEvents(emptyList(), branches).size)
     }
 
     @Test

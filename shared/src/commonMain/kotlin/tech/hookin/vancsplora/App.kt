@@ -33,6 +33,8 @@ import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import tech.hookin.vancsplora.data.Atlas
+import tech.hookin.vancsplora.data.LocalAtlas
 import tech.hookin.vancsplora.data.Live
 import tech.hookin.vancsplora.data.Saved
 import tech.hookin.vancsplora.resources.*
@@ -75,6 +77,8 @@ fun App(onNavigationReady: suspend (NavController) -> Unit = {}) = CozyTheme {
     val current = Tab.entries.firstOrNull { entry?.destination?.route?.substringBefore('/') == it.route } ?: Tab.Today
     val saved = remember { Saved() }
     val live = remember { Live() }
+    val atlas = remember { Atlas(live) }
+    LaunchedEffect(atlas) { atlas.refresh() }
     // The tour shows on first launch, before the tabs; a link at the end of it may name where to go next.
     val showIntro = !saved.introSeen
     var afterIntro by remember { mutableStateOf<AfterIntro?>(null) }
@@ -107,7 +111,7 @@ fun App(onNavigationReady: suspend (NavController) -> Unit = {}) = CozyTheme {
         Spacer(Modifier.fillMaxSize().drawBehind { paperGrain(Paper.grain, colours) })
         BoxWithConstraints {
             val wide = maxWidth >= 800.dp
-            CompositionLocalProvider(LocalWide provides wide, LocalReduceMotion provides systemReducesMotion()) {
+            CompositionLocalProvider(LocalWide provides wide, LocalReduceMotion provides systemReducesMotion(), LocalAtlas provides atlas) {
                 if (showIntro) IntroScreen(saved, live) { then -> afterIntro = then; saved.finishIntro() }
                 else Row(Modifier.fillMaxSize()) {
                     if (wide) SideRail(current, ::open)
@@ -118,7 +122,6 @@ fun App(onNavigationReady: suspend (NavController) -> Unit = {}) = CozyTheme {
                                     saved = saved,
                                     live = live,
                                     onTrip = ::openTrip,
-                                    onTrips = { explore(Explore.Trips) },
                                     onEvents = { explore(Explore.Events) },
                                     onPlaces = { open(Tab.Map) },
                                     onStreaming = { explore(Explore.Streaming) },

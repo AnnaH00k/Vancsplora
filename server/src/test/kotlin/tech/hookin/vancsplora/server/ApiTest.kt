@@ -39,6 +39,7 @@ private class Fake(val ready: Boolean = true) : Data {
     override fun places() = if (ready) PlaceIndex(listOf(shop("1", "Café Één"), shop("2", "Bike Barn", "Burnaby"))) to NOW else null
     override fun weather() = if (ready) Weather(4.8, Sky.Cloudy, 5.7, 0.5, 10, NOW, "Test") else null
     override fun surf() = if (ready) listOf(SurfReport("tofino", 3.2, updated = NOW, source = "Test")) else null
+    override fun catalogue() = Catalogue(3, trips = emptyList(), ideas = emptyList())
     override fun health() = Health(ready, mapOf("places" to FeedState(2, NOW)))
     private fun shop(id: String, name: String, city: String = "Vancouver") =
         Place(id, name, PlaceKind.Shop, "Shop", city = city, source = "OpenStreetMap")
@@ -63,6 +64,16 @@ class ApiTest {
         assertEquals(4.8, Api.json.decodeFromString<Weather>(client.get("/v1/weather").bodyAsText()).temperature)
         assertEquals("tofino", Api.json.decodeFromString<List<SurfReport>>(client.get("/v1/surf").bodyAsText()).single().spotId)
         assertTrue(Api.json.decodeFromString<Health>(client.get("/v1/health").bodyAsText()).ok)
+    }
+
+    @Test
+    fun theCatalogueIsOnlySentWhenItIsNewer() = api {
+        suspend fun get(query: String) = client.get("/v1/catalogue$query")
+        assertEquals(3, Api.json.decodeFromString<Catalogue>(get("").bodyAsText()).version)
+        assertFalse("ideas" in get("?have=3").bodyAsText())
+        assertEquals(HttpStatusCode.BadRequest, get("?have=x").status)
+        val shipped = shippedCatalogue()
+        assertTrue(shipped.version > 0 && shipped.trips.isNotEmpty())
     }
 
     @Test

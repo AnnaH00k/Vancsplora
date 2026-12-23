@@ -1,4 +1,4 @@
-package tech.hookin.vancsplora.screens
+package tech.hookin.vancsplora.model
 
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -6,10 +6,6 @@ import kotlinx.datetime.YearMonth
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.number
 import kotlinx.datetime.plus
-import tech.hookin.vancsplora.model.CityEvent
-import tech.hookin.vancsplora.model.Geo
-import tech.hookin.vancsplora.model.GeoPoint
-import tech.hookin.vancsplora.model.Neighbourhood
 import kotlin.math.roundToInt
 
 enum class DateFilter { Any, Weekend, Week, Month }
@@ -17,6 +13,13 @@ enum class DateFilter { Any, Weekend, Week, Month }
 /** Dates in events: an event with only an [CityEvent.end] is running already, and one with neither has no confirmed dates. */
 val CityEvent.isDated: Boolean get() = start != null || end != null
 private val CityEvent.lastDay: LocalDate? get() = end ?: start
+
+/** For children and nobody else, such as story time. */
+val CityEvent.isForChildren: Boolean get() = Topic.Family in topics && (topics - setOf(Topic.Family, Topic.Free, Topic.Seasonal)).isEmpty() && startTime != null
+
+/** An event that comes back, such as a weekly film night, once with its next date and how many more there are. */
+fun onePerSeries(events: List<CityEvent>): List<Pair<CityEvent, Int>> =
+    events.groupBy { listOf(eventKey(it.name), it.source, it.venue) }.values.map { same -> same.minWith(compareBy(nullsLast()) { it.start }) to same.size - 1 }
 
 fun CityEvent.isOver(today: LocalDate): Boolean = lastDay?.let { it < today } ?: false
 
@@ -38,11 +41,13 @@ fun CityEvent.isWithin(days: ClosedRange<LocalDate>?): Boolean {
     return last >= days.start && (start ?: days.start) <= days.endInclusive
 }
 
+private val NOT_WORDS = Regex("[^\\p{L}\\p{N}]+")
+private val COUNTERS = Regex("\\d{4}|\\d+(st|nd|rd|th)")
 private val filler = setOf("the", "a", "annual", "vancouver", "festival", "at", "in", "of")
 
 /** "The 12th Annual PuSh Festival 2027" and "PuSh Festival" are the same event. */
-internal fun eventKey(name: String): String {
-    val words = name.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() && !it.matches(Regex("\\d{4}|\\d+(st|nd|rd|th)")) }
+fun eventKey(name: String): String {
+    val words = name.lowercase().split(NOT_WORDS).filter { it.isNotEmpty() && !it.matches(COUNTERS) }
     return words.filter { it !in filler }.ifEmpty { words }.joinToString(" ")
 }
 
@@ -54,21 +59,28 @@ private fun overlap(a: CityEvent, b: CityEvent): Boolean {
 
 /** Our own notes come first. A live listing of the same event only fills the gaps, such as a date announced since. */
 fun mergeEvents(bundled: List<CityEvent>, live: List<CityEvent>): List<CityEvent> {
-    val left = live.sortedWith(compareBy(nullsLast()) { it.start }).toMutableList()
+    val byKey = live.sortedWith(compareBy(nullsLast()) { it.start }).groupBy { eventKey(it.name) }
+    val used = mutableSetOf<CityEvent>()
     val known = bundled.map { ours ->
-        val same = left.filter { eventKey(it.name) == eventKey(ours.name) && overlap(it, ours) }
+        val same = byKey[eventKey(ours.name)].orEmpty().filter { it !in used && overlap(it, ours) }
         val first = same.firstOrNull() ?: return@map ours
         if (ours.isDated) {
-            left.removeAll(same)
-            if (ours.start == first.start && ours.lastDay == first.lastDay) ours.copy(startTime = ours.startTime ?: first.startTime.takeIf { ours.whenText == null }, price = ours.price ?: first.price)
+            used += same
+            val timed = ours.startTime == null && ours.whenText == null
+            if (ours.start == first.start && ours.lastDay == first.lastDay) ours.copy(
+                startTime = if (timed) first.startTime else ours.startTime, price = ours.price ?: first.price, point = ours.point ?: first.point,
+                endTime = ours.endTime ?: first.endTime.takeIf { timed || ours.startTime == first.startTime },
+            )
             else ours
         } else if (first.isDated && ours.months.size < 12) {
             // Further dates of the same event stay in the list as their own lines.
-            left.remove(first)
-            ours.copy(start = first.start, end = first.end, startTime = first.startTime, whenText = null, venue = first.venue ?: ours.venue, price = ours.price ?: first.price)
+            used += first
+            ours.copy(start = first.start, end = first.end, startTime = first.startTime, endTime = first.endTime, whenText = null,
+                venue = first.venue ?: ours.venue, point = first.point ?: ours.point, price = ours.price ?: first.price)
         } else ours
     }
-    return (known + left).distinctBy { it.id }.distinctBy { Triple(eventKey(it.name), it.start, it.startTime) }
+    // The same programme in two libraries at the same time is two events.
+    return (known + byKey.values.flatten().filter { it !in used }).distinctBy { it.id }.distinctBy { listOf(eventKey(it.name), it.start, it.startTime, it.venue) }
 }
 
 sealed interface EventSection {

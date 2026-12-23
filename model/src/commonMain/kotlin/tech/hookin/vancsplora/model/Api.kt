@@ -15,6 +15,7 @@ import kotlinx.serialization.json.Json
  *   Only when someone presses Save, never while typing.
  * - [PLACES] also takes `near=49.268,-123.155`: then results are sorted nearest first. The app snaps it to [NEAR_STEP] before sending,
  *   and the server snaps it again, so a home address never leaves the device.
+ * - [CATALOGUE] `?have=3` → [Catalogue], without its lists when the app already has that version or a newer one
  * - [HEALTH] → [Health]
  *
  * Errors use the matching HTTP status and [ApiError].
@@ -26,6 +27,7 @@ object Api {
     const val WEATHER = "/v1/weather"
     const val SURF = "/v1/surf"
     const val GEOCODE = "/v1/geocode"
+    const val CATALOGUE = "/v1/catalogue"
 
     /** Degrees. A grid of about 550 m north to south and 360 m east to west: fine for sorting, too coarse to find a house. */
     const val NEAR_STEP = 0.005
@@ -41,6 +43,12 @@ object Api {
 }
 
 @Serializable data class ApiError(val message: String)
+/**
+ * Our own ideas and trips. The app ships with a copy and takes the server's when that has a higher [version], so new
+ * ones and changed prices arrive without an update of the app.
+ */
+@Serializable data class Catalogue(val version: Int, val ideas: List<Idea> = emptyList(), val trips: List<Trip> = emptyList())
+
 @Serializable data class GeoMatch(val label: String, val point: GeoPoint)
 @Serializable data class PlacePage(val total: Int, val items: List<Place>, val updated: Instant? = null)
 
@@ -56,6 +64,8 @@ data class Weather(
     val rainChance: Int? = null,
     val updated: Instant,
     val source: String,
+    /** Hour by hour from now, up to ten days. */
+    val hours: List<HourForecast> = emptyList(),
 )
 
 @Serializable

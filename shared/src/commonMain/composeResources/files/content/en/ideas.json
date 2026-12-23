@@ -1,0 +1,2438 @@
+[
+  {
+    "id": "vancouver-art-gallery",
+    "name": "Vancouver Art Gallery",
+    "summary": "The big public gallery in the old courthouse, right in the middle of downtown. Changing shows over several floors, easy to fit into a rainy afternoon.",
+    "activities": [
+      "Culture"
+    ],
+    "shelter": "Indoor",
+    "minutes": 120,
+    "hours": "Mo,We,Th,Sa,Su 10:00-17:00; Fr 10:00-20:00; Tu off",
+    "area": "Downtown",
+    "point": {
+      "lat": 49.28285,
+      "lon": -123.12062
+    },
+    "low": 29,
+    "high": 35,
+    "tip": "BC residents pay the lower price. The first Friday of the month is free from 4 to 8. Holiday hours differ.",
+    "links": [
+      {
+        "label": "Plan a visit",
+        "url": "https://www.vanartgallery.bc.ca/visit/"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "museum-of-anthropology",
+    "name": "Museum of Anthropology",
+    "summary": "Carved poles and objects from around the world in a striking hall at UBC, above the sea. Allow time, it is large.",
+    "activities": [
+      "Culture"
+    ],
+    "shelter": "Indoor",
+    "minutes": 150,
+    "hours": "Tu,We,Fr-Su 10:00-17:00; Th 10:00-21:00; Mo off",
+    "area": "UBC",
+    "point": {
+      "lat": 49.26947,
+      "lon": -123.25941
+    },
+    "low": 26,
+    "high": 26,
+    "tip": "Thursday after 5 is half price. Closed Mondays from mid October to mid May.",
+    "links": [
+      {
+        "label": "Visit",
+        "url": "https://moa.ubc.ca/visit/"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "museum-of-vancouver",
+    "name": "Museum of Vancouver",
+    "summary": "A museum about the city and the people who live in it. It sits in Vanier Park beside the space centre.",
+    "activities": [
+      "Culture"
+    ],
+    "shelter": "Indoor",
+    "minutes": 105,
+    "hours": "Mo-We,Su 10:00-17:00; Th-Sa 10:00-20:00",
+    "area": "Kitsilano",
+    "point": {
+      "lat": 49.27635,
+      "lon": -123.14462
+    },
+    "low": 24,
+    "high": 24,
+    "links": [
+      {
+        "label": "Hours and admission",
+        "url": "https://museumofvancouver.ca/museum-hours-and-admission"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "maritime-museum",
+    "name": "Vancouver Maritime Museum",
+    "summary": "Ships, models and stories of the coast in a small museum on the Kitsilano waterfront. A good hour before a walk by the water.",
+    "activities": [
+      "Culture"
+    ],
+    "shelter": "Indoor",
+    "minutes": 75,
+    "hours": "Tu-Su 10:00-17:00; Mo off",
+    "area": "Kitsilano",
+    "point": {
+      "lat": 49.27748,
+      "lon": -123.14777
+    },
+    "low": 23,
+    "high": 23,
+    "links": [
+      {
+        "label": "Hours and tickets",
+        "url": "https://vanmaritime.com/visit/hours-and-tickets/"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "space-centre",
+    "name": "H.R. MacMillan Space Centre",
+    "summary": "Planetarium shows and space exhibits under the round roof in Vanier Park. Check the show times before you set out.",
+    "activities": [
+      "Culture",
+      "Games"
+    ],
+    "shelter": "Indoor",
+    "minutes": 120,
+    "hours": "We-Fr 10:00-17:00; Sa,Su 10:00-15:00",
+    "area": "Kitsilano",
+    "point": {
+      "lat": 49.27635,
+      "lon": -123.14498
+    },
+    "low": 29,
+    "high": 29,
+    "tip": "Hours change with the school holidays, so look at the page before you go.",
+    "links": [
+      {
+        "label": "Plan your visit",
+        "url": "https://www.spacecentre.ca/plan-your-visit/"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "contemporary-art-gallery",
+    "name": "Contemporary Art Gallery",
+    "summary": "A small, calm gallery for new art in Yaletown. Admission is always free, so it is easy to drop in for half an hour.",
+    "activities": [
+      "Culture"
+    ],
+    "shelter": "Indoor",
+    "minutes": 30,
+    "hours": "Tu-Su 12:00-18:00; Mo off",
+    "closed": [
+      "2026-12-24",
+      "2026-12-25",
+      "2026-12-26",
+      "2026-12-28",
+      "2026-12-31",
+      "2027-01-01"
+    ],
+    "area": "Yaletown",
+    "point": {
+      "lat": 49.27828,
+      "lon": -123.12118
+    },
+    "low": 0,
+    "high": 0,
+    "tip": "Closed Dec 24 to 26, Dec 28 and Dec 31 to Jan 1.",
+    "links": [
+      {
+        "label": "Location and hours",
+        "url": "https://cagvancouver.org/visit"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "polygon-gallery",
+    "name": "The Polygon Gallery",
+    "summary": "Photography and new art in a sharp silver building on the North Vancouver waterfront, a few steps from the SeaBus.",
+    "activities": [
+      "Culture",
+      "Views"
+    ],
+    "shelter": "Indoor",
+    "minutes": 60,
+    "hours": "We,Fr-Su 10:00-17:00; Th 10:00-21:00; Mo,Tu off",
+    "area": "Lower Lonsdale",
+    "point": {
+      "lat": 49.31032,
+      "lon": -123.0808
+    },
+    "low": 0,
+    "high": 0,
+    "tip": "Admission is by donation.",
+    "links": [
+      {
+        "label": "Visit",
+        "url": "https://thepolygon.ca/visit/"
+      },
+      {
+        "label": "About",
+        "url": "https://thepolygon.ca/about/"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "bill-reid-gallery",
+    "name": "Bill Reid Gallery",
+    "summary": "A quiet downtown gallery of Northwest Coast Indigenous art, built around the work of Haida artist Bill Reid.",
+    "activities": [
+      "Culture"
+    ],
+    "shelter": "Indoor",
+    "minutes": 60,
+    "hours": "Tu-Sa 10:00-17:00; Su,Mo off",
+    "area": "Downtown",
+    "point": {
+      "lat": 49.28458,
+      "lon": -123.11943
+    },
+    "low": 15,
+    "high": 15,
+    "tip": "These are the winter hours.",
+    "links": [
+      {
+        "label": "Hours and admission",
+        "url": "https://www.billreidgallery.ca/"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "chinese-canadian-museum",
+    "name": "Chinese Canadian Museum",
+    "summary": "Stories of Chinese Canadian lives, told with exhibits and films in Chinatown.",
+    "activities": [
+      "Culture"
+    ],
+    "shelter": "Indoor",
+    "minutes": 90,
+    "hours": "We-Su 10:00-17:00; Mo,Tu off",
+    "area": "Chinatown",
+    "point": {
+      "lat": 49.28058,
+      "lon": -123.10323
+    },
+    "low": 18,
+    "high": 18,
+    "tip": "Last entry is 4:30.",
+    "links": [
+      {
+        "label": "Plan your visit",
+        "url": "https://www.chinesecanadianmuseum.ca/plan-your-visit/"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "police-museum",
+    "name": "Vancouver Police Museum",
+    "summary": "A small, unusual museum about crime and policing in Vancouver, a few blocks from Gastown.",
+    "activities": [
+      "Culture"
+    ],
+    "shelter": "Indoor",
+    "minutes": 75,
+    "hours": "Th-Su 10:00-17:00; Mo-We off",
+    "area": "Downtown Eastside",
+    "point": {
+      "lat": 49.28208,
+      "lon": -123.09819
+    },
+    "low": 14,
+    "high": 14,
+    "links": [
+      {
+        "label": "Visit",
+        "url": "https://www.vancouverpolicemuseum.ca/visit"
+      },
+      {
+        "label": "Tickets",
+        "url": "https://www.vancouverpolicemuseum.ca/tickets"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "gulf-of-georgia-cannery",
+    "name": "Gulf of Georgia Cannery",
+    "summary": "Explore an old salmon cannery on the Steveston waterfront and learn how the fishing town worked.",
+    "activities": [
+      "Culture"
+    ],
+    "shelter": "Indoor",
+    "minutes": 75,
+    "hours": "Mo-Su 10:00-17:00",
+    "closed": [
+      "2026-12-24",
+      "2026-12-25",
+      "2026-12-26",
+      "2026-12-31",
+      "2027-01-01"
+    ],
+    "area": "Steveston",
+    "point": {
+      "lat": 49.12473,
+      "lon": -123.18695
+    },
+    "low": 15,
+    "high": 15,
+    "tip": "Closes at 2 on Dec 24 and 31. Closed on winter statutory holidays.",
+    "links": [
+      {
+        "label": "Hours and admission",
+        "url": "https://gulfofgeorgiacannery.org/visit/hours-admissions/"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "britannia-shipyards",
+    "name": "Britannia Shipyards",
+    "summary": "Historic wooden buildings from the boatyard days on the Fraser River in Steveston, with a boardwalk feel. The heritage buildings are free.",
+    "activities": [
+      "Culture",
+      "Views"
+    ],
+    "shelter": "Outdoor",
+    "light": "Day",
+    "minutes": 60,
+    "hours": "Fr-Su 10:00-17:00",
+    "closed": [
+      "2026-12-25",
+      "2026-12-26",
+      "2027-01-01"
+    ],
+    "area": "Steveston",
+    "point": {
+      "lat": 49.12085,
+      "lon": -123.1702
+    },
+    "low": 0,
+    "high": 0,
+    "tip": "Open every day from Dec 27 to 31. Closed on statutory holidays.",
+    "links": [
+      {
+        "label": "Plan your visit",
+        "url": "https://stevestonheritage.ca/visit/britannia-shipyards-national-historic-site/plan-your-visit/"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "burnaby-village-lights",
+    "name": "Burnaby Village Museum lights",
+    "summary": "The old-time village by Deer Lake lit up for the holidays, with shops and streets to wander and a vintage carousel.",
+    "activities": [
+      "Culture",
+      "Cosy"
+    ],
+    "shelter": "Outdoor",
+    "light": "Dark",
+    "minutes": 105,
+    "hours": "Mo-Su 14:00-21:00",
+    "closed": [
+      "2026-12-24",
+      "2026-12-25"
+    ],
+    "months": [
+      12
+    ],
+    "area": "Burnaby",
+    "point": {
+      "lat": 49.23992,
+      "lon": -122.96688
+    },
+    "low": 0,
+    "high": 0,
+    "tip": "Open daily until Jan 3, closed Dec 24 and 25. Carousel rides cost extra.",
+    "links": [
+      {
+        "label": "Hours and rates",
+        "url": "https://www.burnabyvillagemuseum.ca/EN/main/visit/hours-rates.html"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "richmond-art-gallery",
+    "name": "Richmond Art Gallery",
+    "summary": "A bright free-to-enter gallery inside the Richmond Cultural Centre, beside the library. Donations welcome.",
+    "activities": [
+      "Culture"
+    ],
+    "shelter": "Indoor",
+    "minutes": 45,
+    "hours": "Mo-Fr 10:00-18:00; Sa,Su 12:00-17:00; PH off",
+    "area": "Richmond",
+    "point": {
+      "lat": 49.16415,
+      "lon": -123.14071
+    },
+    "low": 0,
+    "high": 0,
+    "tip": "Admission is by donation.",
+    "links": [
+      {
+        "label": "Visit us",
+        "url": "https://www.richmondartgallery.org/visit-us"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "vandusen-garden",
+    "name": "VanDusen Botanical Garden",
+    "summary": "A large garden with lakes and winding paths. In winter it is quiet and green, with good walking between showers.",
+    "activities": [
+      "Views",
+      "Cosy"
+    ],
+    "shelter": "Outdoor",
+    "light": "Day",
+    "minutes": 90,
+    "hours": "Mo-Su 10:00-14:00",
+    "closed": [
+      "2026-12-25"
+    ],
+    "area": "Shaughnessy",
+    "point": {
+      "lat": 49.23962,
+      "lon": -123.13259
+    },
+    "low": 12,
+    "high": 12,
+    "tip": "Daytime winter hours until Jan 3, then 10 to 3:30. The evening Festival of Lights is a separate ticket. Closed Dec 25.",
+    "links": [
+      {
+        "label": "Hours and admission",
+        "url": "https://vandusengarden.org/plan-your-visit/hours-admission/"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "bloedel-conservatory",
+    "name": "Bloedel Conservatory",
+    "summary": "A warm glass dome full of tropical plants and free-flying birds on top of Queen Elizabeth Park. The best cure for a cold grey day.",
+    "activities": [
+      "Wildlife",
+      "Cosy"
+    ],
+    "shelter": "Indoor",
+    "minutes": 45,
+    "hours": "Mo-Su 10:00-17:00",
+    "closed": [
+      "2026-12-25"
+    ],
+    "area": "Queen Elizabeth Park",
+    "point": {
+      "lat": 49.24206,
+      "lon": -123.11377
+    },
+    "low": 10,
+    "high": 10,
+    "tip": "Closed Dec 25.",
+    "links": [
+      {
+        "label": "Hours and admission",
+        "url": "https://vandusengarden.org/plan-your-visit/hours-admission/"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "ubc-botanical-garden",
+    "name": "UBC Botanical Garden",
+    "summary": "Forest and collection gardens at the far end of campus, cheaper and very peaceful in winter.",
+    "activities": [
+      "Views",
+      "Wildlife"
+    ],
+    "shelter": "Outdoor",
+    "light": "Day",
+    "minutes": 90,
+    "hours": "Tu-Su 10:00-16:30; Mo off",
+    "closed": [
+      "2026-12-24",
+      "2026-12-25",
+      "2026-12-26",
+      "2026-12-27",
+      "2026-12-28",
+      "2026-12-29",
+      "2026-12-30",
+      "2026-12-31",
+      "2027-01-01",
+      "2027-01-02",
+      "2027-01-03",
+      "2027-01-04"
+    ],
+    "area": "UBC",
+    "point": {
+      "lat": 49.25382,
+      "lon": -123.24733
+    },
+    "low": 7,
+    "high": 7,
+    "tip": "Closed from noon on Dec 24 until Jan 4.",
+    "links": [
+      {
+        "label": "Plan your visit",
+        "url": "https://botanicalgarden.ubc.ca/visit/"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "nitobe-garden",
+    "name": "Nitobe Memorial Garden",
+    "summary": "A carefully shaped Japanese garden with a pond, stones and a slow loop path at UBC.",
+    "activities": [
+      "Cosy",
+      "Views"
+    ],
+    "shelter": "Outdoor",
+    "light": "Day",
+    "minutes": 45,
+    "hours": "Tu-Su 10:00-15:00; Mo off",
+    "closed": [
+      "2026-12-24",
+      "2026-12-25",
+      "2026-12-26",
+      "2026-12-27",
+      "2026-12-28",
+      "2026-12-29",
+      "2026-12-30",
+      "2026-12-31",
+      "2027-01-01",
+      "2027-01-02",
+      "2027-01-03",
+      "2027-01-04"
+    ],
+    "area": "UBC",
+    "point": {
+      "lat": 49.26621,
+      "lon": -123.25956
+    },
+    "low": 7,
+    "high": 7,
+    "tip": "Winter entry is by donation, 7 dollars is suggested. Closed from noon on Dec 24 until Jan 4.",
+    "links": [
+      {
+        "label": "Plan your visit",
+        "url": "https://botanicalgarden.ubc.ca/visit/"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "central-library",
+    "name": "Central Library",
+    "summary": "The main library downtown. Find a window seat, read, and wait out the rain for free.",
+    "activities": [
+      "Cosy",
+      "Culture"
+    ],
+    "shelter": "Indoor",
+    "minutes": 60,
+    "hours": "Mo-Th 09:30-20:30; Fr 09:30-18:00; Sa 10:00-18:00; Su 11:00-18:00",
+    "area": "Downtown",
+    "point": {
+      "lat": 49.27966,
+      "lon": -123.11561
+    },
+    "low": 0,
+    "high": 0,
+    "tip": "Check holiday closures before you go.",
+    "links": [
+      {
+        "label": "Central Library",
+        "url": "https://www.vpl.ca/location/central-library"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "massy-books",
+    "name": "Massy Books",
+    "summary": "An Indigenous-owned bookshop near Chinatown. A good place to browse slowly and ask for a recommendation.",
+    "activities": [
+      "Cosy",
+      "Culture"
+    ],
+    "shelter": "Indoor",
+    "minutes": 40,
+    "hours": "Mo-Sa 10:00-18:00; Su 10:00-18:00",
+    "area": "Chinatown",
+    "point": {
+      "lat": 49.27868,
+      "lon": -123.09853
+    },
+    "low": 0,
+    "high": 0,
+    "tip": "Browsing is free.",
+    "links": [
+      {
+        "label": "Contact and hours",
+        "url": "https://www.massybooks.com/contact-us/"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "granville-island-market",
+    "name": "Granville Island Public Market",
+    "summary": "Stalls of fruit, cheese, bread and hot lunches under one big roof. Get something to eat and watch the boats on False Creek.",
+    "activities": [
+      "Market",
+      "Food"
+    ],
+    "shelter": "Indoor",
+    "minutes": 90,
+    "hours": "Mo-Su 09:00-18:00",
+    "closed": [
+      "2026-12-25",
+      "2026-12-26",
+      "2027-01-01",
+      "2027-01-04",
+      "2027-01-11",
+      "2027-01-18",
+      "2027-01-25"
+    ],
+    "area": "Granville Island",
+    "point": {
+      "lat": 49.27251,
+      "lon": -123.1352
+    },
+    "low": 0,
+    "high": 0,
+    "tip": "Free to wander. Closed on Mondays in January and on Dec 25, 26 and Jan 1.",
+    "links": [
+      {
+        "label": "Public Market",
+        "url": "https://granvilleisland.com/public-market"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "aberdeen-centre",
+    "name": "Aberdeen Centre",
+    "summary": "A Richmond mall with an Asian flavour, with places to eat and small shops to browse on a wet day.",
+    "activities": [
+      "Market",
+      "Food"
+    ],
+    "shelter": "Indoor",
+    "minutes": 90,
+    "hours": "Mo-Th 11:00-19:00; Fr,Sa 11:00-20:00; Su,PH 11:00-19:00",
+    "area": "Richmond",
+    "point": {
+      "lat": 49.18382,
+      "lon": -123.13378
+    },
+    "low": 0,
+    "high": 0,
+    "tip": "Free to wander. Some shops keep their own hours.",
+    "links": [
+      {
+        "label": "Mall hours",
+        "url": "https://www.aberdeencentre.com/en/home.php"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "richmond-public-market",
+    "name": "Richmond Public Market",
+    "summary": "An indoor market in central Richmond with fresh produce and casual food stalls.",
+    "activities": [
+      "Market",
+      "Food"
+    ],
+    "shelter": "Indoor",
+    "minutes": 60,
+    "hours": "Mo-Su 09:00-20:00",
+    "area": "Richmond",
+    "point": {
+      "lat": 49.1697,
+      "lon": -123.133
+    },
+    "low": 0,
+    "high": 0,
+    "tip": "Free to wander. Bring some cash for the smaller stalls.",
+    "links": [
+      {
+        "label": "OpenStreetMap entry",
+        "url": "https://www.openstreetmap.org/way/154830593"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "riley-park-winter-market",
+    "name": "Riley Park Winter Market",
+    "summary": "Saturday farmers market with growers, bakers and food trucks, running right through the winter.",
+    "activities": [
+      "Market",
+      "Food"
+    ],
+    "shelter": "Outdoor",
+    "light": "Day",
+    "minutes": 60,
+    "hours": "Sa 10:00-14:00",
+    "closed": [
+      "2026-12-26",
+      "2027-01-02"
+    ],
+    "months": [
+      11,
+      12,
+      1,
+      2,
+      3
+    ],
+    "area": "Riley Park",
+    "point": {
+      "lat": 49.24591,
+      "lon": -123.10126
+    },
+    "low": 0,
+    "high": 0,
+    "tip": "At 30th Avenue and Ontario Street. No market on Dec 26 or Jan 2.",
+    "links": [
+      {
+        "label": "Market page",
+        "url": "https://eatlocal.org/markets/riley-park-winter/"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "kitsilano-winter-market",
+    "name": "Kitsilano Winter Market",
+    "summary": "Sunday farmers market with coffee, food trucks and local produce. Dress for rain and go early.",
+    "activities": [
+      "Market",
+      "Food"
+    ],
+    "shelter": "Outdoor",
+    "light": "Day",
+    "minutes": 60,
+    "hours": "Su 10:00-14:00",
+    "closed": [
+      "2026-12-27",
+      "2027-01-03"
+    ],
+    "months": [
+      11,
+      12,
+      1,
+      2,
+      3,
+      4
+    ],
+    "area": "Kitsilano",
+    "point": {
+      "lat": 49.26207,
+      "lon": -123.16453
+    },
+    "low": 0,
+    "high": 0,
+    "tip": "At West 10th and Trafalgar. No market on Dec 27 or Jan 3.",
+    "links": [
+      {
+        "label": "Market page",
+        "url": "https://eatlocal.org/markets/kitsilano-winter/"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "breka-davie",
+    "name": "Breka Bakery on Davie",
+    "summary": "A bakery and cafe that never closes. Sandwiches, pastries and coffee at any hour, near the West End nightlife.",
+    "activities": [
+      "Food",
+      "Cosy"
+    ],
+    "shelter": "Indoor",
+    "minutes": 45,
+    "hours": "24/7",
+    "area": "West End",
+    "point": {
+      "lat": 49.27841,
+      "lon": -123.1279
+    },
+    "low": 6,
+    "high": 15,
+    "overnight": true,
+    "links": [
+      {
+        "label": "Breka",
+        "url": "https://www.breka.ca/"
+      },
+      {
+        "label": "Prices, 2026 review",
+        "url": "https://www.smoochfood.com/2026/03/breka-bakery-cafe-davie-street-late-night.html"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "breka-kitsilano",
+    "name": "Breka Bakery on West 4th",
+    "summary": "Round the clock bakery counter and tables on the west side, handy when everything else is dark.",
+    "activities": [
+      "Food",
+      "Cosy"
+    ],
+    "shelter": "Indoor",
+    "minutes": 40,
+    "hours": "24/7",
+    "area": "West Point Grey",
+    "point": {
+      "lat": 49.26848,
+      "lon": -123.18676
+    },
+    "low": 6,
+    "high": 15,
+    "overnight": true,
+    "links": [
+      {
+        "label": "Breka",
+        "url": "https://www.breka.ca/"
+      },
+      {
+        "label": "Prices, 2026 review",
+        "url": "https://www.smoochfood.com/2026/03/breka-bakery-cafe-davie-street-late-night.html"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "dennys-davie",
+    "name": "Denny's on Davie",
+    "summary": "The classic all-night diner: pancakes, skillets and bottomless coffee at three in the morning.",
+    "activities": [
+      "Food"
+    ],
+    "shelter": "Indoor",
+    "minutes": 60,
+    "hours": "24/7",
+    "area": "West End",
+    "point": {
+      "lat": 49.28021,
+      "lon": -123.1312
+    },
+    "low": 17,
+    "high": 28,
+    "overnight": true,
+    "links": [
+      {
+        "label": "Hours",
+        "url": "https://www.dennys.ca/restaurant/british-columbia/vancouver-davie"
+      },
+      {
+        "label": "Menu and prices",
+        "url": "https://www.dennys.ca/restaurant/british-columbia/vancouver-davie/menu/"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "dennys-burnaby",
+    "name": "Denny's on Kingsway, Burnaby",
+    "summary": "A 24-hour diner on Kingsway for a late plate of breakfast when you are out east of the city.",
+    "activities": [
+      "Food"
+    ],
+    "shelter": "Indoor",
+    "minutes": 60,
+    "hours": "24/7",
+    "area": "Burnaby",
+    "point": {
+      "lat": 49.22293,
+      "lon": -122.98133
+    },
+    "low": 17,
+    "high": 28,
+    "overnight": true,
+    "links": [
+      {
+        "label": "Hours",
+        "url": "https://www.dennys.ca/restaurant/british-columbia/burnaby/"
+      },
+      {
+        "label": "Menu and prices",
+        "url": "https://www.dennys.ca/restaurant/british-columbia/vancouver-davie/menu/"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "dennys-richmond",
+    "name": "Denny's in Richmond",
+    "summary": "Round the clock diner close to the airport side of town, good after a late flight.",
+    "activities": [
+      "Food"
+    ],
+    "shelter": "Indoor",
+    "minutes": 60,
+    "hours": "24/7",
+    "area": "Richmond",
+    "point": {
+      "lat": 49.1882,
+      "lon": -123.11163
+    },
+    "low": 17,
+    "high": 28,
+    "overnight": true,
+    "links": [
+      {
+        "label": "Hours",
+        "url": "https://www.dennys.ca/restaurant/british-columbia/richmond/"
+      },
+      {
+        "label": "Menu and prices",
+        "url": "https://www.dennys.ca/restaurant/british-columbia/vancouver-davie/menu/"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "house-of-dosas",
+    "name": "House of Dosas on Kingsway",
+    "summary": "Crisp South Indian dosas, curries and rice, open every hour of the year. Big plates that are good to share.",
+    "activities": [
+      "Food"
+    ],
+    "shelter": "Indoor",
+    "minutes": 60,
+    "hours": "24/7",
+    "area": "Kensington-Cedar Cottage",
+    "point": {
+      "lat": 49.25045,
+      "lon": -123.07633
+    },
+    "low": 19,
+    "high": 32,
+    "overnight": true,
+    "links": [
+      {
+        "label": "House of Dosas",
+        "url": "https://houseofdosas.ca/"
+      },
+      {
+        "label": "Menu prices",
+        "url": "https://davie.houseofdosas.ca/"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "kosoo-robson",
+    "name": "Kosoo Korean kitchen",
+    "summary": "Korean fried chicken, soups and stews upstairs on Robson until five in the morning.",
+    "activities": [
+      "Food",
+      "Nightlife"
+    ],
+    "shelter": "Indoor",
+    "minutes": 75,
+    "hours": "Mo-Su 11:30-05:00",
+    "area": "West End",
+    "point": {
+      "lat": 49.28505,
+      "lon": -123.12581
+    },
+    "low": 26,
+    "high": 45,
+    "overnight": true,
+    "tip": "Upstairs, reached by stairs.",
+    "links": [
+      {
+        "label": "Kosoo",
+        "url": "https://kosoo.ca/"
+      },
+      {
+        "label": "Menu",
+        "url": "https://kosoo.ca/menu"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "duffins-donuts",
+    "name": "Duffin's Donuts",
+    "summary": "A long-running east side counter with donuts, fried chicken and sandwiches. Open all night at weekends.",
+    "activities": [
+      "Food"
+    ],
+    "shelter": "Indoor",
+    "minutes": 30,
+    "hours": "Mo-Fr 06:00-24:00; Sa,Su 00:00-24:00",
+    "area": "Kensington-Cedar Cottage",
+    "point": {
+      "lat": 49.233,
+      "lon": -123.07764
+    },
+    "low": 3,
+    "high": 16,
+    "overnight": true,
+    "links": [
+      {
+        "label": "Hours",
+        "url": "https://www.duffinsdonuts.ca/"
+      },
+      {
+        "label": "Menu",
+        "url": "https://www.duffinsdonuts.ca/menu.html"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "the-naam",
+    "name": "The Naam",
+    "summary": "A warm, wooden vegetarian restaurant on West 4th that has been feeding people for decades. Try the miso gravy fries.",
+    "activities": [
+      "Food",
+      "Cosy"
+    ],
+    "shelter": "Indoor",
+    "minutes": 75,
+    "hours": "Mo-Su 09:00-23:00",
+    "closed": [
+      "2026-12-24",
+      "2026-12-25"
+    ],
+    "area": "Kitsilano",
+    "point": {
+      "lat": 49.26823,
+      "lon": -123.16697
+    },
+    "low": 18,
+    "high": 30,
+    "tip": "Closed Dec 24 and 25.",
+    "links": [
+      {
+        "label": "The Naam",
+        "url": "https://thenaam.com/"
+      },
+      {
+        "label": "Menu",
+        "url": "https://thenaam.com/menu/"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "brassneck-brewery",
+    "name": "Brassneck Brewery",
+    "summary": "A small Main Street brewery with its own tasting room and a changing board of beers.",
+    "activities": [
+      "Drinks",
+      "Cosy"
+    ],
+    "shelter": "Indoor",
+    "minutes": 75,
+    "hours": "Su-Fr 14:00-23:00; Sa 12:00-23:00",
+    "area": "Mount Pleasant",
+    "point": {
+      "lat": 49.2658,
+      "lon": -123.10036
+    },
+    "low": 8,
+    "high": 20,
+    "tip": "You must be 19.",
+    "links": [
+      {
+        "label": "Tasting room",
+        "url": "https://brassneck.ca/tasting-room/"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "guilt-and-co",
+    "name": "Guilt & Company",
+    "summary": "An underground Gastown bar with two live shows every night, from jazz to soul. Come early, it fills fast.",
+    "activities": [
+      "Music",
+      "Nightlife",
+      "Drinks"
+    ],
+    "shelter": "Indoor",
+    "light": "Dark",
+    "minutes": 150,
+    "hours": "Su-We 18:00-24:00; Th 18:00-01:00; Fr,Sa 18:00-02:00",
+    "area": "Gastown",
+    "point": {
+      "lat": 49.28371,
+      "lon": -123.10403
+    },
+    "low": 8,
+    "high": 15,
+    "overnight": true,
+    "tip": "The price is the music fee only. Drinks are extra. 19 and over.",
+    "links": [
+      {
+        "label": "Hours",
+        "url": "https://www.guiltandcompany.com/"
+      },
+      {
+        "label": "FAQ and music fee",
+        "url": "https://www.guiltandcompany.com/faq.html"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "rio-theatre",
+    "name": "Rio Theatre",
+    "summary": "A well-loved old neighbourhood cinema on Broadway with cult films, late shows, live comedy and bands.",
+    "activities": [
+      "Culture",
+      "Music",
+      "Nightlife"
+    ],
+    "shelter": "Indoor",
+    "minutes": 150,
+    "hours": "Mo-Su 13:00-23:00",
+    "area": "Grandview-Woodland",
+    "point": {
+      "lat": 49.26209,
+      "lon": -123.07049
+    },
+    "low": 16,
+    "high": 16,
+    "tip": "Hours follow the showtimes, so check the listing.",
+    "links": [
+      {
+        "label": "Showtimes",
+        "url": "https://riotheatre.ca/"
+      },
+      {
+        "label": "Ticket prices",
+        "url": "https://riotheatre.ca/ticket-info/"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "cinematheque",
+    "name": "The Cinematheque",
+    "summary": "A one-screen arthouse on Howe Street showing classics, world cinema and retrospectives most evenings.",
+    "activities": [
+      "Culture",
+      "Cosy"
+    ],
+    "shelter": "Indoor",
+    "minutes": 135,
+    "hours": "Mo-Su 17:00-23:00",
+    "area": "Downtown",
+    "point": {
+      "lat": 49.27867,
+      "lon": -123.12646
+    },
+    "low": 15,
+    "high": 15,
+    "tip": "Show times change daily, so check the calendar. The box office opens 30 minutes before the first film.",
+    "links": [
+      {
+        "label": "Visit",
+        "url": "https://thecinematheque.ca/about/visit"
+      },
+      {
+        "label": "Calendar",
+        "url": "https://thecinematheque.ca/films/calendar"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "hive-bouldering",
+    "name": "The Hive bouldering",
+    "summary": "A big indoor bouldering gym near Main Street. No ropes and no climbing partner needed.",
+    "activities": [
+      "Games",
+      "Wellness"
+    ],
+    "shelter": "Indoor",
+    "minutes": 120,
+    "hours": "Mo,Tu 12:00-23:00; We-Fr 07:00-23:00; Sa,Su 10:00-22:00",
+    "closed": [
+      "2026-12-24"
+    ],
+    "area": "Strathcona",
+    "point": {
+      "lat": 49.26872,
+      "lon": -123.09256
+    },
+    "low": 25,
+    "high": 34,
+    "tip": "Booking is needed at peak times: weekdays 5 to 9 and weekend days. Dec 24 closes early.",
+    "links": [
+      {
+        "label": "Hours",
+        "url": "https://www.hiveclimbing.com/"
+      },
+      {
+        "label": "Prices",
+        "url": "https://www.hiveclimbing.com/pricing"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "watermania",
+    "name": "Watermania",
+    "summary": "Wave pool, slides, two big whirlpools, steam room and sauna. A whole rainy afternoon in Richmond.",
+    "activities": [
+      "Swimming",
+      "Wellness"
+    ],
+    "shelter": "Indoor",
+    "minutes": 150,
+    "hours": "Mo-Sa 06:00-22:00; Su 10:00-21:00",
+    "area": "Richmond",
+    "point": {
+      "lat": 49.13595,
+      "lon": -123.06318
+    },
+    "low": 9,
+    "high": 9,
+    "tip": "Session times are on the linked page. Slides keep their own hours.",
+    "links": [
+      {
+        "label": "Watermania",
+        "url": "https://www.richmond.ca/parks-recreation/centres/watermania.htm"
+      },
+      {
+        "label": "Fees and schedule",
+        "url": "https://www.richmond.ca/__shared/assets/Watermania_Aquatic_and_Fitness_Schedule_Fall_202679539.pdf"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "minoru-pools",
+    "name": "Minoru Centre pools",
+    "summary": "The aquatic centre at Minoru in central Richmond, good for lengths and a soak after.",
+    "activities": [
+      "Swimming",
+      "Wellness"
+    ],
+    "shelter": "Indoor",
+    "minutes": 90,
+    "hours": "Mo-Sa 06:00-22:00; Su,PH 07:00-21:00",
+    "area": "Richmond",
+    "point": {
+      "lat": 49.16366,
+      "lon": -123.14565
+    },
+    "low": 9,
+    "high": 9,
+    "tip": "Session times are on the linked page.",
+    "links": [
+      {
+        "label": "Minoru Centre",
+        "url": "https://minorucentre.ca/"
+      },
+      {
+        "label": "Admission fees",
+        "url": "https://minorucentre.ca/fitness-admission-fees/"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "new-west-aquatic",
+    "name": "New Westminster aquatic centre",
+    "summary": "A new pool complex with a lazy river, adult hot tub, steam room and sauna, at 65 East Sixth Avenue.",
+    "activities": [
+      "Swimming",
+      "Wellness"
+    ],
+    "shelter": "Indoor",
+    "minutes": 120,
+    "hours": "Mo-Fr 05:30-22:00; Sa 08:00-22:00; Su 08:00-20:30",
+    "closed": [
+      "2026-12-25"
+    ],
+    "area": "New Westminster",
+    "point": {
+      "lat": 49.22114,
+      "lon": -122.90759
+    },
+    "low": 9,
+    "high": 9,
+    "tip": "Session times are on the linked page. Closed Dec 25.",
+    "links": [
+      {
+        "label": "Aquatic centre",
+        "url": "https://www.newwestcity.ca/parks-recreation/facilities/tmsewtxw-aquatic-community-centre"
+      },
+      {
+        "label": "Fees",
+        "url": "https://www.newwestcity.ca/parks-recreation/activities-registration/fees-passes"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "robson-square-rink",
+    "name": "Robson Square ice rink",
+    "summary": "A covered outdoor rink in the middle of downtown. Skating is free if you have skates, and rentals are cheap.",
+    "activities": [
+      "Skating"
+    ],
+    "shelter": "Covered",
+    "minutes": 60,
+    "hours": "Mo-Su 09:00-21:00",
+    "closed": [
+      "2026-12-24",
+      "2026-12-25"
+    ],
+    "months": [
+      12,
+      1,
+      2
+    ],
+    "area": "Downtown",
+    "point": {
+      "lat": 49.28221,
+      "lon": -123.12113
+    },
+    "low": 0,
+    "high": 5,
+    "tip": "Skate rental is 5 dollars. Open until Feb 28. Shorter hours on Dec 24 and 25.",
+    "links": [
+      {
+        "label": "Rink information",
+        "url": "https://www.robsonsquare.com/"
+      },
+      {
+        "label": "About Robson Square",
+        "url": "https://en.wikipedia.org/wiki/Robson_Square"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "shipyards-skate-plaza",
+    "name": "Shipyards Skate Plaza",
+    "summary": "An open-air rink on the North Vancouver waterfront with the city across the water. Free with your own skates.",
+    "activities": [
+      "Skating",
+      "Views"
+    ],
+    "shelter": "Covered",
+    "minutes": 75,
+    "hours": "Mo-Su 12:00-20:00",
+    "months": [
+      11,
+      12,
+      1,
+      2,
+      3
+    ],
+    "area": "Lower Lonsdale",
+    "point": {
+      "lat": 49.30982,
+      "lon": -123.07902
+    },
+    "low": 0,
+    "high": 8,
+    "tip": "Opens at 10 on December weekdays. Rentals are 8 dollars. Short ice cleaning breaks at 1:30, 3:30 and 5:30.",
+    "links": [
+      {
+        "label": "Skate Plaza",
+        "url": "https://www.cnv.org/Parks-Recreation/The-Shipyards/Skate-Plaza"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "seymour-snowshoe",
+    "name": "Mount Seymour snowshoeing",
+    "summary": "Marked, patrolled snowshoe trails made for beginners, among snowy trees above North Vancouver.",
+    "activities": [
+      "Snow",
+      "Hiking"
+    ],
+    "shelter": "Outdoor",
+    "light": "Day",
+    "minutes": 150,
+    "months": [
+      12,
+      1,
+      2,
+      3
+    ],
+    "area": "North Vancouver",
+    "point": {
+      "lat": 49.36513,
+      "lon": -122.94825
+    },
+    "low": 17,
+    "high": 17,
+    "tip": "Price is the trail pass only; rentals cost extra. Trails close near sunset. Check the road and conditions first.",
+    "links": [
+      {
+        "label": "Snowshoe trails",
+        "url": "https://mtseymour.ca/winter/snowshoe"
+      },
+      {
+        "label": "Mt Seymour",
+        "url": "https://mtseymour.ca/"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "maplewood-flats",
+    "name": "Maplewood Flats",
+    "summary": "A quiet conservation area on the North Vancouver shore with short trails, mudflats and many birds.",
+    "activities": [
+      "Wildlife",
+      "Hiking"
+    ],
+    "shelter": "Outdoor",
+    "light": "Day",
+    "minutes": 60,
+    "area": "North Vancouver",
+    "point": {
+      "lat": 49.30642,
+      "lon": -123.00203
+    },
+    "low": 0,
+    "high": 0,
+    "tip": "Bears have been seen here this autumn and winter. Read the trail guidelines.",
+    "links": [
+      {
+        "label": "Wild Bird Trust",
+        "url": "https://wildbirdtrust.org/"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "lynn-canyon",
+    "name": "Lynn Canyon suspension bridge",
+    "summary": "A swaying footbridge over a deep green canyon, with forest trails around it. Free, and dramatic after rain.",
+    "activities": [
+      "Hiking",
+      "Views"
+    ],
+    "shelter": "Outdoor",
+    "light": "Day",
+    "minutes": 120,
+    "hours": "Mo-Su 07:00-18:00",
+    "closed": [
+      "2026-12-25",
+      "2026-12-26",
+      "2027-01-01"
+    ],
+    "area": "North Vancouver",
+    "point": {
+      "lat": 49.3439,
+      "lon": -123.01807
+    },
+    "low": 0,
+    "high": 0,
+    "tip": "Gates close at 3 pm on Dec 25, 26 and Jan 1.",
+    "links": [
+      {
+        "label": "Ecology Centre and park hours",
+        "url": "https://ecologycentre.ca/"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "quarry-rock",
+    "name": "Quarry Rock from Deep Cove",
+    "summary": "A short forest hike on the Baden-Powell Trail to a rock ledge looking over Indian Arm. About 4 km there and back.",
+    "activities": [
+      "Hiking",
+      "Views"
+    ],
+    "shelter": "Outdoor",
+    "light": "Day",
+    "minutes": 120,
+    "area": "Deep Cove",
+    "point": {
+      "lat": 49.33568,
+      "lon": -122.93861
+    },
+    "low": 0,
+    "high": 0,
+    "tip": "Roots and steps get slippery. Start well before dark.",
+    "links": [
+      {
+        "label": "Trail notes",
+        "url": "https://www.vancouvertrails.com/trails/quarry-rock/"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "lighthouse-park",
+    "name": "Lighthouse Park",
+    "summary": "Big old trees and rocky shore in West Vancouver, with trails down to a view of the Point Atkinson lighthouse.",
+    "activities": [
+      "Hiking",
+      "Views"
+    ],
+    "shelter": "Outdoor",
+    "light": "Day",
+    "minutes": 120,
+    "hours": "Mo-Su 07:00-22:00",
+    "area": "West Vancouver",
+    "point": {
+      "lat": 49.33434,
+      "lon": -123.26145
+    },
+    "low": 0,
+    "high": 0,
+    "links": [
+      {
+        "label": "Trail notes",
+        "url": "https://www.vancouvertrails.com/trails/lighthouse-park/"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "buntzen-lake",
+    "name": "Buntzen Lake",
+    "summary": "A calm mountain lake ringed by forest trails above Port Moody. A real taste of the wild close to the city.",
+    "activities": [
+      "Hiking",
+      "Views"
+    ],
+    "shelter": "Outdoor",
+    "light": "Day",
+    "minutes": 180,
+    "hours": "Mo-Su 08:00-16:30",
+    "area": "Anmore",
+    "point": {
+      "lat": 49.3475,
+      "lon": -122.86012
+    },
+    "low": 0,
+    "high": 0,
+    "tip": "Gate hours for Nov 3 to Jan 25. Parking is past the gate, so do not arrive early. Easiest by car.",
+    "links": [
+      {
+        "label": "BC Hydro recreation area",
+        "url": "https://www.bchydro.com/community/recreation_areas/buntzen_lake.html"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "pacific-spirit-park",
+    "name": "Pacific Spirit Park trails",
+    "summary": "Forest, creeks and cliffs beside UBC, with long trails for walking and cycling where the city feels far away.",
+    "activities": [
+      "Hiking",
+      "Cycling"
+    ],
+    "shelter": "Outdoor",
+    "light": "Day",
+    "minutes": 90,
+    "hours": "Mo-Su 07:00-18:00",
+    "area": "Point Grey",
+    "point": {
+      "lat": 49.25748,
+      "lon": -123.2173
+    },
+    "low": 0,
+    "high": 0,
+    "links": [
+      {
+        "label": "Park page",
+        "url": "https://metrovancouver.org/services/regional-parks/park/pacific-spirit-regional-park"
+      },
+      {
+        "label": "Regional park hours",
+        "url": "https://metrovancouver.org/services/regional-parks/regional-park-hours"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "cleveland-dam",
+    "name": "Cleveland Dam",
+    "summary": "Walk across a tall dam with the reservoir and peaks on one side and the Capilano canyon on the other.",
+    "activities": [
+      "Views",
+      "Hiking"
+    ],
+    "shelter": "Outdoor",
+    "light": "Day",
+    "minutes": 45,
+    "hours": "Mo-Su 07:00-18:00",
+    "area": "North Vancouver",
+    "point": {
+      "lat": 49.36016,
+      "lon": -123.11052
+    },
+    "low": 0,
+    "high": 0,
+    "links": [
+      {
+        "label": "Park page",
+        "url": "https://metrovancouver.org/services/regional-parks/park/capilano-river-regional-park"
+      },
+      {
+        "label": "About the dam",
+        "url": "https://en.wikipedia.org/wiki/Cleveland_Dam"
+      },
+      {
+        "label": "Regional park hours",
+        "url": "https://metrovancouver.org/services/regional-parks/regional-park-hours"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "iona-jetty",
+    "name": "Iona Beach jetty",
+    "summary": "Where the Fraser meets the sea beside the airport: a long walk or ride out into big sky, with herons, hawks and eagles about.",
+    "activities": [
+      "Views",
+      "Cycling",
+      "Wildlife"
+    ],
+    "shelter": "Outdoor",
+    "light": "Day",
+    "minutes": 120,
+    "hours": "Mo-Su 07:00-18:00",
+    "area": "Richmond",
+    "point": {
+      "lat": 49.21416,
+      "lon": -123.18733
+    },
+    "low": 0,
+    "high": 0,
+    "tip": "No shelter and often windy. Easiest by car.",
+    "links": [
+      {
+        "label": "Park page",
+        "url": "https://metrovancouver.org/services/regional-parks/park/iona-beach-regional-park"
+      },
+      {
+        "label": "Regional park hours",
+        "url": "https://metrovancouver.org/services/regional-parks/regional-park-hours"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "deas-island",
+    "name": "Deas Island trails",
+    "summary": "Easy, flat park trails along the Fraser River in Delta.",
+    "activities": [
+      "Hiking",
+      "Wildlife"
+    ],
+    "shelter": "Outdoor",
+    "light": "Day",
+    "minutes": 75,
+    "hours": "Mo-Su 07:00-18:00",
+    "area": "Delta",
+    "point": {
+      "lat": 49.12203,
+      "lon": -123.06351
+    },
+    "low": 0,
+    "high": 0,
+    "tip": "Easiest by car.",
+    "links": [
+      {
+        "label": "Park page",
+        "url": "https://metrovancouver.org/services/regional-parks/park/deas-island-regional-park"
+      },
+      {
+        "label": "Regional park hours",
+        "url": "https://metrovancouver.org/services/regional-parks/regional-park-hours"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "west-dyke-trail",
+    "name": "West Dyke Trail",
+    "summary": "A flat path along the west edge of Richmond, good for walking or cycling with the evening sun over the water.",
+    "activities": [
+      "Cycling",
+      "Wildlife",
+      "Views"
+    ],
+    "shelter": "Outdoor",
+    "light": "Day",
+    "minutes": 90,
+    "area": "Richmond",
+    "point": {
+      "lat": 49.15055,
+      "lon": -123.19554
+    },
+    "low": 0,
+    "high": 0,
+    "tip": "Open sunrise to sunset.",
+    "links": [
+      {
+        "label": "OpenStreetMap entry",
+        "url": "https://www.openstreetmap.org/way/1414965761"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "stanley-seawall",
+    "name": "Stanley Park seawall",
+    "summary": "The classic Vancouver loop along the water, walking or cycling past mountains, bridges and the harbour.",
+    "activities": [
+      "Cycling",
+      "Views",
+      "Hiking"
+    ],
+    "shelter": "Outdoor",
+    "light": "Day",
+    "minutes": 150,
+    "hours": "Mo-Su 06:00-22:00",
+    "area": "Stanley Park",
+    "point": {
+      "lat": 49.2995,
+      "lon": -123.13
+    },
+    "low": 0,
+    "high": 0,
+    "tip": "Cyclists and walkers have separate lanes. You can do only a part.",
+    "links": [
+      {
+        "label": "Stanley Park",
+        "url": "https://www.destinationvancouver.com/inspirations/neighbourhood/stanley-park"
+      },
+      {
+        "label": "Park hours, OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/37063023"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "arbutus-greenway",
+    "name": "Arbutus Greenway",
+    "summary": "A former railway line turned into a long path through west side neighbourhoods, easy to ride or walk.",
+    "activities": [
+      "Cycling"
+    ],
+    "shelter": "Outdoor",
+    "light": "Day",
+    "minutes": 75,
+    "area": "Arbutus Ridge",
+    "point": {
+      "lat": 49.23492,
+      "lon": -123.1551
+    },
+    "low": 0,
+    "high": 0,
+    "links": [
+      {
+        "label": "Vancouver greenways",
+        "url": "https://en.wikipedia.org/wiki/Arbutus_Greenway"
+      },
+      {
+        "label": "OpenStreetMap entry",
+        "url": "https://www.openstreetmap.org/way/1554358203"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "queen-elizabeth-park",
+    "name": "Queen Elizabeth Park lookout",
+    "summary": "Gardens in old stone quarries on the highest hill in the city, with a wide view to the North Shore mountains.",
+    "activities": [
+      "Views"
+    ],
+    "shelter": "Outdoor",
+    "light": "Day",
+    "minutes": 60,
+    "area": "Riley Park",
+    "point": {
+      "lat": 49.24103,
+      "lon": -123.11196
+    },
+    "low": 0,
+    "high": 0,
+    "links": [
+      {
+        "label": "About the park",
+        "url": "https://en.wikipedia.org/wiki/Queen_Elizabeth_Park,_British_Columbia"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "spanish-banks",
+    "name": "Spanish Banks",
+    "summary": "Wide sand flats at low tide with the skyline and mountains across the bay. Lovely early in the day.",
+    "activities": [
+      "Beach",
+      "Views"
+    ],
+    "shelter": "Outdoor",
+    "light": "Sunrise",
+    "minutes": 60,
+    "area": "Point Grey",
+    "point": {
+      "lat": 49.28098,
+      "lon": -123.23324
+    },
+    "low": 0,
+    "high": 0,
+    "tip": "Vancouver beaches post closing hours at the entrances. Check the tide.",
+    "links": [
+      {
+        "label": "About the beaches",
+        "url": "https://en.wikipedia.org/wiki/Spanish_Banks"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "english-bay-sunset",
+    "name": "English Bay sunset",
+    "summary": "Sit on a log on the West End beach and watch the sun go down over the water and freighters.",
+    "activities": [
+      "Beach",
+      "Views"
+    ],
+    "shelter": "Outdoor",
+    "light": "Sunset",
+    "minutes": 45,
+    "area": "West End",
+    "point": {
+      "lat": 49.28648,
+      "lon": -123.14371
+    },
+    "low": 0,
+    "high": 0,
+    "links": [
+      {
+        "label": "About English Bay",
+        "url": "https://en.wikipedia.org/wiki/English_Bay_(Vancouver)"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "kitsilano-beach",
+    "name": "Kitsilano Beach",
+    "summary": "Sand, grass and a big view of downtown and the mountains. In winter, a brisk stroll and a coffee.",
+    "activities": [
+      "Beach",
+      "Views"
+    ],
+    "shelter": "Outdoor",
+    "light": "Day",
+    "minutes": 60,
+    "area": "Kitsilano",
+    "point": {
+      "lat": 49.27565,
+      "lon": -123.15373
+    },
+    "low": 0,
+    "high": 0,
+    "links": [
+      {
+        "label": "Beaches on English Bay",
+        "url": "https://en.wikipedia.org/wiki/English_Bay_(Vancouver)"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "crescent-beach",
+    "name": "Crescent Beach",
+    "summary": "A small beach neighbourhood in south Surrey, next to the birds of Blackie Spit. Come for the evening sky over the water.",
+    "activities": [
+      "Beach",
+      "Views"
+    ],
+    "shelter": "Outdoor",
+    "light": "Sunset",
+    "minutes": 75,
+    "area": "Surrey",
+    "point": {
+      "lat": 49.05246,
+      "lon": -122.88367
+    },
+    "low": 0,
+    "high": 0,
+    "links": [
+      {
+        "label": "About Crescent Beach",
+        "url": "https://en.wikipedia.org/wiki/Crescent_Beach,_Surrey"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "rocky-point-park",
+    "name": "Rocky Point and Shoreline Trail",
+    "summary": "A pier, ice cream and an easy forest path around the head of Burrard Inlet in Port Moody.",
+    "activities": [
+      "Hiking",
+      "Views",
+      "Wildlife"
+    ],
+    "shelter": "Outdoor",
+    "light": "Day",
+    "minutes": 90,
+    "area": "Port Moody",
+    "point": {
+      "lat": 49.28039,
+      "lon": -122.84948
+    },
+    "low": 0,
+    "high": 0,
+    "links": [
+      {
+        "label": "Rocky Point Park",
+        "url": "https://www.portmoody.ca/parks-recreation-and-environment/parks/rocky-point-park/"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "burnaby-mountain",
+    "name": "Burnaby Mountain viewpoint",
+    "summary": "Carved poles from Japan, a rose garden and a long view west over the inlet and city.",
+    "activities": [
+      "Views",
+      "Culture"
+    ],
+    "shelter": "Outdoor",
+    "light": "Sunset",
+    "minutes": 60,
+    "area": "Burnaby",
+    "point": {
+      "lat": 49.28148,
+      "lon": -122.93568
+    },
+    "low": 0,
+    "high": 0,
+    "tip": "Cold and windy in winter. Bring layers.",
+    "links": [
+      {
+        "label": "About Burnaby Mountain",
+        "url": "https://en.wikipedia.org/wiki/Burnaby_Mountain"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "new-west-pier-park",
+    "name": "Westminster Pier Park",
+    "summary": "A boardwalk park on the Fraser River with benches and passing tugboats, a few minutes from the SkyTrain.",
+    "activities": [
+      "Views"
+    ],
+    "shelter": "Outdoor",
+    "light": "Day",
+    "minutes": 45,
+    "area": "New Westminster",
+    "point": {
+      "lat": 49.20319,
+      "lon": -122.90546
+    },
+    "low": 0,
+    "high": 0,
+    "tip": "Open dawn to dusk.",
+    "links": [
+      {
+        "label": "Westminster Pier Park",
+        "url": "https://www.newwestcity.ca/parks-recreation/parks/westminster-pier-park"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "larry-berg-flight-path",
+    "name": "Larry Berg Flight Path Park",
+    "summary": "A little park under the airport approach where planes pass low overhead. Fun after dark.",
+    "activities": [
+      "Views"
+    ],
+    "shelter": "Outdoor",
+    "minutes": 40,
+    "hours": "24/7",
+    "area": "Richmond",
+    "point": {
+      "lat": 49.18398,
+      "lon": -123.14898
+    },
+    "low": 0,
+    "high": 0,
+    "overnight": true,
+    "tip": "Take transit or a car; it is out on Sea Island.",
+    "links": [
+      {
+        "label": "OpenStreetMap entry",
+        "url": "https://www.openstreetmap.org/way/155466984"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "olympic-cauldron",
+    "name": "Jack Poole Plaza by night",
+    "summary": "An open harbourfront plaza with the Olympic cauldron and the lights of the North Shore across the water.",
+    "activities": [
+      "Views"
+    ],
+    "shelter": "Outdoor",
+    "light": "Dark",
+    "minutes": 30,
+    "area": "Coal Harbour",
+    "point": {
+      "lat": 49.28936,
+      "lon": -123.11766
+    },
+    "low": 0,
+    "high": 0,
+    "overnight": true,
+    "tip": "The flame is only lit on special occasions.",
+    "links": [
+      {
+        "label": "The cauldron",
+        "url": "https://en.wikipedia.org/wiki/2010_Winter_Olympics_cauldron"
+      },
+      {
+        "label": "OpenStreetMap entry",
+        "url": "https://www.openstreetmap.org/node/648735254"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "gastown-steam-clock",
+    "name": "Gastown after dark",
+    "summary": "Water Street, old brick fronts and the much photographed steam clock. Atmospheric once the lamps are on.",
+    "activities": [
+      "Views",
+      "Culture"
+    ],
+    "shelter": "Outdoor",
+    "light": "Dark",
+    "minutes": 40,
+    "area": "Gastown",
+    "point": {
+      "lat": 49.28438,
+      "lon": -123.10889
+    },
+    "low": 0,
+    "high": 0,
+    "overnight": true,
+    "tip": "Public street. Keep your usual city sense late at night.",
+    "links": [
+      {
+        "label": "Gastown",
+        "url": "https://www.destinationvancouver.com/neighbourhoods/gastown"
+      },
+      {
+        "label": "Gastown",
+        "url": "https://gastown.org/about-us/"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "granville-strip",
+    "name": "Granville Street at night",
+    "summary": "The blocks of bars, clubs, neon and late food that stay busy after the rest of downtown has gone home.",
+    "activities": [
+      "Nightlife",
+      "Views"
+    ],
+    "shelter": "Outdoor",
+    "light": "Dark",
+    "minutes": 45,
+    "area": "Downtown",
+    "point": {
+      "lat": 49.28015,
+      "lon": -123.12032
+    },
+    "low": 0,
+    "high": 0,
+    "overnight": true,
+    "tip": "Loud on Friday and Saturday nights.",
+    "links": [
+      {
+        "label": "Granville Street",
+        "url": "https://www.destinationvancouver.com/neighbourhoods/granville-street"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "punjabi-market",
+    "name": "Punjabi Market",
+    "summary": "Indian restaurants, sweet shops, clothing and jewellery stores along Main Street around 49th Avenue.",
+    "activities": [
+      "Food",
+      "Market",
+      "Culture"
+    ],
+    "shelter": "Outdoor",
+    "light": "Day",
+    "minutes": 90,
+    "area": "Sunset",
+    "point": {
+      "lat": 49.22559,
+      "lon": -123.10148
+    },
+    "low": 0,
+    "high": 0,
+    "tip": "Walking is free. Food costs extra.",
+    "links": [
+      {
+        "label": "Punjabi Market",
+        "url": "https://www.punjabimarket.ca/"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "commercial-drive",
+    "name": "Commercial Drive stroll",
+    "summary": "The Drive is one of the most mixed and lively streets in the city. Walk a few blocks and stop where it smells good.",
+    "activities": [
+      "Food",
+      "Cosy",
+      "Culture"
+    ],
+    "shelter": "Outdoor",
+    "minutes": 120,
+    "area": "Grandview-Woodland",
+    "point": {
+      "lat": 49.26949,
+      "lon": -123.06942
+    },
+    "low": 0,
+    "high": 0,
+    "tip": "Walking is free. Food and coffee cost extra.",
+    "links": [
+      {
+        "label": "The Drive",
+        "url": "https://thedrive.ca/"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "chinatown-walk",
+    "name": "Chinatown walk",
+    "summary": "Pass under the Millennium Gate and look into grocers and tea shops on the old streets.",
+    "activities": [
+      "Culture",
+      "Food"
+    ],
+    "shelter": "Outdoor",
+    "light": "Day",
+    "minutes": 60,
+    "area": "Chinatown",
+    "point": {
+      "lat": 49.28067,
+      "lon": -123.10531
+    },
+    "low": 0,
+    "high": 0,
+    "tip": "Walking is free.",
+    "links": [
+      {
+        "label": "Chinatown",
+        "url": "https://www.destinationvancouver.com/neighbourhoods/chinatown"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "jericho-winter-paddle",
+    "name": "Winter paddle at Jericho",
+    "summary": "A guided two hour kayak on flat water off Jericho Beach, with snowy mountains all around.",
+    "activities": [
+      "Paddling",
+      "Wildlife"
+    ],
+    "shelter": "Outdoor",
+    "light": "Day",
+    "minutes": 150,
+    "hours": "Sa,Su 10:00-12:00",
+    "months": [
+      10,
+      11,
+      12,
+      1,
+      2,
+      3,
+      4
+    ],
+    "area": "Point Grey",
+    "point": {
+      "lat": 49.275,
+      "lon": -123.1993
+    },
+    "low": 79,
+    "high": 79,
+    "book": true,
+    "tip": "Every Saturday and some Sundays. Price includes tax.",
+    "links": [
+      {
+        "label": "Winter paddling",
+        "url": "https://jerichobeachkayak.com/kayak-tours/winter-paddling/"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "deep-cove-winter-kayak",
+    "name": "Deep Cove winter kayak",
+    "summary": "A three hour guided paddle into Indian Arm, when the water is calm and the slopes are misty.",
+    "activities": [
+      "Paddling",
+      "Wildlife",
+      "Views"
+    ],
+    "shelter": "Outdoor",
+    "light": "Day",
+    "minutes": 180,
+    "hours": "Mo-Su 13:00-16:00",
+    "months": [
+      11,
+      12,
+      1,
+      2,
+      3
+    ],
+    "area": "Deep Cove",
+    "point": {
+      "lat": 49.32604,
+      "lon": -122.94821
+    },
+    "low": 94,
+    "high": 94,
+    "book": true,
+    "tip": "Price includes tax. Call ahead if the weather is rough.",
+    "links": [
+      {
+        "label": "Winter Explorer Tour",
+        "url": "https://deepcovekayak.com/tour/winter-kayak-tour/"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "seabus-ride",
+    "name": "SeaBus across the harbour",
+    "summary": "A short sail between downtown and North Vancouver with harbour and mountain views, for the price of a transit fare.",
+    "activities": [
+      "Views"
+    ],
+    "shelter": "Covered",
+    "minutes": 40,
+    "hours": "Mo-Sa 06:00-01:22; Su,PH 08:00-23:22",
+    "area": "Coal Harbour",
+    "point": {
+      "lat": 49.28569,
+      "lon": -123.11167
+    },
+    "low": 4,
+    "high": 5,
+    "overnight": true,
+    "tip": "Price is one way. Evenings and weekends are a one zone fare. From the North Shore the last boat leaves a bit earlier.",
+    "links": [
+      {
+        "label": "SeaBus schedules",
+        "url": "https://www.translink.ca/schedules-and-maps/seabus"
+      },
+      {
+        "label": "Fares",
+        "url": "https://www.translink.ca/transit-fares/pricing-and-fare-zones"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "aquabus-false-creek",
+    "name": "Aquabus on False Creek",
+    "summary": "Hop on a tiny ferry and watch the city slide past on the way to Granville Island or Yaletown.",
+    "activities": [
+      "Views"
+    ],
+    "shelter": "Covered",
+    "light": "Day",
+    "minutes": 30,
+    "hours": "Mo-Su 07:00-22:00",
+    "area": "Granville Island",
+    "point": {
+      "lat": 49.27249,
+      "lon": -123.13394
+    },
+    "low": 5,
+    "high": 12,
+    "tip": "Ends at 7 pm on Dec 24, 26, 31 and Jan 1.",
+    "links": [
+      {
+        "label": "Aquabus",
+        "url": "https://theaquabus.com/"
+      },
+      {
+        "label": "Fares",
+        "url": "https://theaquabus.com/fare-saving/"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "lost-lagoon",
+    "name": "Lost Lagoon loop",
+    "summary": "A flat loop around a lagoon at the edge of Stanley Park, with swans, ducks and herons close by.",
+    "activities": [
+      "Wildlife",
+      "Hiking"
+    ],
+    "shelter": "Outdoor",
+    "light": "Day",
+    "minutes": 45,
+    "hours": "Mo-Su 06:00-22:00",
+    "area": "Stanley Park",
+    "point": {
+      "lat": 49.296,
+      "lon": -123.139
+    },
+    "low": 0,
+    "high": 0,
+    "links": [
+      {
+        "label": "Stanley Park",
+        "url": "https://www.destinationvancouver.com/inspirations/neighbourhood/stanley-park"
+      },
+      {
+        "label": "Park hours, OpenStreetMap",
+        "url": "https://www.openstreetmap.org/way/37063023"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "steveston-wharf",
+    "name": "Steveston Fisherman's Wharf",
+    "summary": "Walk the docks of an old fishing village, look at the boats and wander the streets by the river.",
+    "activities": [
+      "Views",
+      "Market",
+      "Food"
+    ],
+    "shelter": "Outdoor",
+    "light": "Day",
+    "minutes": 75,
+    "area": "Steveston",
+    "point": {
+      "lat": 49.12311,
+      "lon": -123.18404
+    },
+    "low": 0,
+    "high": 0,
+    "tip": "Walking the wharf is free. Food costs extra.",
+    "links": [
+      {
+        "label": "Steveston Village",
+        "url": "https://www.stevestonvillage.com/"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "brockton-sunrise",
+    "name": "Sunrise at Brockton Point",
+    "summary": "Stand by the little lighthouse in Stanley Park while the sky brightens over the harbour. Bring something hot to drink.",
+    "activities": [
+      "Views"
+    ],
+    "shelter": "Outdoor",
+    "light": "Sunrise",
+    "minutes": 50,
+    "hours": "Mo-Su 06:00-22:00",
+    "area": "Stanley Park",
+    "point": {
+      "lat": 49.3009,
+      "lon": -123.117
+    },
+    "low": 0,
+    "high": 0,
+    "tip": "Best with a clear eastern sky.",
+    "links": [
+      {
+        "label": "Stanley Park",
+        "url": "https://www.destinationvancouver.com/inspirations/neighbourhood/stanley-park"
+      }
+    ],
+    "checked": "2026-12-23"
+  },
+  {
+    "id": "crab-park-sunrise",
+    "name": "Harbour sunrise at CRAB Park",
+    "summary": "A small waterfront park beside the port, with cranes, SeaBuses and mountains in the first light. Close to Gastown for breakfast.",
+    "activities": [
+      "Views"
+    ],
+    "shelter": "Outdoor",
+    "light": "Sunrise",
+    "minutes": 50,
+    "hours": "Mo-Su 06:00-22:00",
+    "area": "Gastown",
+    "point": {
+      "lat": 49.2853,
+      "lon": -123.1015
+    },
+    "low": 0,
+    "high": 0,
+    "tip": "Reached by the overpass at the end of Main Street.",
+    "links": [
+      {
+        "label": "Gastown",
+        "url": "https://www.destinationvancouver.com/neighbourhoods/gastown"
+      }
+    ],
+    "checked": "2026-12-23"
+  }
+]

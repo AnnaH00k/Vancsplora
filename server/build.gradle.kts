@@ -15,6 +15,14 @@ java {
 
 kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
 
+// The app's own content, so the server can hand out newer ideas and trips than an installed app came with.
+tasks.processResources {
+    from(rootProject.file("shared/src/commonMain/composeResources/files/content/en")) {
+        include("catalogue.json", "ideas.json", "trips.json")
+        into("content")
+    }
+}
+
 dependencies {
     implementation(project(":model"))
     implementation(libs.ktor.server.core)

@@ -32,6 +32,9 @@ class Live(
     suspend fun events(from: LocalDate, to: LocalDate): Answer<List<CityEvent>>? =
         keep(Api.EVENTS, ListSerializer(CityEvent.serializer()), "from" to "$from", "to" to "$to")
 
+    /** The server's ideas and trips as text, or only their version when [have] is as new. [Atlas] keeps them. */
+    suspend fun catalogue(have: Int): String? = fetch(Api.CATALOGUE, "have" to "$have")
+
     /**
      * Searches are not kept on the device. With [near], nearest first. Only the point snapped to [Api.NEAR_STEP]
      * is sent, so the server never learns more than the part of town.

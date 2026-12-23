@@ -36,6 +36,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import tech.hookin.vancsplora.VancouverTime
+import tech.hookin.vancsplora.data.LocalAtlas
 import tech.hookin.vancsplora.data.Bundled
 import tech.hookin.vancsplora.data.Live
 import tech.hookin.vancsplora.data.Saved
@@ -204,7 +205,7 @@ private fun WelcomePage(active: Boolean) = TourPage(
 
 @Composable
 private fun WelcomeMap(active: Boolean, modifier: Modifier) {
-    val points = Bundled.trips.current().orEmpty().mapNotNull { it.point }.sortedBy { Geo.km(Geo.DOWNTOWN, it) }
+    val points = LocalAtlas.current.trips().orEmpty().mapNotNull { it.point }.sortedBy { Geo.km(Geo.DOWNTOWN, it) }
     val shown = reveal(active, 1600)
     val c = Cozy.colors
     BoxWithConstraints(modifier) {
@@ -251,7 +252,7 @@ private fun HomePage(saved: Saved, live: Live) = HomePicker(saved, live, underSt
 
 @Composable
 private fun TripsPage(home: Home?, active: Boolean) {
-    val trip = Bundled.trips.current()?.let { weeklyTrip(it, remember { VancouverTime.now().date }) }
+    val trip = LocalAtlas.current.trips()?.let { weeklyTrip(it, remember { VancouverTime.now().date }) }
     TourPage(art = { m -> TripArt(trip, home, active, m) }) {
         Words(Res.string.intro_trips_eyebrow, Res.string.intro_trips_title, Res.string.intro_trips_body)
         Spacer(Modifier.height(22.dp))

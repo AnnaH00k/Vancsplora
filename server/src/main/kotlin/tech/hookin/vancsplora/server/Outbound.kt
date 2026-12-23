@@ -25,7 +25,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlinx.io.asInputStream
 
 /** A failed download. [message] is shown in /v1/health, so it must never hold an address, a key or an answer's text. */
-class FetchProblem(override val message: String) : Exception(message)
+class FetchProblem(override val message: String, val status: Int = 0) : Exception(message)
 
 /**
  * The only way out to the internet: https, to [hosts] (normally [HOSTS]), with a size cap and a time limit, and no redirects.
@@ -69,9 +69,9 @@ class Outbound(engine: HttpClientEngine? = null, private val hosts: Set<String> 
             }
         }
         return request.execute { response ->
-            if (response.status.value != 200) throw FetchProblem("The source answered ${response.status.value}")
+            if (response.status.value != 200) throw FetchProblem("The source answered ${response.status.value}", response.status.value)
             response.bodyAsChannel().readBuffer(maxBytes + 1).use { body ->
-                if (!body.request(1)) throw FetchProblem("The source sent nothing")
+                if (!body.request(1)) throw FetchProblem("The source sent nothing", 200)
                 val raw = body.asInputStream()
                 val zipped = response.headers[HttpHeaders.ContentEncoding].equals("gzip", ignoreCase = true)
                 read(CappedStream(if (zipped) GZIPInputStream(raw) else raw, maxBytes))
@@ -88,7 +88,7 @@ class Outbound(engine: HttpClientEngine? = null, private val hosts: Set<String> 
         const val TICKETMASTER = "app.ticketmaster.com"
         /** The Province of British Columbia's address service. */
         const val BC_GEOCODER = "geocoder.api.gov.bc.ca"
-        val HOSTS = setOf(OVERPASS, OPEN_METEO, OPEN_METEO_MARINE, TICKETMASTER, BC_GEOCODER)
+        val HOSTS = setOf(OVERPASS, OPEN_METEO, OPEN_METEO_MARINE, TICKETMASTER, BC_GEOCODER) + SITES.map { it.host }
         const val USER_AGENT = "VancsploraServer/1.0 (+https://vancsplora.fyi)"
     }
 }

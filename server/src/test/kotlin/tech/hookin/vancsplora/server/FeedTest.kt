@@ -201,6 +201,10 @@ class FeedTest {
         feeds.events.refresh()
         assertTrue(feeds.events().isNotEmpty())
         assertTrue(feeds.events().none { "concert" in it.id })
+        // Ids change when an event moves, so its address works too.
+        val one = feeds.events().first()
+        assertTrue(tidyEvents(listOf(one), emptySet()).isNotEmpty())
+        assertTrue(tidyEvents(listOf(one, one.copy(id = "moved", startTime = "23:00")), setOf(one.url)).isEmpty())
     }
 }
 

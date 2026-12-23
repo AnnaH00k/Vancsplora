@@ -157,6 +157,9 @@ data class CityEvent(
     val url: String,
     val source: String,
     val checked: LocalDate? = null,
+    /** Written like [startTime]. Earlier than it when the event runs past midnight. */
+    val endTime: String? = null,
+    val point: GeoPoint? = null,
 )
 
 // ---- Places ----

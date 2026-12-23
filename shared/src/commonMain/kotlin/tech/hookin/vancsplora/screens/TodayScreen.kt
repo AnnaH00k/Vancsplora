@@ -1,8 +1,5 @@
 package tech.hookin.vancsplora.screens
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.HorizontalDivider
@@ -10,23 +7,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.minutes
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.number
 import org.jetbrains.compose.resources.stringArrayResource
@@ -37,62 +29,94 @@ import tech.hookin.vancsplora.model.*
 import tech.hookin.vancsplora.resources.*
 import tech.hookin.vancsplora.theme.Cozy
 import tech.hookin.vancsplora.ui.*
-import tech.hookin.vancsplora.ui.map.GeoBounds
-import tech.hookin.vancsplora.ui.map.GeoMap
-import tech.hookin.vancsplora.ui.map.MapTitle
-import tech.hookin.vancsplora.ui.map.Projection
-import tech.hookin.vancsplora.ui.map.RouteMap
-import tech.hookin.vancsplora.ui.map.routeBounds
 
 @Composable
 fun TodayScreen(
     saved: Saved,
     live: Live,
     onTrip: (String) -> Unit,
-    onTrips: () -> Unit,
     onEvents: () -> Unit,
     onPlaces: () -> Unit,
     onStreaming: () -> Unit,
     onHome: () -> Unit,
 ) {
-    val now = remember { VancouverTime.now() }
+    val now = currentMinute()
     val wide = LocalWide.current
-    val trip = Bundled.trips.current()?.let { weeklyTrip(it, now.date) }
+    val atlas = LocalAtlas.current
+    val catalogue = atlas.current()
     val places = Bundled.places.current().orEmpty()
     val origin = saved.origin
     val near = remember(places, origin, now) { openNear(places, origin, now) }
-    val season = sectionEvents(Bundled.events.current().orEmpty(), now.date).flatMap { it.second }.take(3)
-    val weather by produceState<Answer<Weather>?>(null, live) { value = live.weather() }
+    val bundled = Bundled.events.current()
+    val known = rememberEvents(live, now.date)
+    // Null until the live listings are in as well: the day is planned with them.
+    val events = known.events.takeIf { known.live != null }
+    val season = remember(bundled, now.date) { sectionEvents(bundled.orEmpty(), now.date).flatMap { it.second }.take(3) }
+    val forecast by asked(live, every = 30.minutes) { live.weather() }
+    val weather = forecast?.value
+    val state = rememberDay(saved, live, atlas, now, weather, events)
+    val day = state.day
+    val adventure = day?.suggestions?.adventure
+    val plans = day?.suggestions?.plans.orEmpty()
+    val night = day?.suggestions?.overnight == true
+    val sources = remember(catalogue, events) { DaySources(catalogue, events ?: bundled.orEmpty()) }
+    val trip = adventure?.stops?.firstOrNull { it.kind == Stop.Kind.Trip }?.let { sources.trips[it.id] }
 
-    val words: @Composable (Modifier) -> Unit = { m -> if (trip != null) TripWords(trip, now, onTrip, onTrips, m) }
+    val words: @Composable (Modifier) -> Unit = { m ->
+        when {
+            adventure != null -> AdventureWords(
+                adventure, night, sources, adventure.id in day.begun, onTrip,
+                onBegin = { state.begin(adventure.id) }, onStop = { state.stop(adventure.id) }, onRoll = state::roll, m,
+            )
+            else -> Text(
+                stringResource(if (day == null) Res.string.day_thinking else Res.string.day_nothing), m,
+                style = MaterialTheme.typography.titleMedium, color = Cozy.colors.inkSoft,
+            )
+        }
+    }
     val nearHome: @Composable () -> Unit = { NearHome(near, saved.home, now, onPlaces, onHome) }
+    val card: @Composable (DayPlan, Modifier) -> Unit = { plan, m ->
+        PlanCard(plan, sources, plan.id in day!!.begun, onBegin = { state.begin(plan.id) }, onStop = { state.stop(plan.id) }, m)
+    }
 
     Page {
         item("header") { Header(now, weather?.value) }
         if (wide) {
             block(top = 4, key = "hero") {
                 Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
-                    TripMap(trip, saved.home, Modifier.weight(1.2f).height(440.dp).clip(MaterialTheme.shapes.small))
-                    Column(Modifier.weight(1f)) {
-                        words(Modifier.padding(top = 4.dp))
-                        Spacer(Modifier.height(32.dp))
-                        nearHome()
-                    }
-                }
-            }
-            block(top = 44, key = "more") {
-                Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
-                    WatchAtHome(onStreaming, Modifier.weight(1f))
-                    // Half a page is too narrow for the events page's two-column rows.
-                    CompositionLocalProvider(LocalWide provides false) {
-                        InSeason(season, onEvents, Modifier.weight(1.2f))
-                    }
+                    AdventureMap(adventure, trip, saved.home, Modifier.weight(1.2f).height(440.dp).clip(MaterialTheme.shapes.small))
+                    words(Modifier.weight(1f).padding(top = 4.dp))
                 }
             }
         } else {
-            item("map") { TripMap(trip, saved.home, Modifier.fillMaxWidth().height(300.dp)) }
+            item("map") { AdventureMap(adventure, trip, saved.home, Modifier.fillMaxWidth().height(300.dp)) }
             block(top = 20, key = "trip") { words(Modifier) }
-            block(top = 30, key = "near") { nearHome() }
+        }
+        if (plans.isNotEmpty()) block(top = 44, key = "plans") {
+            Text(
+                stringResource(if (night) Res.string.day_plans_night else Res.string.day_plans),
+                Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium,
+            )
+            if (weather?.value?.hours.isNullOrEmpty()) {
+                Spacer(Modifier.height(4.dp))
+                Text(stringResource(Res.string.day_no_forecast), style = MaterialTheme.typography.bodyMedium, color = Cozy.colors.inkSoft)
+            }
+            Spacer(Modifier.height(10.dp))
+        }
+        if (wide) block(key = "cards") {
+            Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) { plans.forEach { card(it, Modifier.weight(1f)) } }
+        } else plans.forEachIndexed { i, plan -> block(top = if (i == 0) 0 else 30, key = plan.id) { card(plan, Modifier.fillMaxWidth()) } }
+        if (wide) {
+            block(top = 48, key = "more") {
+                Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+                    Column(Modifier.weight(1f)) { nearHome() }
+                    // Half a page is too narrow for the events page's two-column rows.
+                    CompositionLocalProvider(LocalWide provides false) { InSeason(season, onEvents, Modifier.weight(1.2f)) }
+                }
+            }
+            block(top = 36, key = "watch") { WatchAtHome(onStreaming, Modifier.fillMaxWidth()) }
+        } else {
+            block(top = 40, key = "near") { nearHome() }
             block(top = 34, key = "season") { InSeason(season, onEvents, Modifier.fillMaxWidth()) }
             block(top = 30, key = "watch") { WatchAtHome(onStreaming, Modifier.fillMaxWidth()) }
         }
@@ -126,91 +150,6 @@ private fun Header(now: LocalDateTime, weather: Weather?) {
         }
     }
 }
-
-/**
- * This week's trip, drawn from where the reader starts. Until the trips load, the plain base map holds the space.
- * Stop names are drawn here rather than by [RouteMap], so a name near the right edge can sit to the left of its stop.
- */
-@Composable
-private fun TripMap(trip: Trip?, home: Home?, modifier: Modifier) {
-    if (trip == null || trip.legs.isEmpty()) {
-        GeoMap(GeoBounds.METRO, "", modifier)
-        return
-    }
-    val start = trip.legs.first().path.firstOrNull() ?: Geo.DOWNTOWN
-    val originName = stringResource(if (home != null) Res.string.today_map_home else Res.string.today_map_downtown)
-    val labels = listOf((home?.point ?: start) to originName) + routeStops(trip)
-    // The title keeps its own space, so it never hides where the way begins.
-    val bounds = remember(trip.id, home?.point) { routeBounds(trip.legs, home?.point).belowTitle(0.2f) }
-    val reduce = LocalReduceMotion.current
-    val shown = remember(trip.id, home?.point) { Animatable(if (reduce) 1f else 0f) }
-    LaunchedEffect(trip.id, home?.point, reduce) {
-        // Names arrive as the line reaches its end, so the eye follows the journey first.
-        if (reduce) shown.snapTo(1f) else shown.animateTo(1f, tween(durationMillis = 500, delayMillis = 1900))
-    }
-    val text = rememberTextMeasurer()
-    val style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold, color = Cozy.colors.ink)
-    val halo = Cozy.colors.land
-    Box(modifier) {
-        RouteMap(
-            legs = trip.legs,
-            description = stringResource(Res.string.today_map_description, trip.name, originName, trip.legs.joinToString(", ") { it.label }),
-            modifier = Modifier.matchParentSize(),
-            home = home?.point,
-            playKey = trip.id to home?.point,
-            bounds = bounds,
-        )
-        Canvas(Modifier.matchParentSize()) {
-            val project = Projection(bounds, size)
-            val gap = 10.dp.toPx()
-            labels.forEach { (point, name) ->
-                val at = project(point)
-                val measured = text.measure(name, style, maxLines = 1, softWrap = false)
-                val w = measured.size.width.toFloat()
-                val h = measured.size.height.toFloat()
-                val x = if (at.x + gap + w > size.width - gap) at.x - gap - w else at.x + gap
-                val y = (at.y - h / 2).coerceIn(4.dp.toPx(), size.height - h - 4.dp.toPx())
-                val pad = 3.dp.toPx()
-                drawRect(halo.copy(alpha = 0.78f * shown.value), Offset(x - pad, y), Size(w + 2 * pad, h))
-                drawText(measured, topLeft = Offset(x, y), alpha = shown.value)
-            }
-        }
-        MapTitle(stringResource(Res.string.today_map_title, trip.name), Modifier.align(Alignment.TopStart).padding(start = 16.dp, top = 18.dp, end = 16.dp))
-    }
-}
-
-@Composable
-private fun TripWords(trip: Trip, now: LocalDateTime, onTrip: (String) -> Unit, onTrips: () -> Unit, modifier: Modifier) =
-    Column(modifier) {
-        Eyebrow(stringResource(if (VancouverTime.isWeekend(now)) Res.string.today_weekend_title else Res.string.today_next_weekend_title))
-        Spacer(Modifier.height(6.dp))
-        Text(trip.name, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
-        Spacer(Modifier.height(8.dp))
-        Text(trip.travelSummary, style = MaterialTheme.typography.bodyLarge, color = Cozy.colors.inkSoft)
-        Spacer(Modifier.height(6.dp))
-        val (hours, minutes) = travelParts(trip.travelMinutes)
-        Text(
-            when {
-                hours == null -> stringResource(Res.string.today_time_minutes, minutes)
-                minutes == "00" -> stringResource(Res.string.today_time_whole_hours, hours)
-                else -> stringResource(Res.string.today_time_hours, hours, minutes)
-            },
-            style = Cozy.data,
-            color = Cozy.colors.inkSoft,
-        )
-        Spacer(Modifier.height(14.dp))
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            PrimaryButton(stringResource(Res.string.today_trip_open)) { onTrip(trip.id) }
-            trip.price?.let {
-                Text(
-                    stringResource(if (it.forTwo) Res.string.today_price_two else Res.string.today_price_person, priceRange(it)),
-                    style = Cozy.data,
-                    color = Cozy.colors.ink,
-                )
-            }
-        }
-        TextAction(stringResource(Res.string.see_trips), onClick = onTrips)
-    }
 
 /** The nearest pools, rinks and places with known hours, as a timetable: distance, name, open or not. */
 @Composable

@@ -22,6 +22,12 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.atTime
+import kotlinx.datetime.plus
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
@@ -39,6 +45,7 @@ data class Kept<T>(val at: Instant, val value: T)
  * One source of data. Holds the last good result in memory and in a file, and replaces it only with another good one.
  *
  * @param keepFor how old a result may get before we stop showing it
+ * @param at clock times in Vancouver to refresh at, instead of [every]. One that was missed is caught up at once.
  * @param off why this feed is switched off, or null when it runs
  * @param onChange called with every new result before it is shown
  * @param load fetches a fresh result, or throws. It gets the old one to compare with.
@@ -49,6 +56,7 @@ class Feed<T>(
     folder: Path,
     private val every: Duration,
     private val keepFor: Duration = Duration.INFINITE,
+    private val at: List<LocalTime> = emptyList(),
     private val off: String? = null,
     private val clock: Clock = Clock.System,
     private val count: (T) -> Int = { 1 },
@@ -85,11 +93,18 @@ class Feed<T>(
         delay(Random.nextLong(2_000, 8_000))
         var failures = 0
         while (true) {
-            val wait = if (failures > 0) pause(failures) else kept?.let { every - age(it) } ?: Duration.ZERO
+            val wait = if (failures > 0) pause(failures) else kept?.let { due(it.at) - clock.now() } ?: Duration.ZERO
             delay(wait)
             failures = if (refresh()) 0 else failures + 1
             dropExpired()
         }
+    }
+
+    /** When the next refresh after [last] should run. */
+    internal fun due(last: Instant): Instant {
+        if (at.isEmpty()) return last + every
+        val day = last.toLocalDateTime(VANCOUVER).date
+        return (0..1).flatMap { offset -> at.map { day.plus(offset, DateTimeUnit.DAY).atTime(it).toInstant(VANCOUVER) } }.filter { it > last }.min()
     }
 
     /** One attempt. When it fails, returns false and keeps what we had. */

@@ -3,6 +3,7 @@ package tech.hookin.vancsplora.server
 import java.net.URI
 import java.nio.file.Path
 import kotlin.io.path.Path
+import kotlinx.datetime.LocalTime
 
 /** Everything that can be set from outside. Read once at start, from environment variables. */
 class Config(
@@ -20,7 +21,9 @@ class Config(
     /** Where the proxy writes the visitor's address: Cloudflare uses its own header, Tailscale Funnel X-Forwarded-For. */
     val clientHeader: String = CLOUDFLARE,
     val ticketmasterKey: String? = null,
-    /** Ticketmaster event ids to leave out, for when an organiser asks for a removal. */
+    /** When events are fetched, on Vancouver's clock, wherever the server stands. */
+    val eventTimes: List<LocalTime> = listOf(LocalTime(6, 0), LocalTime(12, 0), LocalTime(19, 0)),
+    /** Event ids, or the start of their web addresses, to leave out, for when an organiser asks for a removal. */
     val hiddenEvents: Set<String> = emptySet(),
     /** Where address search goes. Null switches it off, for when OpenStreetMap asks us to stop. */
     val geocoder: Endpoint? = Endpoint(Outbound.BC_GEOCODER, ""),
@@ -61,6 +64,9 @@ class Config(
                     }
                 } ?: default.clientHeader,
                 ticketmasterKey = value("TICKETMASTER_API_KEY"),
+                eventTimes = list("EVENT_TIMES")?.map { text ->
+                    requireNotNull(runCatching { LocalTime.parse(text) }.getOrNull()?.takeIf { text.length == 5 }) { "EVENT_TIMES must look like 06:00,12:00,19:00" }
+                }?.sorted() ?: default.eventTimes,
                 hiddenEvents = list("HIDDEN_EVENTS") ?: emptySet(),
                 geocoder = when (val url = value("GEOCODER_URL")) {
                     null -> default.geocoder

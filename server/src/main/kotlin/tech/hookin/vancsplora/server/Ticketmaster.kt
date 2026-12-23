@@ -143,7 +143,8 @@ internal fun cityEvent(from: TmEvent, today: LocalDate): CityEvent? {
 
 /** Soonest first, without removed events and without the second listing that VIP packages get. */
 internal fun tidyEvents(events: List<CityEvent>, hidden: Set<String>): List<CityEvent> = events
-    .filter { it.id !in hidden && it.id.removePrefix("tm-") !in hidden }
+    // An address hides everything under it: ids change when an event moves, its page does not.
+    .filter { event -> event.id !in hidden && event.id.removePrefix("tm-") !in hidden && hidden.none { it.startsWith("https://") && event.url.startsWith(it) } }
     .distinctBy { it.id }
     .sortedWith(compareBy({ it.start }, { it.startTime ?: "" }, { it.name }, { it.id }))
     .distinctBy { listOf(it.name, it.start, it.startTime, it.venue) }

@@ -12,15 +12,10 @@
     <string name="greeting_afternoon">Good afternoon, Vancouver</string>
     <string name="greeting_evening">Good evening, Vancouver</string>
     <string name="date_line">%1$s, %2$s %3$d</string>
-    <string name="today_weekend_title">This weekend</string>
-    <string name="today_next_weekend_title">For the weekend</string>
     <string name="today_season">In season</string>
     <string name="today_trip_open">Plan this trip</string>
     <string name="today_price_person">≈ $%1$s per person</string>
     <string name="today_price_two">≈ $%1$s for two</string>
-    <string name="today_time_hours">%1$s h %2$s each way from downtown</string>
-    <string name="today_time_whole_hours">%1$s h each way from downtown</string>
-    <string name="today_time_minutes">%1$s min each way from downtown</string>
     <string name="today_map_home">Home</string>
     <string name="today_map_downtown">Downtown</string>
     <string name="today_map_title">The way to %1$s</string>
@@ -93,4 +88,36 @@
         <item>November</item>
         <item>December</item>
     </string-array>
+    <string name="day_adventure">Adventure of the day</string>
+    <string name="day_adventure_night">Adventure of the night</string>
+    <string name="day_plans">Plans for today</string>
+    <string name="day_plans_night">Until the sun comes up</string>
+    <string name="day_thinking">Unrolling the maps</string>
+    <string name="day_nothing">Nothing fits right now. Try again later, or look around in Explore.</string>
+    <string name="day_roll">Roll the dice again</string>
+    <string name="day_begin">Let's do this</string>
+    <string name="day_begun">You are on it. This plan stays as it is.</string>
+    <string name="day_stop">Not today after all</string>
+    <string name="day_back">Back around %1$s</string>
+    <string name="day_way">%1$d min to get there</string>
+    <string name="day_leave">Leave at %1$s</string>
+    <string name="day_span">%1$s to %2$s</string>
+    <string name="day_free">Free</string>
+    <string name="day_from_price">From ≈ $%1$s per person</string>
+    <string name="day_price_unknown">Price on the page</string>
+    <string name="day_no_forecast">No hourly forecast right now, so look out of the window first.</string>
+    <string name="day_map">Hand-drawn map of the plan: %1$s.</string>
+    <string name="day_more">Show details</string>
+    <string name="day_less">Hide details</string>
+    <string name="theme_trip">A day out of town</string>
+    <string name="theme_outdoors">Out in the open</string>
+    <string name="theme_culture">Pictures and stories</string>
+    <string name="theme_food">Bites and markets</string>
+    <string name="theme_cosy">Warm and dry</string>
+    <string name="theme_night_out">An evening out</string>
+    <string name="theme_overnight">While the city sleeps</string>
+    <string name="theme_sunrise">Up with the sun</string>
+    <string name="event_more_dates">%1$d more dates</string>
+    <string name="event_one_more_date">1 more date</string>
+    <string name="events_children">Story times and other events only for children are under Family.</string>
 </resources>

@@ -54,27 +54,22 @@ private val DateFilter.label: StringResource
         DateFilter.Month -> Res.string.events_month
     }
 
-/** How far ahead to ask for live listings. Later events come from the app itself. */
-private const val LIVE_DAYS = 90
-
 /** [home] gives events in a known neighbourhood a rough distance. Without it, none is shown. */
 @Composable
 fun EventsScreen(live: Live, home: Home? = null) {
     var topic by rememberSaveable { mutableStateOf<Topic?>(null) }
     var dates by rememberSaveable { mutableStateOf(DateFilter.Any) }
     val today = remember { VancouverTime.now().date }
-    val bundled = Bundled.events.current()
     val hoods = Bundled.neighbourhoods.current().orEmpty()
-    var asked by remember { mutableStateOf(false) }
-    val answer by produceState<Answer<List<CityEvent>>?>(null, live) {
-        value = live.events(today, today.plus(LIVE_DAYS, DateTimeUnit.DAY))
-        asked = true
-    }
-    val all = remember(bundled, answer) { mergeEvents(bundled.orEmpty(), answer?.value.orEmpty()) }
-    val sections = remember(all, topic, dates) {
+    val known = rememberEvents(live, today)
+    val all = known.events.orEmpty()
+    val hidden = topic != Topic.Family && all.any { it.isForChildren }
+    val series = remember(all, topic, dates) {
         val days = dates.days(today)
-        sectionEvents(all.filter { (topic == null || topic in it.topics) && it.isWithin(days) }, today)
+        onePerSeries(all.filter { (topic == null || topic in it.topics) && it.isWithin(days) && !it.isOver(today) && (topic == Topic.Family || !it.isForChildren) })
     }
+    val sections = remember(series) { sectionEvents(series.map { it.first }, today) }
+    val more = remember(series) { series.associate { it.first.id to it.second } }
     val distance: (CityEvent) -> Int? = { e -> home?.let { h -> areaPoint(e.area, hoods)?.let { kmTo(h.point, it) } } }
     val title = stringResource(Res.string.events_title)
     val intro = stringResource(Res.string.events_intro)
@@ -93,9 +88,13 @@ fun EventsScreen(live: Live, home: Home? = null) {
             }
         }
         block(key = "live") {
-            if (asked) LiveNote(answer)
+            known.live?.let { LiveNote(it.value) }
+            if (hidden) Text(
+                stringResource(Res.string.events_children), Modifier.padding(top = 14.dp),
+                style = MaterialTheme.typography.bodyMedium, color = Cozy.colors.inkSoft,
+            )
         }
-        if (bundled != null && sections.isEmpty()) moving(top = 20, key = "empty") {
+        if (known.events != null && sections.isEmpty()) moving(top = 20, key = "empty") {
             Text(stringResource(Res.string.events_empty), style = MaterialTheme.typography.bodyLarge)
             TextAction(stringResource(Res.string.filter_clear), CozyIcons.Clear) { topic = null; dates = DateFilter.Any }
         }
@@ -103,7 +102,7 @@ fun EventsScreen(live: Live, home: Home? = null) {
             moving(top = 30, key = "section $section") { SectionTitle(title(section, today)) }
             events.forEach { event ->
                 moving(key = "event ${event.id}") {
-                    EventLine(event, distance(event))
+                    EventLine(event, distance(event), more[event.id] ?: 0)
                     Box(Modifier.fillMaxWidth().height(1.dp).background(Cozy.colors.line))
                 }
             }
@@ -168,8 +167,12 @@ private fun title(section: EventSection, today: LocalDate): String = when (secti
  * On wide screens where and price get a column of their own. Also used on Today. [km] is a rough distance from home.
  */
 @Composable
-fun EventLine(event: CityEvent, km: Int? = null) {
-    val lead = leadLines(event)
+fun EventLine(event: CityEvent, km: Int? = null, more: Int = 0) {
+    val lead = leadLines(event) + when (more) {
+        0 -> emptyList()
+        1 -> listOf(stringResource(Res.string.event_one_more_date))
+        else -> listOf(stringResource(Res.string.event_more_dates, more))
+    }
     val leadColumn: @Composable (Modifier) -> Unit = { m ->
         Column(m.semantics(mergeDescendants = true) {}) {
             lead.forEach { Text(it, style = Cozy.data, color = Cozy.colors.ink) }

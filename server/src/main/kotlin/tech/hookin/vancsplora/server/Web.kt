@@ -49,6 +49,7 @@ interface Data {
     fun places(): Pair<PlaceIndex, kotlin.time.Instant>?
     fun weather(): Weather?
     fun surf(): List<SurfReport>?
+    fun catalogue(): Catalogue
     fun health(): Health
 }
 
@@ -159,6 +160,11 @@ fun Application.api(
                     }
                     call.send(ListSerializer(GeoMatch.serializer()), found, Duration.ZERO)
                 }
+            }
+            read(Api.CATALOGUE) {
+                val have = number("have", 0..1_000_000) ?: 0
+                val all = data.catalogue()
+                call.send(Catalogue.serializer(), if (all.version > have) all else Catalogue(all.version), 60.minutes)
             }
             read(Api.WEATHER) { call.send(Weather.serializer(), data.weather() ?: return@read call.notYet(), 5.minutes) }
             read(Api.SURF) {

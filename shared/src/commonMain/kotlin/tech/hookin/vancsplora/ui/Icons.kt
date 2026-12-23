@@ -20,6 +20,7 @@ object CozyIcons {
     val Arrow = line("Arrow", "M5 12 H19 M13 6 L19 12 L13 18")
     val Back = line("Back", "M19 12 H5 M11 6 L5 12 L11 18")
     val External = line("External", "M8 5 H5 V19 H19 V16 M12 5 H19 V12 M19 5 L10.5 13.5")
+    val Dice = line("Dice", "M5 5 H19 V19 H5 Z M9 9 h0.01 M15 9 h0.01 M12 12 h0.01 M9 15 h0.01 M15 15 h0.01")
     val Clear = line("Clear", "M6.5 6.5 L17.5 17.5 M17.5 6.5 L6.5 17.5")
 
     private fun line(name: String, path: String): ImageVector =

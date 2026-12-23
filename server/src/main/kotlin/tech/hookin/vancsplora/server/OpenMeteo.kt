@@ -8,6 +8,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.decodeFromStream
 import tech.hookin.vancsplora.model.Api
+import tech.hookin.vancsplora.model.HourForecast
 import tech.hookin.vancsplora.model.Sky
 import tech.hookin.vancsplora.model.SurfReport
 import tech.hookin.vancsplora.model.Weather
@@ -22,8 +23,9 @@ class OpenMeteo(private val out: Outbound) {
         mapOf(
             "latitude" to "49.26", "longitude" to "-123.12",
             "current" to "temperature_2m,weather_code",
+            "hourly" to "temperature_2m,weather_code,precipitation_probability,precipitation",
             "daily" to "temperature_2m_max,temperature_2m_min,precipitation_probability_max",
-            "forecast_days" to "1", "timeformat" to "unixtime",
+            "forecast_days" to "10", "timeformat" to "unixtime",
             // UTC-7 all year, see [VANCOUVER]. The sign is the other way round in these names.
             "timezone" to "Etc/GMT+7",
         ),
@@ -65,7 +67,7 @@ private const val SURF_SOURCE =
     "Marine forecast by Open-Meteo.com (CC BY 4.0), from Météo-France, Copernicus Marine, ECMWF, DWD and NOAA models"
 
 @Serializable
-internal data class Forecast(val current: Current, val daily: Daily) {
+internal data class Forecast(val current: Current, val daily: Daily, val hourly: Hourly = Hourly()) {
     @Serializable
     data class Current(
         val time: Long,
@@ -78,6 +80,27 @@ internal data class Forecast(val current: Current, val daily: Daily) {
         @SerialName("temperature_2m_max") val high: List<Double>,
         @SerialName("temperature_2m_min") val low: List<Double>,
         @SerialName("precipitation_probability_max") val rain: List<Int?> = emptyList(),
+    )
+
+    @Serializable
+    data class Hourly(
+        val time: List<Long> = emptyList(),
+        @SerialName("temperature_2m") val temperature: List<Double?> = emptyList(),
+        @SerialName("weather_code") val code: List<Int?> = emptyList(),
+        @SerialName("precipitation_probability") val chance: List<Int?> = emptyList(),
+        @SerialName("precipitation") val rain: List<Double?> = emptyList(),
+    )
+}
+
+/** Hours that are over, or without a temperature, are left out. */
+private fun hours(from: Forecast.Hourly, now: Long): List<HourForecast> = from.time.mapIndexedNotNull { i, at ->
+    if (at + 3600 <= now) return@mapIndexedNotNull null
+    HourForecast(
+        at = Instant.fromEpochSeconds(at),
+        temperature = from.temperature.getOrNull(i)?.takeIf { it in -50.0..55.0 } ?: return@mapIndexedNotNull null,
+        sky = sky(from.code.getOrNull(i) ?: return@mapIndexedNotNull null),
+        rainChance = from.chance.getOrNull(i)?.coerceIn(0, 100),
+        rain = from.rain.getOrNull(i)?.takeIf { it in 0.0..500.0 },
     )
 }
 
@@ -109,6 +132,7 @@ internal fun readWeather(from: InputStream): Weather {
         high = maxOf(high, now.temperature),
         low = minOf(low, now.temperature),
         rainChance = answer.daily.rain.firstOrNull()?.coerceIn(0, 100),
+        hours = hours(answer.hourly, now.time),
         updated = Instant.fromEpochSeconds(now.time),
         source = WEATHER_SOURCE,
     )

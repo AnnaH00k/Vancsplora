@@ -25,6 +25,9 @@ class SourcesTest {
         assertEquals(5.7 to 0.5, weather.high to weather.low)
         assertEquals(10, weather.rainChance)
         assertEquals(Instant.parse("2026-12-20T19:30:00Z"), weather.updated)
+        // The hour that is running counts, the ones before do not.
+        assertEquals(listOf("2026-12-20T19:00:00Z", "2026-12-20T20:00:00Z"), weather.hours.map { "${it.at}" })
+        assertEquals(HourForecast(Instant.parse("2026-12-20T20:00:00Z"), 5.1, Sky.Rain, 80, 1.2), weather.hours.last())
         assertTrue("Open-Meteo.com" in weather.source && "CC BY 4.0" in weather.source)
         assertFailsWith<SerializationException> { readWeather("""{"error":true,"reason":"busy"}""".byteInputStream()) }
     }

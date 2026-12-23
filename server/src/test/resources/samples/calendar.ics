@@ -1,0 +1,59 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+BEGIN:VTIMEZONE
+TZID:America/Vancouver
+BEGIN:DAYLIGHT
+DTSTART:20260308T100000
+END:DAYLIGHT
+END:VTIMEZONE
+BEGIN:VEVENT
+DTSTART;TZID=America/Vancouver:20270114T193000
+DTEND;TZID=America/Vancouver:20270114T210000
+UID:1108@example.org
+SUMMARY:SMALL FISH\, BIG IMPACT: MAPPING AND PROTECTING BC'S FORAGE FISH HA
+ BITAT
+DESCRIPTION:\n\nBeach spawning forage fish may be small\, but they matter \; a lot. Second sentence. Admission is free!
+URL:https://naturevancouver.ca/events/small-fish/
+LOCATION:Hall \, One\, 1 Main St\, Vancouver
+GEO:49.27;-123.1
+CATEGORIES:Talks,Nature
+BEGIN:VALARM
+DESCRIPTION:Reminder
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261230T033000Z
+DTEND:20261230T090000Z
+SUMMARY:Late party 🎉 – with “friends”
+URL:https://naturevancouver.ca/events/party/
+DESCRIPTION:Tickets $15\, $32.50 at the door
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20261224
+DTEND;VALUE=DATE:20261227
+SUMMARY:Three days of lights
+URL:https://naturevancouver.ca/events/lights/
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Vancouver:20261225T000000
+DTEND;TZID=America/Vancouver:20270103T233000
+SUMMARY:Winter Closure
+URL:https://naturevancouver.ca/events/closure/
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Vancouver:20171105T090000
+SUMMARY:Long over
+URL:https://naturevancouver.ca/events/old/
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Vancouver:20270105T090000
+SUMMARY:Bad link
+URL:javascript:alert(1)
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Vancouver:20270106T090000
+SUMMARY:A clinic
+LOCATION:Online/Virtual Event
+URL:https://naturevancouver.ca/events/clinic/
+END:VEVENT
+END:VCALENDAR

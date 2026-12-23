@@ -43,6 +43,7 @@ private class Places(private val places: List<Place>) : Data {
     override fun places() = PlaceIndex(places) to NOW
     override fun weather(): Weather? = null
     override fun surf(): List<SurfReport>? = null
+    override fun catalogue() = Catalogue(1)
     override fun health() = Health(true)
 }
 

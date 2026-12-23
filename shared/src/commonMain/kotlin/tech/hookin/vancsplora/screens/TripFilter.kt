@@ -78,32 +78,9 @@ fun nightsOf(trip: Trip): Nights = when (trip.nights) {
     else -> Nights.TwoOrMore
 }
 
-fun seasonOf(date: LocalDate): Season = when (date.month.number) {
-    in 3..5 -> Season.Spring
-    in 6..8 -> Season.Summer
-    in 9..11 -> Season.Autumn
-    else -> Season.Winter
-}
-
 /** Matching trips: those that suit [now] first, then the nearest first. Ties keep the order of the content file. */
 fun List<Trip>.pick(filter: TripFilter, saved: Set<String>, now: Season, origin: GeoPoint = Geo.DOWNTOWN): List<Trip> =
     filter { filter.matches(it, saved, origin) }.sortedWith(compareByDescending<Trip> { now in it.seasons }.thenBy { it.legMinutes() })
-
-/**
- * Minutes from [origin] to downtown, where every trip's legs start: the straight line at about 25 km/h, a fair pace
- * for buses and SkyTrain with a change, to the nearest 5 minutes. Null when the origin is downtown already.
- */
-fun minutesToDowntown(origin: GeoPoint): Int? {
-    val km = Geo.km(origin, Geo.DOWNTOWN)
-    if (km < 1.0) return null
-    return ((km / 25.0 * 60 / 5).roundToInt() * 5).coerceAtLeast(5)
-}
-
-/** One way from downtown: the legs added up, or the content's own figure for a trip without legs. */
-fun Trip.legMinutes(): Int = legs.sumOf { it.minutes }.takeIf { it > 0 } ?: travelMinutes
-
-/** One way from [origin]: getting downtown, then the legs. */
-fun Trip.minutesFrom(origin: GeoPoint): Int = legMinutes() + (minutesToDowntown(origin) ?: 0)
 
 /** 100 minutes as 1 hour and 40, for "1 h 40". */
 fun hoursAndMinutes(minutes: Int): Pair<Int, Int> = minutes / 60 to minutes % 60

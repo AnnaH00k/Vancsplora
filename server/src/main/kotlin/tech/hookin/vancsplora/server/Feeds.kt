@@ -23,7 +23,7 @@ class Feeds(config: Config, out: Outbound, clock: Clock = Clock.System) : Data {
     )
 
     internal val events = Feed(
-        "events", ListSerializer(CityEvent.serializer()), config.dataDir, every = 6.hours, keepFor = 2.days, clock = clock,
+        "events", ListSerializer(CityEvent.serializer()), config.dataDir, every = 11.hours, keepFor = 2.days, at = config.eventTimes, clock = clock,
         off = "Off, no Ticketmaster key is set".takeIf { config.ticketmasterKey == null },
         count = { it.size },
         load = {
@@ -31,6 +31,16 @@ class Feeds(config: Config, out: Outbound, clock: Clock = Clock.System) : Data {
                 .ifEmpty { throw FetchProblem("The source sent no events") }
         },
     )
+
+    private val reader = EventSites(out, clock)
+
+    /** One feed per website, so that one that breaks neither hurts the others nor hides. Having no events is normal. */
+    internal val sites = SITES.map { site ->
+        Feed(
+            "events-${site.id}", ListSerializer(CityEvent.serializer()), config.dataDir, every = 11.hours, keepFor = 7.days, at = config.eventTimes,
+            clock = clock, count = { it.size }, load = { reader.events(site) },
+        )
+    }
 
     internal val weather = Feed(
         "weather", Weather.serializer(), config.dataDir, every = 30.minutes, keepFor = 12.hours, clock = clock,
@@ -43,16 +53,20 @@ class Feeds(config: Config, out: Outbound, clock: Clock = Clock.System) : Data {
         count = { it.size }, load = { openMeteo.surf() },
     )
 
-    private val all = listOf(places, events, weather, surf)
+    private val core = listOf(places, events, weather, surf)
+    private val today = { clock.today() }
+
+    private val catalogue by lazy(::shippedCatalogue)
 
     /** Removals have to work at once, also on a copy restored from disk. */
     private val hidden = config.hiddenEvents
 
-    fun start(scope: CoroutineScope) = all.forEach { feed -> scope.launch { feed.run() } }
+    fun start(scope: CoroutineScope) = (core + sites).forEach { feed -> scope.launch { feed.run() } }
 
-    override fun events(): List<CityEvent> = tidyEvents(events.current()?.value.orEmpty(), hidden)
+    override fun events(): List<CityEvent> = tidyEvents(combined((listOf(events) + sites).map { it.current()?.value.orEmpty() }, today()), hidden)
     override fun places(): Pair<PlaceIndex, Instant>? = places.current()?.let { kept -> index?.let { it to kept.at } }
     override fun weather(): Weather? = weather.current()?.value
+    override fun catalogue(): Catalogue = catalogue
     override fun surf(): List<SurfReport>? = surf.current()?.value
-    override fun health() = Health(all.all { it.healthy() }, all.associate { it.name to it.state() })
+    override fun health() = Health(core.all { it.healthy() } && sites.any { it.healthy() }, (core + sites).associate { it.name to it.state() })
 }

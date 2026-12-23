@@ -8,6 +8,7 @@ import tech.hookin.vancsplora.model.Api
 import tech.hookin.vancsplora.model.Geo
 import tech.hookin.vancsplora.model.GeoPoint
 import tech.hookin.vancsplora.model.Home
+import tech.hookin.vancsplora.model.PlannedDay
 
 /** What the reader keeps, where they live, and whether they have seen the intro. It stays on this device and is never sent anywhere. */
 class Saved(private val settings: Settings = Settings()) {
@@ -24,6 +25,22 @@ class Saved(private val settings: Settings = Settings()) {
     fun chooseHome(value: Home?) {
         home = value
         if (value == null) settings.remove(HOME) else settings.putString(HOME, Api.json.encodeToString(Home.serializer(), value))
+    }
+
+    /** What Today suggested last, so it stays the same all day. */
+    var day by mutableStateOf(readDay()); private set
+
+    fun keepDay(value: PlannedDay) {
+        day = value
+        try {
+            settings.putString(DAY, Api.json.encodeToString(PlannedDay.serializer(), value))
+        } catch (_: Throwable) {
+            // Browsers cap storage. Then the day lasts as long as the page is open.
+        }
+    }
+
+    private fun readDay(): PlannedDay? = settings.getStringOrNull(DAY)?.let {
+        try { Api.json.decodeFromString(PlannedDay.serializer(), it) } catch (_: Exception) { null }
     }
 
     init {
@@ -50,5 +67,6 @@ class Saved(private val settings: Settings = Settings()) {
         const val INTRO = "intro.seen"
         const val TRIPS = "trips.saved"
         const val HOME = "home"
+        const val DAY = "day"
     }
 }

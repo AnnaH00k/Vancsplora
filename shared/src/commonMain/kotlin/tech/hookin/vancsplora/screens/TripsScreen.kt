@@ -78,7 +78,7 @@ fun TripsScreen(saved: Saved, onOpen: (String) -> Unit) {
     var showMore by rememberSaveable { mutableStateOf(false) }
     val season = remember { seasonOf(VancouverTime.now().date) }
     val origin = saved.origin
-    val all = Bundled.trips.current()
+    val all = LocalAtlas.current.trips()
     val trips = remember(all, filter, saved.trips, season, origin) { all?.pick(filter, saved.trips, season, origin) }
     val wide = LocalWide.current
     val reduce = LocalReduceMotion.current
@@ -356,7 +356,7 @@ private fun nightsWords(nights: Int): String =
 
 @Composable
 fun TripDetailScreen(id: String, saved: Saved, live: Live, onBack: () -> Unit) {
-    val trips = Bundled.trips.current()
+    val trips = LocalAtlas.current.trips()
     val trip = trips?.firstOrNull { it.id == id }
     val wide = LocalWide.current
     Page {
