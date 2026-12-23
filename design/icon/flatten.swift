@@ -1,4 +1,4 @@
-// Renders an SVG to an opaque PNG (App Store icons may not have transparency). Usage: swift flatten.swift in.svg out.png
+// Copies an image to an opaque 1024 px PNG (App Store icons may not have transparency). Usage: swift flatten.swift in.png out.png
 import AppKit
 
 let args = CommandLine.arguments
