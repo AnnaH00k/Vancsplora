@@ -38,12 +38,18 @@ const val WALKABLE_KM = 1.3
 
 private val DOLLARS = Regex("\\$\\s?(\\d{1,5})(?:\\.(\\d{2}))?")
 
-/** The lowest and highest figure in a price such as "$15 to $30". "Free" is 0 to 0. Null when it names no price. */
+private val FREE_FOR_ALL = Regex("^\\s*free\\b", RegexOption.IGNORE_CASE)
+private val PARTLY_FREE = Regex("\\b(some|mostly)( \\w+)? free\\b", RegexOption.IGNORE_CASE)
+
+/**
+ * The lowest and highest figure in a price such as "$15 to $30". "Free entry" is 0 to 0. Null when it does not say:
+ * "Ticket needed, children are free" is not free.
+ */
 fun priceIn(text: String?): IntRange? {
     text ?: return null
     // Rounded up: a ticket for $19.50 does not fit a budget of $19.
     val found = DOLLARS.findAll(text).map { it.groupValues[1].toInt() + if ((it.groupValues[2].toIntOrNull() ?: 0) > 0) 1 else 0 }.toList()
-    val free = text.contains("free", ignoreCase = true)
+    val free = FREE_FOR_ALL.containsMatchIn(text)
     if (found.isEmpty()) return if (free) 0..0 else null
-    return (if (free) 0 else found.min())..found.max()
+    return (if (free || PARTLY_FREE.containsMatchIn(text)) 0 else found.min())..found.max()
 }

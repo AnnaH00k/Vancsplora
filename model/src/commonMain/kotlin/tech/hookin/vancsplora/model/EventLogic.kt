@@ -151,6 +151,27 @@ fun CityEvent.whenLead(today: LocalDate): EventWhen {
     return if (first == last) EventWhen.Day(first, startTime) else EventWhen.Span(first, last)
 }
 
+/** Parts of Vancouver that events name although they are not official neighbourhoods. */
+val DISTRICTS: Map<String, GeoPoint> = mapOf(
+    "yaletown" to GeoPoint(49.2750, -123.1210), "coal harbour" to GeoPoint(49.2900, -123.1240), "gastown" to GeoPoint(49.2838, -123.1088),
+    "chinatown" to GeoPoint(49.2797, -123.0995), "granville island" to GeoPoint(49.2712, -123.1340), "false creek" to GeoPoint(49.2735, -123.1065),
+    "olympic village" to GeoPoint(49.2718, -123.1030), "commercial drive" to GeoPoint(49.2695, -123.0696),
+)
+
+/** The middle of whole towns: enough to tell which part of the map something is in, too rough for a distance. */
+private val TOWNS = mapOf(
+    "vancouver" to GeoPoint(49.2500, -123.1100), "east vancouver" to GeoPoint(49.2600, -123.0600), "south vancouver" to GeoPoint(49.2200, -123.0900),
+    "north vancouver" to GeoPoint(49.3200, -123.0700), "west vancouver" to GeoPoint(49.3280, -123.1600), "burnaby" to GeoPoint(49.2488, -122.9805),
+    "new westminster" to GeoPoint(49.2057, -122.9110), "richmond" to GeoPoint(49.1666, -123.1336), "delta" to GeoPoint(49.0847, -123.0587),
+    "surrey" to GeoPoint(49.1913, -122.8490), "white rock" to GeoPoint(49.0253, -122.8029), "langley" to GeoPoint(49.1042, -122.6604),
+    "coquitlam" to GeoPoint(49.2838, -122.7932), "port coquitlam" to GeoPoint(49.2628, -122.7811), "port moody" to GeoPoint(49.2788, -122.8420),
+    "maple ridge" to GeoPoint(49.2193, -122.5984), "squamish" to GeoPoint(49.7016, -123.1558), "whistler" to GeoPoint(50.1163, -122.9574),
+    "bowen island" to GeoPoint(49.3806, -123.3340), "victoria" to GeoPoint(48.4284, -123.3656), "abbotsford" to GeoPoint(49.0504, -122.3045),
+)
+
+/** Somewhere in the town that [area] names, or null. */
+fun townPoint(area: String?): GeoPoint? = area?.let { TOWNS[it.trim().lowercase()] }
+
 /**
  * The centre of the neighbourhood an event is in, when its area names exactly one. Names shared by several cities,
  * such as "Downtown", mean the City of Vancouver, where most events are.
@@ -158,7 +179,7 @@ fun CityEvent.whenLead(today: LocalDate): EventWhen {
 fun areaPoint(area: String?, neighbourhoods: List<Neighbourhood>): GeoPoint? {
     if (area.isNullOrBlank()) return null
     val same = neighbourhoods.filter { it.name.equals(area.trim(), ignoreCase = true) }
-    return (same.singleOrNull() ?: same.filter { it.city == "Vancouver" }.singleOrNull())?.point
+    return (same.singleOrNull() ?: same.filter { it.city == "Vancouver" }.singleOrNull())?.point ?: DISTRICTS[area.trim().lowercase()]
 }
 
 /** Whole kilometres from [from], at least 1: an area centre is no more precise than that. */

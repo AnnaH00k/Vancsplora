@@ -220,3 +220,12 @@ object BcHolidays {
         return LocalDate(year, f / 31, f % 31 + 1)
     }
 }
+
+/**
+ * Whether these hours can be trusted on [date]. Weekly hours say nothing about holidays, and even "PH" hours are rarely
+ * meant for Christmas Day itself: only what never closes counts then.
+ */
+fun OpeningHours.holdOn(date: LocalDate): Boolean {
+    val noon = LocalDateTime(date, LocalTime(12, 0))
+    return if (date.month == Month.DECEMBER && date.day == 25) isOpen(noon) && closesAt(noon) == null else !mayDiffer(date)
+}

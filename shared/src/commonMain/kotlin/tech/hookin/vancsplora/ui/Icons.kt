@@ -18,6 +18,7 @@ object CozyIcons {
     val Search = line("Search", "M4 10.5 a6.5 6.5 0 1 0 13 0 a6.5 6.5 0 1 0 -13 0 M15.3 15.3 L20.5 20.5")
     val Check = line("Check", "M5.5 12.5 L10 17 L18.5 7.5")
     val Arrow = line("Arrow", "M5 12 H19 M13 6 L19 12 L13 18")
+    val Down = line("Down", "M12 5 V19 M6 13 L12 19 L18 13")
     val Back = line("Back", "M19 12 H5 M11 6 L5 12 L11 18")
     val External = line("External", "M8 5 H5 V19 H19 V16 M12 5 H19 V12 M19 5 L10.5 13.5")
     val Dice = line("Dice", "M5 5 H19 V19 H5 Z M9 9 h0.01 M15 9 h0.01 M12 12 h0.01 M9 15 h0.01 M15 15 h0.01")

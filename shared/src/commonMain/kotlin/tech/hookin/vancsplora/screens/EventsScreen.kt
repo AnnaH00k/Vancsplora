@@ -162,17 +162,17 @@ private fun title(section: EventSection, today: LocalDate): String = when (secti
     }
 }
 
+@Composable
+internal fun moreDatesText(count: Int): String =
+    if (count == 1) stringResource(Res.string.event_one_more_date) else stringResource(Res.string.event_more_dates, count)
+
 /**
  * One event as a timetable row: the date in mono at the left, then what it is, then where and what it costs.
  * On wide screens where and price get a column of their own. Also used on Today. [km] is a rough distance from home.
  */
 @Composable
 fun EventLine(event: CityEvent, km: Int? = null, more: Int = 0) {
-    val lead = leadLines(event) + when (more) {
-        0 -> emptyList()
-        1 -> listOf(stringResource(Res.string.event_one_more_date))
-        else -> listOf(stringResource(Res.string.event_more_dates, more))
-    }
+    val lead = leadLines(event) + if (more > 0) listOf(moreDatesText(more)) else emptyList()
     val leadColumn: @Composable (Modifier) -> Unit = { m ->
         Column(m.semantics(mergeDescendants = true) {}) {
             lead.forEach { Text(it, style = Cozy.data, color = Cozy.colors.ink) }
@@ -234,7 +234,7 @@ private fun EventWhere(event: CityEvent, km: Int?) {
 
 /** The date column, a short line each: "December 26" over "to January 7", or a day, weekday and time. */
 @Composable
-private fun leadLines(event: CityEvent): List<String> {
+internal fun leadLines(event: CityEvent): List<String> {
     val today = remember { VancouverTime.now().date }
     return when (val w = event.whenLead(today)) {
         is EventWhen.Day -> listOfNotNull(dayText(w.date), weekday(w.date), w.time)

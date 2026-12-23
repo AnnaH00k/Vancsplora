@@ -66,7 +66,7 @@ fun rememberDay(saved: Saved, live: Live, atlas: Atlas, now: LocalDateTime, weat
     val planner = remember(catalogue, hoods, origin, weather, events) {
         if (catalogue == null || hoods == null) null else DayPlanner(
             catalogue.ideas, catalogue.trips, events.orEmpty(), weather?.value?.hours.orEmpty(), origin,
-            areas = hoods.filter { it.city == "Vancouver" }.associate { it.name.lowercase() to it.point },
+            areas = DISTRICTS + hoods.filter { it.city == "Vancouver" }.associate { it.name.lowercase() to it.point },
         )
     }
     SideEffect { state.planner = planner }

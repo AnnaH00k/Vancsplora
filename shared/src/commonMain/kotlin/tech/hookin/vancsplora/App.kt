@@ -1,6 +1,7 @@
 package tech.hookin.vancsplora
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -58,6 +59,7 @@ enum class Tab(val route: String, val label: StringResource, val icon: ImageVect
 
 /** The pages of Explore, side by side under one tab. */
 private enum class Explore(val label: StringResource) {
+    Search(Res.string.tab_search),
     Trips(Res.string.tab_trips),
     Events(Res.string.tab_events),
     Streaming(Res.string.tab_streaming),
@@ -83,7 +85,8 @@ fun App(onNavigationReady: suspend (NavController) -> Unit = {}) = CozyTheme {
     val showIntro = !saved.introSeen
     var afterIntro by remember { mutableStateOf<AfterIntro?>(null) }
 
-    var explorePage by rememberSaveable { mutableStateOf(Explore.Trips) }
+    val searched = remember { SearchMemory() }
+    var explorePage by rememberSaveable { mutableStateOf(Explore.Search) }
 
     fun open(tab: Tab) {
         if (nav.currentDestination?.route == tab.route) return
@@ -131,6 +134,7 @@ fun App(onNavigationReady: suspend (NavController) -> Unit = {}) = CozyTheme {
                             composable(Tab.Explore.route) {
                                 ExplorePages(explorePage, { explorePage = it }) { page ->
                                     when (page) {
+                                        Explore.Search -> SearchScreen(saved, live, searched, ::openTrip)
                                         Explore.Trips -> TripsScreen(saved, ::openTrip)
                                         Explore.Events -> EventsScreen(live, saved.home)
                                         Explore.Streaming -> StreamingScreen()
@@ -175,7 +179,7 @@ private fun ExplorePages(current: Explore, onOpen: (Explore) -> Unit, content: @
     val kept = rememberSaveableStateHolder()
     Row(
         Modifier.align(Alignment.CenterHorizontally).widthIn(max = 1000.dp).fillMaxWidth()
-            .windowInsetsPadding(WindowInsets.statusBars).padding(horizontal = 20.dp).selectableGroup(),
+            .windowInsetsPadding(WindowInsets.statusBars).horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(24.dp),
     ) {
         Explore.entries.forEach { page -> Chip(stringResource(page.label), page == current, single = true) { onOpen(page) } }

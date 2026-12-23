@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
@@ -47,8 +48,7 @@ val LocalWide = staticCompositionLocalOf { false }
 
 /** Centred, scrolling page. Content never grows past a comfortable reading width. */
 @Composable
-fun Page(content: LazyListScope.() -> Unit) {
-    val list = rememberLazyListState()
+fun Page(list: LazyListState = rememberLazyListState(), content: LazyListScope.() -> Unit) {
     val pastHeader by remember { derivedStateOf { list.firstVisibleItemIndex > 0 } }
     Box(Modifier.fillMaxSize()) {
         LazyColumn(

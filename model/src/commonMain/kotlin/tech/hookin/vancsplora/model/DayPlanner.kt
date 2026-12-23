@@ -166,9 +166,8 @@ class DayPlanner(
                     val on = date.plus(offset, DateTimeUnit.DAY)
                     if (on in idea.closed) return@flatMap emptyList()
                     if (hours == null) return@flatMap listOf(maxOf(0, offset * DAY)..(offset + 1) * DAY)
-                    // Posted weekly hours say nothing about holidays, and early closing is normal the evening before.
-                    // Even "PH" hours are rarely meant for Christmas Day itself. Only what never closes counts then.
-                    val sure = if (isChristmas(on)) hours.closesAt(on.atTime(12, 0)) == null && hours.isOpen(on.atTime(12, 0)) else hours.coversHolidays || !hours.mayDiffer(on)
+                    val sure = hours.holdOn(on)
+                    // Early closing is normal the evening before a holiday.
                     val until = if (hours.coversHolidays || !isEve(on)) Int.MAX_VALUE else EVE_CLOSES + offset * DAY
                     if (sure) hours.ranges(on).map { it.start + offset * DAY..minOf(it.end + offset * DAY, until) } else emptyList()
                 }.let(::joined)
@@ -433,7 +432,6 @@ class DayPlanner(
         /** Useful, but nobody's idea of a day out. */
         private val SERVICE = Regex("\\b(clinic|consults?|employment|orientation|registration|advisory|ambassadors|connector|help|teens?|tweens?|seniors?|practice|esl|ell|to go)\\b", RegexOption.IGNORE_CASE)
 
-        private fun isChristmas(date: LocalDate) = date.month.number == 12 && date.day == 25
         private fun isEve(date: LocalDate) = date.month.number == 12 && (date.day == 24 || date.day == 31)
         fun inChristmasWeek(date: LocalDate) = (date.month.number == 12 && date.day >= 24) || (date.month.number == 1 && date.day <= 2)
     }

@@ -27,6 +27,11 @@ class SunTest {
         assertEquals(0..0, priceIn("Free"))
         assertEquals(0..12, priceIn("Free for members, $12 for others"))
         assertNull(priceIn("Ticket needed"))
+        assertNull(priceIn("Ticket needed. Children 6 and under are free"))
+        assertNull(priceIn("Some shows free"))
+        assertEquals(0..0, priceIn("Free, registration needed"))
+        assertEquals(0..39, priceIn("Most shows $39, some free. Youth pass $20"))
+        assertEquals(25..25, priceIn("$25, children free"))
         assertNull(priceIn(null))
     }
 }

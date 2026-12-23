@@ -214,6 +214,13 @@ class EventSitesTest {
     }
 
     @Test
+    fun quotesOneWholeSentence() {
+        fun summary(text: String) = cityEvent(Found("Show", text, "2026-12-30T19:00", null, "https://example.org/a"), site("dance-centre"), today)!!.summary
+        assertEquals("Experience Bach's St. Matthew Passion with J. Smith.", summary("Experience Bach's St. Matthew Passion with J. Smith. Tickets at the door."))
+        assertEquals("Come to the hall at 5.", summary("Come to the hall at 5. Bring friends."))
+    }
+
+    @Test
     fun oneListWithoutDoubles() {
         fun event(id: String, name: String, source: String, venue: String? = null, time: String? = null) =
             CityEvent(id, name, "", emptySet(), LocalDate(2026, 12, 28), LocalDate(2026, 12, 28), time, venue = venue, url = "https://x.ca", source = source)

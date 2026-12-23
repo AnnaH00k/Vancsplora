@@ -4,11 +4,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.russhwolf.settings.Settings
+import kotlinx.serialization.builtins.ListSerializer
 import tech.hookin.vancsplora.model.Api
 import tech.hookin.vancsplora.model.Geo
 import tech.hookin.vancsplora.model.GeoPoint
 import tech.hookin.vancsplora.model.Home
 import tech.hookin.vancsplora.model.PlannedDay
+import tech.hookin.vancsplora.model.Wish
 
 /** What the reader keeps, where they live, and whether they have seen the intro. It stays on this device and is never sent anywhere. */
 class Saved(private val settings: Settings = Settings()) {
@@ -48,6 +50,28 @@ class Saved(private val settings: Settings = Settings()) {
         settings.remove("steps.done")
     }
 
+    /** Searches to repeat whenever something new arrives. */
+    var wishes by mutableStateOf(readWishes()); private set
+
+    /** Adds [wish], or replaces the one with the same id. */
+    fun keepWish(wish: Wish) {
+        if (wish in wishes) return
+        wishes = if (wishes.any { it.id == wish.id }) wishes.map { if (it.id == wish.id) wish else it } else wishes + wish
+        writeWishes()
+    }
+
+    fun dropWish(id: String) { wishes = wishes.filter { it.id != id }; writeWishes() }
+
+    private fun writeWishes() = try {
+        settings.putString(WISHES, Api.json.encodeToString(ListSerializer(Wish.serializer()), wishes))
+    } catch (_: Throwable) {
+        // Browsers cap storage. Then they last as long as the page is open.
+    }
+
+    private fun readWishes(): List<Wish> = settings.getStringOrNull(WISHES)?.let {
+        try { Api.json.decodeFromString(ListSerializer(Wish.serializer()), it) } catch (_: Exception) { null }
+    }.orEmpty()
+
     private fun readHome(): Home? = settings.getStringOrNull(HOME)?.let {
         try { Api.json.decodeFromString(Home.serializer(), it) } catch (_: Exception) { null }
     }
@@ -68,5 +92,6 @@ class Saved(private val settings: Settings = Settings()) {
         const val TRIPS = "trips.saved"
         const val HOME = "home"
         const val DAY = "day"
+        const val WISHES = "wishes"
     }
 }

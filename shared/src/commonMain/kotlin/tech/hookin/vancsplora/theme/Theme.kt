@@ -147,6 +147,9 @@ fun CozyTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> 
         background = p.paper, onBackground = p.ink,
         surface = p.paper, onSurface = p.ink,
         surfaceVariant = p.card, onSurfaceVariant = p.inkSoft,
+        // Dialogs and pickers would otherwise come in Material's own lavender.
+        surfaceBright = p.card, surfaceDim = p.shade, surfaceContainerLowest = p.paper, surfaceContainerLow = p.paper,
+        surfaceContainer = p.paper, surfaceContainerHigh = p.paper, surfaceContainerHighest = p.card, surfaceTint = p.paper,
         outline = p.inkSoft, outlineVariant = p.line,
     )
     val numbers = mono()

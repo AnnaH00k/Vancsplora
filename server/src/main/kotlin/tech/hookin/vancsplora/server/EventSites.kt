@@ -281,7 +281,7 @@ private val ONLINE = Regex("\\b(online|virtual|zoom|webinar)\\b", RegexOption.IG
 
 /** Null for anything over, far away in time, cancelled, online, or without a link. */
 internal fun cityEvent(from: Found, site: Site, today: LocalDate): CityEvent? {
-    val name = from.name?.let(::plainText)?.let(::calmed)?.replace(EXHIBITION, "")?.let { clean(it, 140) } ?: return null
+    val name = from.name?.let(::plainText)?.let(::calmed)?.replace(EXHIBITION, "")?.let { clean(it, 500) }?.let { shortened(it, 140) } ?: return null
     if (from.off || CLOSED.containsMatchIn(name) || ONLINE.containsMatchIn(name + " " + from.place.orEmpty())) return null
     if (site.only.isNotEmpty() && from.categories.none { it.trim() in site.only }) return null
     val (start, startTime) = dayAndTime(from.start) ?: return null
@@ -379,8 +379,8 @@ private fun calmed(name: String): String {
 /** The first sentence, or as many words as fit. We quote no more than that and link to the page. */
 private fun opening(text: String): String? {
     val words = clean(text, 1_000) ?: return null
-    val sentence = Regex("^.{15,170}?[.!?](?=\\s|$)").find(words)?.value
-    return sentence ?: if (words.length <= 150) words else words.take(150).substringBeforeLast(' ').trimEnd(',', ';', ':', '-', ' ') + "..."
+    val sentence = Regex("^.{15,170}?(?<!\\b(?:St|Mr|Mrs|Ms|Dr|No|vs|feat|ft|Jr|Sr|Mt|Ave|[A-Z]))[.!?](?=\\s|$)").find(words)?.value
+    return sentence ?: shortened(words, 150)
 }
 
 private val FREE = Regex("\\b(free admission|admission is free|free event|free entry|free to attend|free of charge|no cost)\\b", RegexOption.IGNORE_CASE)
@@ -445,3 +445,7 @@ private fun sameEvent(a: CityEvent, b: CityEvent): Boolean {
     val (v, w) = (words(a) ?: return true) to (words(b) ?: return true)
     return v.containsAll(w) || w.containsAll(v)
 }
+
+/** Cut between two words, and visibly. */
+private fun shortened(text: String, max: Int): String =
+    if (text.length <= max) text else text.take(max).substringBeforeLast(' ').trimEnd(',', ';', ':', '-', ' ') + "..."
