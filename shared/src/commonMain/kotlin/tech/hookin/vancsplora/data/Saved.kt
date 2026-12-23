@@ -9,6 +9,7 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.jsonArray
 import tech.hookin.vancsplora.model.*
+import tech.hookin.vancsplora.screens.MapKind
 
 /**
  * What the reader keeps, where they live, and whether they have seen the intro. The screens know only this, with or
@@ -68,6 +69,10 @@ class Saved(private val settings: Settings = Settings()) {
         storeAll(PLANS, DayPlan.serializer(), plans)
     }
 
+    /** What the map shows. It belongs to this screen, so it is not kept in step with other phones. */
+    var onMap by mutableStateOf(settings.getStringOrNull(ON_MAP)?.split(' ')?.let { names -> MapKind.entries.filter { it.name in names }.toSet() } ?: MapKind.FIRST); private set
+    fun showOnMap(kinds: Set<MapKind>) { onMap = kinds; put(ON_MAP, kinds.joinToString(" ") { it.name }) }
+
     /** What the reader likes doing. The day planner leans towards it. */
     var likes by mutableStateOf(loadAll(LIKES, Activity.serializer()).toSet()); private set
     fun toggleLike(activity: Activity) {
@@ -83,6 +88,22 @@ class Saved(private val settings: Settings = Settings()) {
     /** Places kept together. The favourites always come first. */
     var lists by mutableStateOf(loadAll(LISTS, PlaceList.serializer()).complete()); private set
     fun keepLists(value: List<PlaceList>) { if (value != lists) { lists = value; storeAll(LISTS, PlaceList.serializer(), value) } }
+
+    /** Everything someone told the app about themselves or kept in it. For members it goes from their other phones too, except the home. */
+    fun clear() {
+        chooseHome(null)
+        trips = emptySet(); write(TRIPS, trips)
+        ideas = emptySet(); write(IDEAS, ideas)
+        plans = emptyList(); storeAll(PLANS, DayPlan.serializer(), plans)
+        likes = emptySet(); storeAll(LIKES, Activity.serializer(), emptyList())
+        log = emptyList(); storeAll(LOG, Done.serializer(), log)
+        wishes = emptyList(); storeAll(WISHES, Wish.serializer(), wishes)
+        keepLists(emptyList<PlaceList>().complete())
+        day = null; settings.remove(DAY)
+        onMap = MapKind.FIRST; settings.remove(ON_MAP)
+        // Unreadable entries that were put aside are someone's too.
+        settings.keys.filter { it.endsWith(UNREAD) }.forEach(settings::remove)
+    }
 
     // ---- What phones of the same member share ----
 
@@ -162,7 +183,7 @@ class Saved(private val settings: Settings = Settings()) {
         val text = settings.getStringOrNull(key) ?: return emptyList()
         val parts = try { Api.json.parseToJsonElement(text).jsonArray } catch (_: Exception) { null }
         val read = parts.orEmpty().mapNotNull { try { Api.json.decodeFromJsonElement(type, it) } catch (_: Exception) { null } }
-        if (read.size != parts?.size) put("$key.unread", text)
+        if (read.size != parts?.size) put(key + UNREAD, text)
         return read
     }
 
@@ -180,6 +201,7 @@ class Saved(private val settings: Settings = Settings()) {
     private companion object {
         val NUMBERED = Regex("wish-\\d{1,9}")
         const val INTRO = "intro.seen"
+        const val UNREAD = ".unread"
         const val TRIPS = "trips.saved"
         const val HOME = "home"
         const val DAY = "day"
@@ -189,5 +211,6 @@ class Saved(private val settings: Settings = Settings()) {
         const val LIKES = "activities.liked"
         const val LOG = "logbook"
         const val LISTS = "places.lists"
+        const val ON_MAP = "map.kinds"
     }
 }

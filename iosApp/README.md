@@ -39,6 +39,12 @@ notifications yet.
 An app put on a phone straight from Xcode gets its address from Apple's **sandbox**, and one exported for registered
 phones from **production**. The server has to send to the matching one, or Apple answers `BadDeviceToken`.
 
+## The family's own build
+
+`xcodebuild ... VANCSPLORA_FAMILY=ABCD-EFGH-...` puts the code of `vancsplora people` into the app, and the tour asks
+whether the user is one of the people on that list. Give it on the command line only: the project is public, so the code
+must not be saved in it.
+
 ## Good to know
 
 - **Kotlin stays below 2.5 while this is built on an Intel Mac.** Kotlin 2.5.0 dropped Intel Macs as a host for

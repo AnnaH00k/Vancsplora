@@ -1,5 +1,12 @@
 package tech.hookin.vancsplora
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -33,17 +40,20 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import tech.hookin.vancsplora.data.Atlas
 import tech.hookin.vancsplora.data.Beacon
 import tech.hookin.vancsplora.data.KeepInStep
+import tech.hookin.vancsplora.data.Live
 import tech.hookin.vancsplora.data.LocalAtlas
 import tech.hookin.vancsplora.data.LocalMembers
-import tech.hookin.vancsplora.data.Live
 import tech.hookin.vancsplora.data.Members
 import tech.hookin.vancsplora.data.Saved
+import tech.hookin.vancsplora.data.Town
 import tech.hookin.vancsplora.data.hasAccounts
 import tech.hookin.vancsplora.resources.*
 import tech.hookin.vancsplora.screens.*
@@ -74,6 +84,10 @@ private enum class Explore(val label: StringResource) {
     Streaming(Res.string.tab_streaming),
 }
 
+/** How long a page takes to leave and the next one to arrive, in milliseconds. */
+private const val PAGE_OUT = 90
+private const val PAGE_IN = 220
+
 /** A trip's page sits under Explore, so the tab stays lit. */
 private const val TRIP = "explore/trip"
 
@@ -101,6 +115,8 @@ fun App(phone: Phone? = null, onNavigationReady: suspend (NavController) -> Unit
     val live = remember { Live() }
     val atlas = remember { Atlas(live) }
     LaunchedEffect(atlas) { atlas.refresh() }
+    // On phones the places are on the disk already, so the map finds them ready. On the web it waits until it is opened.
+    if (phone != null) LaunchedEffect(Unit) { delay(2.seconds); Town.load() }
     val members = remember(phone) { phone?.takeIf { hasAccounts }?.let { Members(saved, it) } }
     members?.let { KeepInStep(it) }
     val tabs = Tab.entries.filter { it != Tab.Crew || members != null }
@@ -141,11 +157,18 @@ fun App(phone: Phone? = null, onNavigationReady: suspend (NavController) -> Unit
             val wide = maxWidth >= 800.dp
             CompositionLocalProvider(LocalWide provides wide, LocalReduceMotion provides systemReducesMotion(), LocalAtlas provides atlas, LocalMembers provides members) {
                 members?.let { BellQuestion(it) }
+                val still = LocalReduceMotion.current
                 if (showIntro) IntroScreen(saved, live) { then -> afterIntro = then; saved.finishIntro() }
                 else Row(Modifier.fillMaxSize()) {
                     if (wide) SideRail(tabs, current, ::open)
                     Column(Modifier.weight(1f).fillMaxHeight()) {
-                        NavHost(nav, Tab.Today.route, Modifier.weight(1f).fillMaxWidth()) {
+                        NavHost(
+                            nav, Tab.Today.route, Modifier.weight(1f).fillMaxWidth(),
+                            // One page is gone before the next one comes. They have no background of their own, so
+                            // drawn over each other their texts would mix.
+                            enterTransition = { if (still) EnterTransition.None else fadeIn(tween(PAGE_IN, delayMillis = PAGE_OUT)) },
+                            exitTransition = { if (still) ExitTransition.None else fadeOut(tween(PAGE_OUT)) },
+                        ) {
                             composable(Tab.Today.route) {
                                 TodayScreen(
                                     saved = saved,
@@ -175,6 +198,7 @@ fun App(phone: Phone? = null, onNavigationReady: suspend (NavController) -> Unit
                                 ProfileScreen(
                                     saved, ::openTrip, onTrips = { explore(Explore.Trips) }, onHome = { nav.navigate(HOME) }, onIntro = { saved.replayIntro() },
                                     onCrew = { open(Tab.Crew) }, onAlien = { nav.navigate(ALIEN) },
+                                    onWhere = { nav.navigate(WHERE) { launchSingleTop = true } },
                                 )
                             }
                             if (members != null) {
@@ -230,6 +254,11 @@ fun App(phone: Phone? = null, onNavigationReady: suspend (NavController) -> Unit
         }
         LaunchedEffect(afterIntro) {
             if (afterIntro == AfterIntro.Streaming) explore(Explore.Streaming)
+            // Someone who said in the tour who they are has not been asked yet whether they want to be seen.
+            else if (afterIntro != null && members?.crew?.joined == true && members.beacon.state == Beacon.State.Unasked) {
+                nav.currentBackStackEntryFlow.first()
+                nav.navigate(WHERE) { launchSingleTop = true }
+            }
             afterIntro = null
         }
     }
@@ -242,6 +271,7 @@ fun App(phone: Phone? = null, onNavigationReady: suspend (NavController) -> Unit
 @Composable
 private fun ExplorePages(current: Explore, onOpen: (Explore) -> Unit, content: @Composable (Explore) -> Unit) = Column(Modifier.fillMaxSize()) {
     val kept = rememberSaveableStateHolder()
+    val still = LocalReduceMotion.current
     Row(
         Modifier.align(Alignment.CenterHorizontally).widthIn(max = 1000.dp).fillMaxWidth()
             .windowInsetsPadding(WindowInsets.statusBars).horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp).selectableGroup(),
@@ -250,7 +280,11 @@ private fun ExplorePages(current: Explore, onOpen: (Explore) -> Unit, content: @
         Explore.entries.forEach { page -> Chip(stringResource(page.label), page == current, single = true) { onOpen(page) } }
     }
     HorizontalDivider(color = Cozy.colors.line)
-    Box(Modifier.weight(1f).consumeWindowInsets(WindowInsets.statusBars)) { kept.SaveableStateProvider(current.name) { content(current) } }
+    Box(Modifier.weight(1f).consumeWindowInsets(WindowInsets.statusBars)) {
+        AnimatedContent(current, transitionSpec = { if (still) EnterTransition.None togetherWith ExitTransition.None else fadeIn(tween(PAGE_IN, delayMillis = PAGE_OUT)) togetherWith fadeOut(tween(PAGE_OUT)) }) { page ->
+            kept.SaveableStateProvider(page.name) { content(page) }
+        }
+    }
 }
 
 @Composable
@@ -299,8 +333,10 @@ private fun BottomTabs(tabs: List<Tab>, current: Tab, onOpen: (Tab) -> Unit) = C
         Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).selectableGroup()) {
             tabs.forEach { tab ->
                 val on = tab == current
+                val label = stringResource(tab.label)
                 Column(
-                    Modifier.weight(1f).selectable(on, role = Role.Tab) { onOpen(tab) }.heightIn(min = 60.dp),
+                    // A long name on a narrow phone needs more room than the others.
+                    Modifier.weight(label.length.coerceIn(7, 14).toFloat()).selectable(on, role = Role.Tab) { onOpen(tab) }.heightIn(min = 60.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Box(Modifier.width(36.dp).height(3.dp).background(if (on) Cozy.colors.leather else Color.Transparent))
@@ -308,7 +344,7 @@ private fun BottomTabs(tabs: List<Tab>, current: Tab, onOpen: (Tab) -> Unit) = C
                     Icon(tab.icon, null, Modifier.size(22.dp), tint = if (on) Cozy.colors.ink else Cozy.colors.inkSoft)
                     Spacer(Modifier.height(3.dp))
                     Text(
-                        stringResource(tab.label),
+                        label,
                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = if (on) FontWeight.Bold else FontWeight.Medium),
                         maxLines = 1,
                         color = if (on) Cozy.colors.ink else Cozy.colors.inkSoft,

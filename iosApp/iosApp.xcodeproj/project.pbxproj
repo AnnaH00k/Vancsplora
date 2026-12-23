@@ -237,6 +237,7 @@
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VANCSPLORA_ENTITLEMENTS = "";
+				VANCSPLORA_FAMILY = "";
 			};
 			name = Debug;
 		};
@@ -278,6 +279,7 @@
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VANCSPLORA_ENTITLEMENTS = "";
+				VANCSPLORA_FAMILY = "";
 			};
 			name = Release;
 		};

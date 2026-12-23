@@ -7,16 +7,24 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -25,24 +33,35 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import tech.hookin.vancsplora.AppConfig
+import tech.hookin.vancsplora.Arrivals
+import tech.hookin.vancsplora.Errand
 import tech.hookin.vancsplora.VancouverTime
-import tech.hookin.vancsplora.data.LocalAtlas
 import tech.hookin.vancsplora.data.Bundled
 import tech.hookin.vancsplora.data.Live
+import tech.hookin.vancsplora.data.LocalAtlas
 import tech.hookin.vancsplora.data.LocalMembers
+import tech.hookin.vancsplora.data.Members
+import tech.hookin.vancsplora.data.Reply
 import tech.hookin.vancsplora.data.Saved
 import tech.hookin.vancsplora.data.isMember
 import tech.hookin.vancsplora.model.*
+import tech.hookin.vancsplora.model.Member
+import tech.hookin.vancsplora.model.MemberKind
 import tech.hookin.vancsplora.resources.*
 import tech.hookin.vancsplora.theme.Cozy
 import tech.hookin.vancsplora.ui.*
@@ -50,7 +69,7 @@ import tech.hookin.vancsplora.ui.map.GeoBounds
 import tech.hookin.vancsplora.ui.map.GeoMap
 import tech.hookin.vancsplora.ui.map.RouteMap
 
-private enum class IntroPage { Welcome, Home, Trips, Near, Done }
+private enum class IntroPage { Welcome, Who, Home, Trips, Near, Done }
 
 /** Where to go once the intro is over: Today, or straight to streaming. */
 enum class AfterIntro { Today, Streaming }
@@ -63,7 +82,10 @@ enum class AfterIntro { Today, Streaming }
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun IntroScreen(saved: Saved, live: Live, onDone: (AfterIntro) -> Unit) {
-    val pages = IntroPage.entries
+    val members = LocalMembers.current
+    // The build for the family knows its code. Everyone else may have come through an invitation, which can be the same code.
+    var family by remember { mutableStateOf(members?.takeIf { !it.crew.joined }?.let { it.phone.family ?: (Arrivals.errand.value as? Errand.Join)?.code?.takeIf(String::isNotEmpty) }) }
+    val pages = remember(family) { IntroPage.entries.filter { it != IntroPage.Who || family != null } }
     val pager = rememberPagerState { pages.size }
     val scope = rememberCoroutineScope()
     val reduce = LocalReduceMotion.current
@@ -71,6 +93,16 @@ fun IntroScreen(saved: Saved, live: Live, onDone: (AfterIntro) -> Unit) {
 
     fun go(index: Int) {
         scope.launch { if (reduce) pager.scrollToPage(index) else pager.animateScrollToPage(index) }
+    }
+
+    // On some phones the link that started the app arrives only now, and it can also be opened in the middle of the tour.
+    if (members != null && family == null) LaunchedEffect(Unit) {
+        val code = Arrivals.errand.mapNotNull { (it as? Errand.Join)?.code?.takeIf(String::isNotEmpty) }.first()
+        if (members.crew.joined) return@LaunchedEffect
+        val begun = pager.currentPage > 0
+        family = code
+        // In a job of its own: this one ends with the change.
+        if (begun) scope.launch { snapshotFlow { pager.pageCount }.first { it == IntroPage.entries.size }; pager.scrollToPage(IntroPage.Who.ordinal) }
     }
 
     // The system back button turns back a page; on the first page it leaves as usual.
@@ -95,6 +127,7 @@ fun IntroScreen(saved: Saved, live: Live, onDone: (AfterIntro) -> Unit) {
             CompositionLocalProvider(LocalReduceMotion provides (reduce || !active)) {
                 when (pages[index]) {
                     IntroPage.Welcome -> WelcomePage(active)
+                    IntroPage.Who -> WhoPage(members!!, family!!)
                     IntroPage.Home -> HomePage(saved, live)
                     IntroPage.Trips -> TripsPage(saved.home, active)
                     IntroPage.Near -> NearPage(saved.origin, saved.home, active)
@@ -228,12 +261,115 @@ private fun WelcomeMap(active: Boolean, modifier: Modifier) {
     }
 }
 
+// ---- Who are you: the accounts someone prepared, to be taken with one tap ----
+
+/** [code] is that of a family, or of a single invitation. Only the server knows which. */
+@Composable
+private fun WhoPage(members: Members, code: String) {
+    val crew = members.crew
+    var people by remember { mutableStateOf<List<Member>?>(null) }
+    val asking = rememberAsking()
+    fun look() = asking.start { crew.family(code).also { if (it is Reply.Yes) people = it.value } }
+    LaunchedEffect(code) { if (!crew.joined) look() }
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(horizontal = 20.dp, vertical = 24.dp)) {
+            val me = crew.account?.me
+            if (me != null) {
+                Eyebrow(stringResource(Res.string.intro_who_eyebrow).uppercase())
+                Spacer(Modifier.height(6.dp))
+                Text(stringResource(Res.string.intro_who_hello, me.name), Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.displaySmall)
+                Spacer(Modifier.height(10.dp))
+                Text(stringResource(if (me.kind == MemberKind.Alien) Res.string.intro_who_alien else Res.string.intro_who_vancouverite), style = MaterialTheme.typography.bodyLarge, color = Cozy.colors.inkSoft)
+                members.saved.home?.let { Aside(stringResource(Res.string.intro_who_home, it.label)) }
+                Aside(stringResource(Res.string.intro_who_change))
+                return@Column
+            }
+            Words(Res.string.intro_who_eyebrow, Res.string.intro_who_title, Res.string.intro_who_body)
+            Spacer(Modifier.height(18.dp))
+            val names = people
+            when {
+                names != null && names.isEmpty() -> Text(stringResource(Res.string.intro_who_nobody), style = MaterialTheme.typography.bodyLarge)
+                names != null -> WhoChoice(members, code, names, { people = it })
+                asking.no is Reply.Refused -> Text(
+                    stringResource(if (members.phone.family == code) Res.string.intro_who_ended else Res.string.intro_who_invited), style = MaterialTheme.typography.bodyLarge,
+                )
+                asking.no != null -> {
+                    Notice(wordsFor(asking.no))
+                    Aside(stringResource(Res.string.intro_who_later))
+                    TextAction(stringResource(Res.string.places_retry), onClick = ::look)
+                }
+                else -> Text(stringResource(Res.string.crew_busy), style = MaterialTheme.typography.bodyLarge, color = Cozy.colors.inkSoft)
+            }
+        }
+    }
+}
+
+/** The names someone prepared, and what happens when one is picked. [onPeople] gets the names anew when somebody else was quicker. */
+@Composable
+internal fun ColumnScope.WhoChoice(members: Members, code: String, people: List<Member>, onPeople: (List<Member>) -> Unit, onCome: () -> Unit = {}) {
+    val crew = members.crew
+    var chosen by rememberSaveable { mutableStateOf<String?>(null) }
+    var other by rememberSaveable { mutableStateOf(false) }
+    // What went wrong belongs to the name it was said about, also when that one has left the list.
+    var tried by remember { mutableStateOf<Member?>(null) }
+    val coming = rememberAsking {
+        // The invitation has done its work.
+        if ((Arrivals.errand.value as? Errand.Join)?.code == code) Arrivals.errand.value = null
+        onCome()
+    }
+    // The button must not wait unseen below a long list of names.
+    val button = remember { BringIntoViewRequester() }
+    LaunchedEffect(chosen) { if (chosen != null) { repeat(2) { withFrameNanos { } }; button.bringIntoView() } }
+
+    val person = people.firstOrNull { it.id == chosen }
+    Column(Modifier.selectableGroup()) {
+        people.forEach { each -> WhoRow(each.name, stringResource(each.kind.label), each.id == chosen) { if (!coming.busy) { chosen = each.id; other = false } } }
+        WhoRow(stringResource(Res.string.intro_who_other), null, other) { if (!coming.busy) { other = true; chosen = null } }
+    }
+    coming.no?.takeIf { person == null && !other || person?.id == tried?.id }?.let { Notice(wordsFor(it), Modifier.padding(vertical = 8.dp)) }
+    if (other) Aside(stringResource(Res.string.intro_who_other_body))
+    if (person != null) {
+        Aside(stringResource(Res.string.join_stores))
+        LinkAction(stringResource(Res.string.privacy), AppConfig.privacyUrl)
+        Spacer(Modifier.height(8.dp))
+        PrimaryButton(if (coming.busy) stringResource(Res.string.crew_busy) else stringResource(Res.string.intro_who_me, person.name), Modifier.fillMaxWidth().bringIntoViewRequester(button)) {
+            tried = person
+            coming.start {
+                // Where they live is theirs to say. What somebody else wrote down only fills the gap.
+                crew.claim(code, person, members.phone.platform, members.phone.device) { if (members.saved.home == null) members.saved.chooseHome(it) }
+                    .also { if (it is Reply.Refused) crew.family(code).let { now -> if (now is Reply.Yes) { chosen = null; onPeople(now.value) } } }
+            }
+        }
+    }
+}
+
+/** One name to choose, large enough for a thumb. */
+@Composable
+private fun WhoRow(name: String, sub: String?, selected: Boolean, onClick: () -> Unit) {
+    val c = Cozy.colors
+    Row(
+        Modifier.padding(bottom = 10.dp).fillMaxWidth().clip(MaterialTheme.shapes.small)
+            .border(if (selected) 2.dp else 1.dp, if (selected) c.leather else c.line, MaterialTheme.shapes.small)
+            .selectable(selected, role = Role.RadioButton, onClick = onClick).heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(name, style = MaterialTheme.typography.titleLarge)
+            sub?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = c.inkSoft) }
+        }
+        if (selected) Icon(CozyIcons.Check, null, Modifier.size(24.dp), tint = c.leather)
+    }
+}
+
 // ---- 2. Where you live: the real picker, under the tour's own words ----
 
 @Composable
 private fun HomePage(saved: Saved, live: Live) = HomePicker(saved, live, underStatusBar = false) { home, justSaved, onRemove ->
     Spacer(Modifier.height(if (LocalWide.current) 0.dp else 20.dp))
-    Words(Res.string.intro_home_eyebrow, Res.string.intro_home_title, Res.string.intro_home_body)
+    // Aliens live elsewhere, but they sleep somewhere.
+    if (LocalMembers.current?.crew?.account?.me?.kind == MemberKind.Alien) Words(Res.string.intro_stay_eyebrow, Res.string.intro_stay_title, Res.string.intro_stay_body)
+    else Words(Res.string.intro_home_eyebrow, Res.string.intro_home_title, Res.string.intro_home_body)
     Spacer(Modifier.height(16.dp))
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(

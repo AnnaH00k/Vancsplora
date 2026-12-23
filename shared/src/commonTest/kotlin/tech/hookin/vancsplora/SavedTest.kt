@@ -5,6 +5,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atTime
 import tech.hookin.vancsplora.data.Saved
 import tech.hookin.vancsplora.model.*
+import tech.hookin.vancsplora.screens.MapKind
 
 class SavedTest {
     private val day = LocalDate(2027, 1, 13)
@@ -28,6 +29,25 @@ class SavedTest {
         assertEquals("wish-1", again.wishes.single().id)
         assertEquals(listOf("", "Coffee"), again.lists.map { it.name })
         assertEquals("p", again.lists[1].places.single().id)
+    }
+
+    @Test
+    fun everythingCanBeDeletedAgain() {
+        val settings = MemorySettings()
+        fun Saved.fill() {
+            chooseHome(Home(Home.Kind.Area, "Kitsilano", Geo.DOWNTOWN)); toggleTrip("tofino"); toggleIdea("museum"); togglePlan(plan); toggleLike(Activity.Surf)
+            enter(logged(plan, Geo.DOWNTOWN)!!); keepWish(Wish("wish-1", SearchQuery(maxPrice = 100))); keepLists(lists.added("l1", "Coffee")); showOnMap(setOf(MapKind.Bars))
+        }
+        val saved = Saved(settings).apply { finishIntro(); fill() }
+        assertEquals(setOf(MapKind.Bars), Saved(settings).onMap)
+        saved.clear()
+        for (it in listOf(saved, Saved(settings))) {
+            assertEquals(emptyMap(), it.kept())
+            assertNull(it.home)
+            assertEquals(MapKind.FIRST, it.onMap)
+            assertTrue(it.introSeen)
+        }
+        assertTrue(settings.keys.none { "Kitsilano" in settings.getStringOrNull(it).orEmpty() || "museum" in settings.getStringOrNull(it).orEmpty() })
     }
 
     @Test

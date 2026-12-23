@@ -14,8 +14,10 @@ import kotlinx.datetime.yearMonth
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import tech.hookin.vancsplora.AppConfig
+import tech.hookin.vancsplora.data.Beacon
 import tech.hookin.vancsplora.data.LocalAtlas
 import tech.hookin.vancsplora.data.LocalMembers
+import tech.hookin.vancsplora.data.Reply
 import tech.hookin.vancsplora.data.Saved
 import tech.hookin.vancsplora.data.currentMinute
 import tech.hookin.vancsplora.data.isMember
@@ -29,7 +31,7 @@ import tech.hookin.vancsplora.ui.map.cross
 
 /** The logbook, what the reader keeps and likes, and the settings under it. */
 @Composable
-fun ProfileScreen(saved: Saved, onTrip: (String) -> Unit, onTrips: () -> Unit, onHome: () -> Unit, onIntro: () -> Unit, onCrew: () -> Unit, onAlien: () -> Unit) {
+fun ProfileScreen(saved: Saved, onTrip: (String) -> Unit, onTrips: () -> Unit, onHome: () -> Unit, onIntro: () -> Unit, onCrew: () -> Unit, onAlien: () -> Unit, onWhere: () -> Unit) {
     val members = LocalMembers.current
     val catalogue = LocalAtlas.current.current()
     val trips = catalogue?.trips?.filter { it.id in saved.trips }
@@ -86,6 +88,13 @@ fun ProfileScreen(saved: Saved, onTrip: (String) -> Unit, onTrips: () -> Unit, o
                 trail = stringResource(Res.string.today_change_home),
                 onClick = onHome,
             )
+            members?.takeIf { it.crew.joined }?.let {
+                val shown = when (it.beacon.state) {
+                    Beacon.State.Unasked, Beacon.State.Off -> Res.string.where_nobody
+                    else -> if (it.beacon.sharing.showing == Showing.Exact) Res.string.where_on_exact else Res.string.where_on_about
+                }
+                DataRow(lead = null, title = stringResource(Res.string.where_title), sub = stringResource(shown), trail = stringResource(Res.string.crew_change), onClick = onWhere)
+            }
             DataRow(lead = null, title = stringResource(Res.string.today_how_it_works), sub = stringResource(Res.string.profile_tour), onClick = onIntro)
             members?.let {
                 BellRow(it)
@@ -94,6 +103,13 @@ fun ProfileScreen(saved: Saved, onTrip: (String) -> Unit, onTrips: () -> Unit, o
             Spacer(Modifier.height(14.dp))
             Text(stringResource(if (isMember) Res.string.about_line_member else Res.string.about_line), style = MaterialTheme.typography.bodySmall, color = Cozy.colors.inkSoft)
             LinkAction(stringResource(Res.string.privacy), AppConfig.privacyUrl)
+            var clearing by remember { mutableStateOf(false) }
+            TextAction(stringResource(Res.string.profile_clear), CozyIcons.Clear) { clearing = true }
+            if (clearing) SureDialog(
+                stringResource(Res.string.profile_clear),
+                listOfNotNull(stringResource(Res.string.profile_clear_ask), stringResource(Res.string.profile_clear_member).takeIf { isMember }),
+                stringResource(Res.string.crew_delete_yes), { clearing = false },
+            ) { saved.clear(); Reply.Yes(Unit) }
         }
     }
 }

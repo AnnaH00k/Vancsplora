@@ -124,15 +124,31 @@ class Crew(
         session = settings.getStringOrNull(SESSION) ?: if (locked) "locked" else newSession()
     }
 
-    /** [code] as [InviteCode.read] gives it. Someone who leaves the page meanwhile has joined all the same: the code works only once. */
-    suspend fun join(code: String, name: String, platform: Platform, device: String): Reply<Account> = withContext(NonCancellable) {
+    /** Whom the owner prepared an account for and who has not come yet. [Reply.Refused] when [code] is not that of a family or too old. */
+    suspend fun family(code: String): Reply<List<Member>> =
+        ask(HttpMethod.Post, MemberApi.FAMILY, Api.json.encodeToString(FamilyCode.serializer(), FamilyCode(code))) { decode(ListSerializer(Member.serializer()), it) }
+
+    /** [code] as [InviteCode.read] gives it. */
+    suspend fun join(code: String, name: String, platform: Platform, device: String): Reply<Account> =
+        signIn(JoinRequest(code, name.trim().take(MemberApi.MAX_NAME), platform, device.take(MemberApi.MAX_NAME))).account()
+
+    /** One secret for each person tried, so that asking again after a lost answer is not taken for somebody else. */
+    private val attempts = HashMap<String, String>()
+
+    /** This phone's owner is [member]. The home the owner of the family wrote down comes along this one time, see [Session.home]. */
+    suspend fun claim(code: String, member: Member, platform: Platform, device: String, onHome: (Home) -> Unit): Reply<Account> =
+        signIn(JoinRequest(code, member.name, platform, device.take(MemberApi.MAX_NAME), member.id, attempts.getOrPut(member.id) { @OptIn(ExperimentalUuidApi::class) Uuid.random().toString() })).also { if (it is Reply.Yes) it.value.home?.let(onHome) }.account()
+
+    private fun Reply<Session>.account(): Reply<Account> = when (this) { is Reply.Yes -> Reply.Yes(value.account); is Reply.No -> this }
+
+    /** Someone who leaves the page meanwhile has joined all the same: the code works only once. */
+    private suspend fun signIn(body: JoinRequest): Reply<Session> = withContext(NonCancellable) {
         if (token == null) load()
-        account?.takeIf { joined }?.let { return@withContext Reply.Yes(it) }
+        account?.takeIf { joined }?.let { return@withContext Reply.Yes(Session("", it)) }
         // Better to find out now than after the code is used up.
         val safe = vault.write(PROBE) && try { vault.read() == PROBE } catch (_: VaultLocked) { false }
         vault.clear()
         if (!safe) return@withContext Reply.NoVault
-        val body = JoinRequest(code, name.trim().take(MemberApi.MAX_NAME), platform, device.take(MemberApi.MAX_NAME))
         when (val reply = ask(HttpMethod.Post, MemberApi.JOIN, Api.json.encodeToString(JoinRequest.serializer(), body)) { decode(Session.serializer(), it)?.takeIf { it.token.isNotBlank() } }) {
             is Reply.Yes -> {
                 token = reply.value.token
@@ -142,7 +158,7 @@ class Crew(
                 settings.remove(OUT)
                 learn(reply.value.account)
                 session = newSession()
-                Reply.Yes(reply.value.account)
+                reply
             }
             is Reply.No -> reply
         }
@@ -311,7 +327,7 @@ class Crew(
     private suspend fun <T> ask(method: HttpMethod, path: String, body: String? = null, done: Boolean = false, read: (String) -> T?): Reply<T> {
         if (locked) load()
         val mine = token
-        if (mine == null && path != MemberApi.JOIN) return if (locked) Reply.Offline else Reply.SignedOut
+        if (mine == null && path != MemberApi.JOIN && path != MemberApi.FAMILY) return if (locked) Reply.Offline else Reply.SignedOut
         return try {
             val response = http.request(base + path) {
                 this.method = method

@@ -1,12 +1,15 @@
 package tech.hookin.vancsplora.screens
 
-import tech.hookin.vancsplora.appleMaps
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.floor
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.number
 import kotlinx.datetime.plus
+import tech.hookin.vancsplora.appleMaps
 import tech.hookin.vancsplora.model.Geo
 import tech.hookin.vancsplora.model.GeoPoint
 import tech.hookin.vancsplora.model.OpeningHours
@@ -19,20 +22,133 @@ val metroCities = listOf(
     "Port Coquitlam", "Port Moody", "Delta", "Langley", "White Rock", "Maple Ridge", "Pitt Meadows",
 )
 
-private fun words(text: String) = text.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }
+/** Made once: making it for each of thousands of names keeps a phone busy for seconds. */
+private val BETWEEN_WORDS = Regex("[^\\p{L}\\p{N}]+")
+
+private fun words(text: String) = text.lowercase().split(BETWEEN_WORDS).filter { it.isNotEmpty() }
 
 /** Every word typed has to begin a word of the place, in any order: "pool kits" finds Kitsilano Pool. */
-fun Place.matches(query: String): Boolean {
-    val own = words(listOfNotNull(name, kind.name, category, area, city, address).joinToString(" "))
-    return words(query).all { typed -> own.any { it.startsWith(typed) } }
+fun Place.matches(query: String): Boolean = Listing(this).matches(words(query))
+
+private fun Place.searchable() = words(listOfNotNull(name, kind.name, category, area, city, address).joinToString(" "))
+
+/**
+ * What the map can show or leave out, in the order of its filters. Finer than [PlaceKind], because someone who wants
+ * dinner has no use for tyre shops.
+ */
+enum class MapKind {
+    Groceries, Restaurants, Cafes, Takeaway, Bars, Pharmacies, Shops, Pools, Rinks, Libraries, Community;
+
+    companion object {
+        /** Until someone chooses: food for the fridge and the evening, and what our own notes are about. */
+        val FIRST = setOf(Groceries, Restaurants, Pools, Rinks, Libraries, Community)
+
+        private val GROCERIES = setOf("Supermarket", "Grocery store", "Fruit and vegetable shop", "Wholesale store")
+        private val CAFES = setOf("Café", "Bakery", "Pastry shop", "Coffee shop", "Tea shop", "Ice cream shop")
+        private val BARS = setOf("Pub", "Bar", "Beer garden", "Nightclub")
+        private val PHARMACIES = setOf("Pharmacy", "Drugstore")
+
+        /** By the plain words of our server, see OsmPlaces. */
+        fun of(place: Place): MapKind = when (place.kind) {
+            PlaceKind.Pool -> Pools
+            PlaceKind.Rink -> Rinks
+            PlaceKind.Library -> Libraries
+            PlaceKind.Community -> Community
+            else -> when (val what = place.category) {
+                in GROCERIES -> Groceries
+                in CAFES -> Cafes
+                in BARS -> Bars
+                in PHARMACIES -> Pharmacies
+                else -> if (place.kind == PlaceKind.Shop) Shops else if (what != null && "takeaway" in what.lowercase()) Takeaway else Restaurants
+            }
+        }
+    }
 }
 
-/** Our own notes come first. The same place from the live search is left out. */
-fun mergePlaces(bundled: List<Place>, live: List<Place>): List<Place> {
+/** So close to one of our own notes, a place of the same kind is that place under another name. */
+private const val SAME_KM = 0.15
+
+/** Our own notes come first. The same place from elsewhere is left out, but not another branch of the same shop. */
+fun mergePlaces(own: List<Place>, others: List<Place>): List<Place> {
     fun key(place: Place) = words(place.name).joinToString(" ") to place.city.lowercase()
-    val known = bundled.map(::key).toSet()
-    return (bundled + live.filter { key(it) !in known }).distinctBy { it.id }
+    val known = own.map(::key).toSet()
+    val points = own.groupBy { it.kind }.mapValues { (_, places) -> places.mapNotNull { it.point } }
+    return (own + others.filter { other ->
+        val at = other.point
+        key(other) !in known && (at == null || points[other.kind].orEmpty().none { Geo.km(it, at) < SAME_KM })
+    }).distinctBy { it.id }
 }
+
+/** A place as the map looks for it. What takes a while to work out is worked out once, and only when it is needed. */
+class Listing(val place: Place) {
+    val kind = MapKind.of(place)
+    val hours: OpeningHours? by lazy(LazyThreadSafetyMode.PUBLICATION) { place.openingHours?.let(OpeningHours::parse) }
+    /** Every word with a space before it, so that a search finds beginnings. */
+    private val text by lazy(LazyThreadSafetyMode.PUBLICATION) { place.searchable().joinToString("") { " $it" } }
+
+    /** Every word typed has to begin a word of the place, in any order. */
+    fun matches(typed: List<String>) = typed.all { " $it" in text }
+}
+
+/** [fresh] knows better than what came with the app. */
+fun List<Listing>.freshened(fresh: List<Place>): List<Listing> {
+    if (fresh.isEmpty()) return this
+    val news = fresh.associateBy { it.id }
+    val here = HashSet<String>(size)
+    val known = map { old -> here += old.place.id; news[old.place.id]?.let(::Listing) ?: old }
+    val own = known.filter { it.place.source != OSM }.map { it.place }
+    return known + mergePlaces(own, fresh.filter { it.id !in here }).drop(own.size).map(::Listing)
+}
+
+private const val OSM = "OpenStreetMap"
+
+/** One line of the list: the place, how far it is from the start point, and whether it is open. */
+class Result(val place: Place, val km: Double?, val status: PlaceStatus?)
+
+/** [rows] are the nearest. The map shows all of them, see [thinned]. [any] is whether something was found before asking what is open. */
+class Findings(val rows: List<Result>, val pins: List<Pin>, val any: Boolean) { val more: Boolean get() = pins.size > rows.size }
+
+/** How many places the list shows at first, and how many more each time someone asks. */
+const val ROWS = 120
+
+/**
+ * What the map and its list show. Whoever types looks through everything, also what is switched off. [kinds] is null on
+ * one of the reader's own lists: what they put there always shows.
+ */
+fun lookAround(places: List<Listing>, typed: String, kinds: Set<MapKind>?, openOnly: Boolean, moment: LocalDateTime, origin: GeoPoint, rows: Int = ROWS): Findings {
+    val words = words(typed)
+    val found = places.filter { if (words.isNotEmpty()) it.matches(words) else kinds == null || it.kind in kinds }
+    // On a list, a place with unknown hours is not dropped in silence: it stands at the end and says so.
+    fun unknown(it: Listing) = kinds == null && statusAt(it.hours, moment) == null
+    val open = if (!openOnly) found else found.filter { statusAt(it.hours, moment)?.open == true || unknown(it) }
+    val sorted = open.map { it to it.place.point?.let { p -> Geo.km(origin, p) } }
+        .sortedWith(compareBy<Pair<Listing, Double?>> { openOnly && unknown(it.first) }.thenBy(nullsLast()) { it.second })
+    return Findings(
+        sorted.take(rows).map { (it, km) -> Result(it.place, km, statusAt(it.hours, moment)) },
+        // Our own notes and supermarkets are few and wanted, so they win the space on a crowded map.
+        sorted.mapNotNull { (it, _) -> it.place.point?.let { p -> Pin(it.place.id, it.place.name, it.kind, p) } }
+            .sortedBy { if (it.kind in MapKind.FIRST) (if (it.kind == MapKind.Restaurants) 1 else 0) else 2 },
+        found.isNotEmpty(),
+    )
+}
+
+/** Leaves out pins that would lie on top of others, earlier ones first. The nearer the map, the smaller [gapKm], the more of them show. */
+fun thinned(pins: List<Pin>, gapKm: Double): List<Pin> {
+    if (gapKm <= 0) return pins
+    val taken = HashMap<Long, MutableList<Pin>>()
+    val squeeze = cos(49.2 * PI / 180) * KM_PER_DEGREE
+    fun column(p: GeoPoint) = floor(p.lon * squeeze / gapKm).toLong()
+    fun row(p: GeoPoint) = floor(p.lat * KM_PER_DEGREE / gapKm).toLong()
+    fun cell(x: Long, y: Long) = x * 10_000_000 + y
+    return pins.filter { pin ->
+        val (x, y) = column(pin.point) to row(pin.point)
+        for (i in -1..1) for (j in -1..1) if (taken[cell(x + i, y + j)]?.any { Geo.km(it.point, pin.point) < gapKm } == true) return@filter false
+        taken.getOrPut(cell(x, y)) { mutableListOf() } += pin
+        true
+    }
+}
+
+private const val KM_PER_DEGREE = 111.2
 
 /** [mayDiffer] is true around holidays, when posted weekly hours are often wrong. */
 data class PlaceStatus(val open: Boolean, val changes: LocalDateTime?, val mayDiffer: Boolean)
@@ -50,9 +166,8 @@ fun statusAt(hours: OpeningHours?, now: LocalDateTime): PlaceStatus? {
 
 private fun inChristmasWeek(date: LocalDate) = (date.month.number == 12 && date.day >= 24) || (date.month.number == 1 && date.day <= 2)
 
-/** With nothing typed, the server is only asked about kinds the app does not already cover well. */
-fun wantsLive(query: String, kind: PlaceKind?): Boolean =
-    query.length >= 2 || (kind != null && kind != PlaceKind.Pool && kind != PlaceKind.Rink)
+/** The app has nearly everything itself. The server only hears what someone typed, for places newer than the app. */
+fun wantsLive(query: String): Boolean = query.length >= 2
 
 /** Map data holds "www.shop.ca", empty text and worse. Only web addresses become links. */
 fun webAddress(raw: String?): String? {

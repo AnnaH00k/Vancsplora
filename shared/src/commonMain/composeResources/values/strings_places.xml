@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="places_title">Places</string>
-    <string name="places_intro">Pools, ice rinks, libraries, shops and places to eat. Check the official page before a long trip.</string>
-    <string name="places_search">Pools, rinks, shops, areas</string>
+    <string name="places_intro">Supermarkets, restaurants, pools, ice rinks and everything else in Metro Vancouver. Choose what you want to see.</string>
+    <string name="places_search">Shops, food, pools, areas</string>
     <string name="places_search_clear">Clear search</string>
     <string name="places_empty">No place matches “%1$s”. Try an area, such as Kitsilano.</string>
     <string name="places_empty_filters">No place fits these filters.</string>
     <string name="places_empty_open">None of the places loaded so far is known to be open now. Some do not share their hours with us.</string>
-    <string name="places_hint">Type two letters or more to search shops and everything else across Metro Vancouver.</string>
-    <string name="places_loading">Searching more places</string>
-    <string name="places_away">Shops and other live places cannot be reached right now. You can still search the pools, rinks, libraries and community centres kept in the app.</string>
+    <string name="places_nearest">These are the %1$d nearest. The map shows more the closer you look, and typing a name finds everything.</string>
+    <string name="places_loading">Looking around</string>
+    <string name="places_away">The app does not know this one, and our server, which hears of new places first, cannot be reached right now.</string>
     <string name="places_more_away">More places cannot be loaded right now.</string>
     <string name="places_retry">Try again</string>
     <string name="places_more">Show more</string>
@@ -20,8 +20,13 @@
     <string name="kind_all">All</string>
     <string name="kind_pool">Pools</string>
     <string name="kind_rink">Ice rinks</string>
-    <string name="kind_shop">Shops</string>
-    <string name="kind_food">Food</string>
+    <string name="map_groceries">Supermarkets</string>
+    <string name="map_restaurants">Restaurants</string>
+    <string name="map_cafes">Cafés and bakeries</string>
+    <string name="map_takeaway">Takeaway</string>
+    <string name="map_bars">Bars</string>
+    <string name="map_pharmacies">Pharmacies</string>
+    <string name="map_shops">Other shops</string>
     <string name="kind_library">Libraries</string>
     <string name="kind_community">Community centres</string>
     <string name="open_hours">Hours and schedule</string>
@@ -50,9 +55,9 @@
     <string name="places_no_distance">Not on the map</string>
     <string name="places_map_home">your home</string>
     <string name="places_map_downtown">downtown Vancouver</string>
-    <string name="places_map">Street map around %1$s, with rings at 1 and 2 km and %2$d places marked. Squares are pools, diamonds are ice rinks, circles are shops, rings are places to eat, triangles are libraries and houses are community centres. The list below has the same places, nearest first.</string>
+    <string name="places_map">Street map around %1$s, with rings at 1 and 2 km. It has %2$d places, and shows more of them the closer you look. The list below begins with the nearest.</string>
     <string name="places_zoom_in">Zoom in</string>
     <string name="places_zoom_out">Zoom out</string>
     <string name="places_recentre">Back to the starting point</string>
-    <string name="places_kinds">Kind of place</string>
+    <string name="places_kinds">What the map shows</string>
 </resources>

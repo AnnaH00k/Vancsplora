@@ -11,6 +11,11 @@ interface Phone {
     val platform: Platform
     /** The model, such as "Pixel 9", to tell one's devices apart. Not the name someone gave it. */
     val device: String
+    /**
+     * The code of the family this build was made for, or null. With it the tour can ask who someone is. It comes from the
+     * settings of the build and is never part of the project.
+     */
+    val family: String? get() = null
     /** Where the phone is. The same one for as long as the app runs. */
     val compass: Compass
 

@@ -29,6 +29,7 @@ import tech.hookin.vancsplora.data.Bell
 import tech.hookin.vancsplora.data.Members
 import tech.hookin.vancsplora.data.Reply
 import tech.hookin.vancsplora.model.*
+import tech.hookin.vancsplora.model.Member
 import tech.hookin.vancsplora.resources.*
 import tech.hookin.vancsplora.theme.Cozy
 import tech.hookin.vancsplora.ui.*
@@ -83,7 +84,7 @@ internal fun rememberAsking(onDone: () -> Unit = {}): Asking {
     }
 }
 
-/** The name, the phones, and everything someone can do with their account. Who else is in the crew has a tab of its own. */
+/** The phones, and everything someone can do with their account. Who else is in the crew has a tab of its own. */
 @Composable
 internal fun ColumnScope.AccountSection(members: Members, onCrew: () -> Unit) {
     val crew = members.crew
@@ -99,7 +100,7 @@ internal fun ColumnScope.AccountSection(members: Members, onCrew: () -> Unit) {
     val account = crew.account
     if (account == null) Quiet(stringResource(Res.string.crew_loading), Modifier.padding(top = 12.dp))
     else {
-        DataRow(null, account.me.name, stringResource(account.me.kind.label), stringResource(Res.string.crew_change)) { sheet = Sheet.Name }
+        DataRow(null, account.me.name, stringResource(account.me.kind.label), stringResource(Res.string.crew_change)) { sheet = Sheet.Me }
         Heading(stringResource(Res.string.crew_devices))
         InStep(members)
         account.devices.sortedByDescending { it.current }.forEach { device ->
@@ -123,7 +124,7 @@ internal fun ColumnScope.AccountSection(members: Members, onCrew: () -> Unit) {
     val close = { sheet = null }
     when (val open = sheet) {
         null -> {}
-        Sheet.Name -> account?.let { NameDialog(members, it, close) }
+        Sheet.Me -> account?.let { MeDialog(members, it, close) }
         is Sheet.SignOut -> {
             val device = open.device?.takeIf { !it.current }
             val words = if (device == null) stringResource(Res.string.crew_sign_out_ask) else stringResource(Res.string.crew_sign_out_other, device.name)
@@ -137,7 +138,7 @@ internal fun ColumnScope.AccountSection(members: Members, onCrew: () -> Unit) {
 }
 
 private sealed interface Sheet {
-    data object Name : Sheet
+    data object Me : Sheet
     data object Delete : Sheet
     /** Null for this phone. */
     class SignOut(val device: Device?) : Sheet
@@ -156,7 +157,7 @@ private fun InStep(members: Members) {
 
 /** Asks once more before something that cannot be undone with a tap. */
 @Composable
-private fun SureDialog(title: String, words: List<String>, yes: String, onDismiss: () -> Unit, onYes: suspend () -> Reply<*>) {
+internal fun SureDialog(title: String, words: List<String>, yes: String, onDismiss: () -> Unit, onYes: suspend () -> Reply<*>) {
     val asked = rememberAsking(onDismiss)
     PaperDialog(title, onDismiss) {
         words.forEach { Text(it, Modifier.padding(bottom = 12.dp), style = MaterialTheme.typography.bodyLarge, color = Cozy.colors.ink) }
@@ -167,16 +168,20 @@ private fun SureDialog(title: String, words: List<String>, yes: String, onDismis
 }
 
 @Composable
-private fun NameDialog(members: Members, account: Account, onDismiss: () -> Unit) {
+private fun MeDialog(members: Members, account: Account, onDismiss: () -> Unit) {
     val name = rememberTextFieldState(account.me.name)
+    var kind by remember { mutableStateOf(account.me.kind) }
     val saving = rememberAsking(onDismiss)
-    PaperDialog(stringResource(Res.string.crew_change_name), onDismiss) {
+    PaperDialog(stringResource(Res.string.profile_me), onDismiss) {
+        Label(stringResource(Res.string.crew_change_name))
         TextEntry(name, stringResource(Res.string.crew_change_name), max = MemberApi.MAX_NAME)
+        Label(stringResource(Res.string.profile_kind))
+        Column(Modifier.selectableGroup()) { MemberKind.entries.forEach { Chip(stringResource(it.label), it == kind, single = true) { kind = it } } }
         saving.no?.let { Notice(wordsFor(it), Modifier.padding(top = 8.dp)) }
         Spacer(Modifier.height(16.dp))
         PrimaryButton(stringResource(if (saving.busy) Res.string.crew_busy else Res.string.crew_save), Modifier.fillMaxWidth()) {
             val text = name.text.toString().trim()
-            if (text.isNotEmpty()) saving.start { members.crew.change(MyDetails(text, account.me.kind, account.start.takeIf { members.saved.wishes.isNotEmpty() })) }
+            if (text.isNotEmpty()) saving.start { members.crew.change(MyDetails(text, kind, account.start.takeIf { members.saved.wishes.isNotEmpty() })) }
         }
         TextAction(stringResource(Res.string.back), CozyIcons.Back, onDismiss)
     }
@@ -226,7 +231,12 @@ internal fun JoinScreen(members: Members, code: String, onBack: () -> Unit, onCr
     val name = rememberTextFieldState()
     var unclear by remember { mutableStateOf(false) }
     var nameless by remember { mutableStateOf(false) }
-    val joining = rememberAsking(onJoined)
+    val crew = members.crew
+    // The code can also be that of a family. Then there are names to choose from, and nothing to type.
+    var family by remember { mutableStateOf<Pair<String, List<Member>>?>(null) }
+    suspend fun look(read: String) { (crew.family(read) as? Reply.Yes)?.value?.takeIf { it.isNotEmpty() }?.let { family = read to it } }
+    LaunchedEffect(code) { if (!crew.joined) InviteCode.read(code)?.let { look(it) } }
+    val joining = rememberAsking { if (crew.joined) onJoined() }
     // The keyboard must not cover the button.
     Box(Modifier.imePadding()) { Page {
         block(key = "join") {
@@ -240,6 +250,15 @@ internal fun JoinScreen(members: Members, code: String, onBack: () -> Unit, onCr
             if (members.crew.joined && !joining.busy) {
                 Text(stringResource(Res.string.join_already), style = MaterialTheme.typography.bodyLarge, color = Cozy.colors.inkSoft)
                 TextAction(stringResource(Res.string.join_back), onClick = onCrew)
+                return@block
+            }
+            family?.let { (read, people) ->
+                Column(Modifier.widthIn(max = 560.dp)) {
+                    Text(stringResource(Res.string.intro_who_title), style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(Res.string.intro_who_body), style = MaterialTheme.typography.bodyLarge, color = Cozy.colors.inkSoft)
+                    Spacer(Modifier.height(14.dp))
+                    WhoChoice(members, read, people, { family = (read to it).takeIf { it.second.isNotEmpty() } }, onJoined)
+                }
                 return@block
             }
             Column(Modifier.widthIn(max = 560.dp)) {
@@ -261,7 +280,12 @@ internal fun JoinScreen(members: Members, code: String, onBack: () -> Unit, onCr
                     unclear = read == null
                     val who = name.text.toString().trim()
                     nameless = who.isEmpty()
-                    if (read != null && who.isNotEmpty()) joining.start { members.crew.join(read, who, members.phone.platform, members.phone.device) }
+                    if (read != null && who.isNotEmpty()) joining.start {
+                        crew.join(read, who, members.phone.platform, members.phone.device).let { reply ->
+                            if (reply is Reply.Refused) look(read)
+                            if (reply is Reply.Refused && family != null) Reply.Yes(Unit) else reply
+                        }
+                    }
                 }
             }
         }

@@ -12,6 +12,26 @@
     <string name="intro_welcome_offline">Most of it works offline, so it is there on the ferry too.</string>
     <string name="intro_welcome_map">Map of southwest British Columbia with every trip in this app marked, from Vancouver to Tofino and Manning Park</string>
 
+    <string name="intro_who_eyebrow">Who are you?</string>
+    <string name="intro_who_title">Are you one of these people?</string>
+    <string name="intro_who_body">Somebody has been here before you and got things ready. Pick your name, and the app is set up for you.</string>
+    <string name="intro_who_other">Somebody else</string>
+    <string name="intro_who_other_body">Welcome all the same. Everything in this app works without an account, and an invitation can follow later.</string>
+    <string name="intro_who_me">I am %1$s</string>
+    <string name="intro_who_hello">Good to see you, %1$s</string>
+    <string name="intro_who_vancouverite">You are in. The people you live with share shopping and to-do lists with you.</string>
+    <string name="intro_who_alien">You are in. Your friends in Vancouver can hear about it when you land, if you want that.</string>
+    <string name="intro_who_home">Your trips start here: %1$s</string>
+    <string name="intro_who_change">You can change or delete all of it in your profile, under Settings.</string>
+    <string name="intro_who_nobody">Everyone on the list is here already. If this is your second phone, ask for a code and enter it under Vancouverites.</string>
+    <string name="intro_who_ended">This list of names is no longer open. Ask whoever set up the app for a code, and enter it under Vancouverites.</string>
+    <string name="intro_who_invited">You have an invitation. When this tour is over, you can join with it.</string>
+    <string name="intro_who_later">You can also go on, and take this tour again later from your profile.</string>
+
+    <string name="intro_stay_eyebrow">Where you stay</string>
+    <string name="intro_stay_title">Where will you land?</string>
+    <string name="intro_stay_body">Distances, walking times and trip times start here. Pick the address or the area you stay in when you visit, or nothing at all.</string>
+
     <string name="intro_home_eyebrow">Where you live</string>
     <string name="intro_home_title">Where do you live?</string>
     <string name="intro_home_body">Distances, walking times and trip times start here. Pick an exact address, just your neighbourhood, or nothing at all.</string>
@@ -39,8 +59,8 @@
     <string name="intro_done_eyebrow">Ready</string>
     <string name="intro_done_title">That is all</string>
     <string name="intro_done_body">No account, no tracking. Where you live and the trips you save stay on this device.</string>
-    <string name="intro_done_body_member">No tracking. Where you live stays on this device. What you save is also on our server at home, so all your phones have it. Your crew sees where you are only if you want that.</string>
-    <string name="intro_done_alien">Something missing? A tech alien builds what the crew asks for. You find it in your profile.</string>
+    <string name="intro_done_body_member">No tracking. Where you live stays on this device. What you save is also on our server at home, so all your phones have it. The other Vancouverites see where you are only if you want that.</string>
+    <string name="intro_done_alien">Something missing? A tech alien builds what the Vancouverites ask for. You find it in your profile.</string>
     <string name="intro_done_again">You can take this tour again from your profile.</string>
     <string name="intro_done_streaming">Or first: streaming in Canada, and where HBO shows are</string>
     <string name="intro_done_map">Map of Metro Vancouver with %1$s marked</string>

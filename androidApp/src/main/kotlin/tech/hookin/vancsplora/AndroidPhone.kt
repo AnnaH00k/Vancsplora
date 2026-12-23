@@ -12,6 +12,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.CompletableDeferred
+import tech.hookin.vancsplora.model.InviteCode
 import tech.hookin.vancsplora.model.Platform
 
 /**
@@ -24,6 +25,7 @@ import tech.hookin.vancsplora.model.Platform
 class AndroidPhone(private val activity: ComponentActivity) : Phone {
     override val platform = Platform.Android
     override val device: String = Build.MODEL.orEmpty().ifBlank { "Android" }
+    override val family = InviteCode.read(BuildConfig.FAMILY)
     override val canNotify = VancsploraApp.canNotify
     override val compass = (activity.application as VancsploraApp).compass
 

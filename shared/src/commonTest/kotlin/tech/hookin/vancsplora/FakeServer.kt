@@ -79,6 +79,11 @@ internal class FakeServer(var page: Int = MemberApi.SYNC_ITEMS) {
     var name = ""
     var start: GeoPoint? = null
     var push: String? = null
+    /** Whom someone prepared an account for. */
+    var expected = listOf<Member>()
+    private val came = HashMap<String, Pair<Member, String>>()
+    /** The next one who takes an account never hears that it worked. */
+    var loseAnswer = false
     var requests = listOf<FeatureRequest>()
     var up = true
     /** Answers everything in its own way while it is set. */
@@ -103,8 +108,22 @@ internal class FakeServer(var page: Int = MemberApi.SYNC_ITEMS) {
     })
 
     private fun MockRequestHandleScope.answer(asked: Asked, path: String): HttpResponseData {
+        if (path == MemberApi.FAMILY) {
+            if (expected.isEmpty() || Api.json.decodeFromString(FamilyCode.serializer(), asked.body).code != CODE) return respond("""{"message":"Not a family."}""", HttpStatusCode.NotFound)
+            return json(ListSerializer(Member.serializer()), expected)
+        }
         if (path == MemberApi.JOIN) {
             val join = Api.json.decodeFromString(JoinRequest.serializer(), asked.body)
+            join.member?.let { id ->
+                val person = expected.firstOrNull { it.id == id } ?: came[id]?.takeIf { it.second == join.attempt }?.first ?: return respond("""{"message":"Taken."}""", HttpStatusCode.Conflict)
+                expected = expected - person
+                came[id] = person to join.attempt!!
+                if (loseAnswer) { loseAnswer = false; error("No connection") }
+                val token = "secret-token-${devices.size + 1}"
+                devices[token] = join.platform
+                name = person.name
+                return json(Session.serializer(), Session(token, account(token), Home(Home.Kind.Exact, "1 Example Street", Geo.DOWNTOWN)))
+            }
             if (join.code != CODE) return respond("""{"message":"This code does not work."}""", HttpStatusCode.NotFound)
             val token = "secret-token-${devices.size + 1}"
             devices[token] = join.platform

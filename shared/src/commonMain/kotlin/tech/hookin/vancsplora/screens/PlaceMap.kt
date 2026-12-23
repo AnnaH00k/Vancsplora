@@ -13,6 +13,8 @@ import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -25,12 +27,18 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.addPathNodes
+import androidx.compose.ui.graphics.vector.toPath
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -41,17 +49,21 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.ceil
+import kotlin.math.exp
+import kotlin.math.log2
+import kotlin.math.min
+import kotlin.math.pow
 import org.jetbrains.compose.resources.stringResource
 import tech.hookin.vancsplora.model.GeoPoint
 import tech.hookin.vancsplora.model.PlaceKind
 import tech.hookin.vancsplora.resources.*
 import tech.hookin.vancsplora.theme.Cozy
+import tech.hookin.vancsplora.theme.Palette
 import tech.hookin.vancsplora.ui.LocalReduceMotion
 import tech.hookin.vancsplora.ui.map.*
-import kotlin.math.abs
-import kotlin.math.atan2
-import kotlin.math.exp
-import kotlin.math.min
 
 /** What the map looks at: a point and how many km fit from it to the nearest edge. Kept inside Metro Vancouver. */
 data class MapView(val centre: GeoPoint, val radiusKm: Double) {
@@ -81,26 +93,38 @@ data class MapView(val centre: GeoPoint, val radiusKm: Double) {
     }
 }
 
-/** One place on the map. Its shape alone says what kind it is, because the map has only one ink. */
-class Pin(val id: String, val kind: PlaceKind, val point: GeoPoint)
+/** One place on the map. The little drawing says what kind it is, because the map has only two inks. */
+class Pin(val id: String, val name: String, val kind: MapKind, val point: GeoPoint)
 
-private enum class Shape { Square, Diamond, Circle, Ring, Triangle, House }
-
-private val PlaceKind.shape
+/** Drawn with a pen on a field of 24 by 24. */
+private val MapKind.drawing
     get() = when (this) {
-        PlaceKind.Pool -> Shape.Square
-        PlaceKind.Rink -> Shape.Diamond
-        PlaceKind.Shop -> Shape.Circle
-        PlaceKind.Food -> Shape.Ring
-        PlaceKind.Library -> Shape.Triangle
-        PlaceKind.Community -> Shape.House
+        MapKind.Groceries -> "M3.5 5.5 H6.5 L8.5 15 H17.5 L19.5 8.5 H7.2 M9.7 19 h0.01 M16.3 19 h0.01"
+        MapKind.Restaurants -> "M8 4 V20 M5 4 V8 Q5 11 8 11 Q11 11 11 8 V4 M16.5 20 V4 Q13.5 6.5 13.5 12.5 H16.5"
+        MapKind.Cafes -> "M5 9.5 H16 V14 Q16 18.5 10.5 18.5 Q5 18.5 5 14 Z M16 11 Q20 11 20 13 Q20 15 16 15 M8.5 6.5 V4 M12.5 6.5 V4"
+        MapKind.Takeaway -> "M5 10.5 Q5 5.5 12 5.5 Q19 5.5 19 10.5 Z M4.5 14.2 H19.5 M6 18.3 H18"
+        MapKind.Bars -> "M5.5 5 H18.5 L12 12.5 Z M12 12.5 V19 M8.5 19 H15.5"
+        MapKind.Pharmacies -> "M12 5 V19 M5 12 H19"
+        MapKind.Shops -> "M6 9 H18 L17 20 H7 Z M9 9 V7 Q9 4 12 4 Q15 4 15 7 V9"
+        MapKind.Pools -> "M4 9 Q6 6.5 8 9 Q10 11.5 12 9 Q14 6.5 16 9 Q18 11.5 20 9 M4 15 Q6 12.5 8 15 Q10 17.5 12 15 Q14 12.5 16 15 Q18 17.5 20 15"
+        MapKind.Rinks -> "M7 4 V15.5 H18 Q18 12 14.5 11.8 L12.5 10.5 V4 M5 19.5 H19 M9 15.5 V19.5 M15.5 15.5 V19.5"
+        MapKind.Libraries -> "M12 6.5 Q8.5 4.5 4.5 5.5 V18 Q8.5 17 12 19 Q15.5 17 19.5 18 V5.5 Q15.5 4.5 12 6.5 V19"
+        MapKind.Community -> "M4.5 11 L12 4.5 L19.5 11 M6.5 9.5 V19.5 H17.5 V9.5"
     }
 
-/** The small key shown in the kind tabs, drawn like the pin. */
+private val drawings = MapKind.entries.associateWith { addPathNodes(it.drawing).toPath() }
+
+/** Where to eat and drink stands out from everything else. */
+private fun MapKind.ink(c: Palette) = when (this) {
+    MapKind.Restaurants, MapKind.Cafes, MapKind.Takeaway, MapKind.Bars -> c.leather
+    else -> c.ink
+}
+
+/** The small key shown in the filters, drawn like the pin. */
 @Composable
-internal fun KindGlyph(kind: PlaceKind, modifier: Modifier = Modifier) {
-    val colour = Cozy.colors.ink
-    Canvas(modifier.size(11.dp).graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) { drawPin(kind.shape, center, size.minDimension / 2, colour, null, 0f) }
+internal fun KindGlyph(kind: MapKind, modifier: Modifier = Modifier, faint: Boolean = false) {
+    val c = Cozy.colors
+    Canvas(modifier.size(20.dp)) { drawPin(kind, center, size.minDimension / 2, c, outline = false, alpha = if (faint) 0.55f else 1f) }
 }
 
 /**
@@ -122,7 +146,14 @@ fun PlaceMap(
     val reduce = LocalReduceMotion.current
     val streets = Streets.layer.current()
     val currentView by rememberUpdatedState(view)
-    val currentPins by rememberUpdatedState(pins)
+
+    // From far away only some have room. How many changes in steps, so that nothing flickers while someone zooms.
+    var field by remember { mutableStateOf(IntSize.Zero) }
+    val step = ceil(log2(view.radiusKm) * 2)
+    val gapKm = with(LocalDensity.current) { if (field == IntSize.Zero) 0.0 else 2.0.pow(step / 2) * 2 * PIN_GAP.toPx() / minOf(field.width, field.height) }
+    val everyone = pins
+    val picked = remember(everyone, selected) { everyone.firstOrNull { it.id == selected } }
+    val pins = remember(everyone, gapKm) { if (gapKm == 0.0) emptyList() else thinned(everyone, gapKm) }
 
     // Pins that have landed once do not fall again when a filter brings them back.
     val ids = remember(pins) { pins.map { it.id }.toSet() }
@@ -133,6 +164,7 @@ fun PlaceMap(
         landed += ids
         if (!reduce) drop.animateTo(1f, tween(DROP_TOTAL, easing = LinearEasing))
     }
+    val currentPins by rememberUpdatedState(pins)
     val rings = remember(origin) { Animatable(if (reduce) 1f else 0f) }
     LaunchedEffect(origin) { if (!reduce) rings.animateTo(1f, tween(800, delayMillis = 200)) }
 
@@ -144,7 +176,10 @@ fun PlaceMap(
     val ringNames = listOf(stringResource(Res.string.places_km, "1"), stringResource(Res.string.places_km, "2"))
     val labels = remember(measurer, labelStyle) { HashMap<String, Pair<TextLayoutResult, TextLayoutResult>>() }
 
-    Box(modifier) {
+    val nameStyle = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, color = c.ink)
+    val names = remember(measurer, nameStyle) { HashMap<String, TextLayoutResult>() }
+
+    Box(modifier.onSizeChanged { field = it }) {
         GeoMap(
             view.bounds,
             description,
@@ -178,17 +213,20 @@ fun PlaceMap(
             roams = true,
         ) { project ->
             val km = project.pxPerKm
+            val radius = 9.5.dp.toPx()
+            val visible = Rect(-40f, -40f, size.width + 40f, size.height + 40f)
+            val shown = pins.filter { it.id != selected && visible.contains(project(it.point)) }
             streets?.let { layer ->
                 val plane = PlaneTransform(project)
                 // How close the map is, the same measure the road widths follow.
                 val f = (km / 60.dp.toPx()).coerceIn(0.3f, 1.5f)
                 if (f > 0.8f) {
-                    // Not under the start marker or the zoom buttons.
+                    // Not under the start marker, the pins or the zoom buttons.
                     val home = project(origin)
                     val keepClear = listOf(
                         Rect(home, 16.dp.toPx()),
                         Rect(0f, size.height - 160.dp.toPx(), 64.dp.toPx(), size.height),
-                    )
+                    ) + shown.map { Rect(project(it.point), radius) }
                     drawRoadLabels(layer, plane, labels, keepClear) { name -> measurer.measure(name, haloStyle) to measurer.measure(name, labelStyle) }
                 }
             }
@@ -204,23 +242,31 @@ fun PlaceMap(
                 }
             }
 
-            val radius = 7.dp.toPx()
-            val outline = c.paper
-            val visible = project.size.let { Rect(-40f, -40f, it.width + 40f, it.height + 40f) }
-            pins.asReversed().forEach { pin ->
-                if (pin.id == selected) return@forEach
+            shown.asReversed().forEach { pin ->
                 val at = project(pin.point)
-                if (!visible.contains(at)) return@forEach
                 val p = progress(fresh[pin.id], drop.value)
-                if (p <= 0f) return@forEach
-                drawPin(pin.kind.shape, at.copy(y = at.y - (1 - p) * 16.dp.toPx()), radius, c.ink, outline, 2.dp.toPx(), alpha = min(1f, p * 1.6f))
+                if (p > 0f) drawPin(pin.kind, at.copy(y = at.y - (1 - p) * 16.dp.toPx()), radius, c, outline = true, alpha = min(1f, p * 1.6f))
             }
-            pins.firstOrNull { it.id == selected }?.let { pin ->
+            // Up close there is room for names, each beside its pin and none over another.
+            if (view.radiusKm < NAMES_KM) {
+                val taken = shown.mapTo(mutableListOf(Rect(home, 16.dp.toPx()))) { Rect(project(it.point), radius) }
+                picked?.let { taken += Rect(project(it.point), radius * 1.6f) }
+                shown.forEach { pin ->
+                    val at = project(pin.point)
+                    val text = names.getOrPut(pin.name) { measurer.measure(pin.name.let { if (it.length > 26) it.take(24).trimEnd() + "..." else it }, nameStyle, maxLines = 1) }
+                    val box = Rect(Offset(at.x + radius + 4.dp.toPx(), at.y - text.size.height / 2f), Size(text.size.width.toFloat(), text.size.height.toFloat()))
+                    if (box.right > size.width || taken.any { it.overlaps(box) }) return@forEach
+                    taken += box
+                    drawRect(c.land.copy(alpha = 0.75f), box.topLeft.copy(x = box.left - 2.dp.toPx()), box.size.copy(width = box.width + 4.dp.toPx()))
+                    drawText(text, topLeft = box.topLeft)
+                }
+            }
+            picked?.let { pin ->
                 val at = project(pin.point)
                 // The picked one is larger, ringed in ink, on top of the rest.
-                drawCircle(c.paper, radius * 2.2f, at)
-                drawCircle(c.ink, radius * 2.2f, at, style = Stroke(2.dp.toPx()))
-                drawPin(pin.kind.shape, at, radius * 1.3f, c.ink, outline, 2.dp.toPx())
+                drawCircle(c.paper, radius * 1.9f, at)
+                drawCircle(c.ink, radius * 1.9f, at, style = Stroke(2.dp.toPx()))
+                drawPin(pin.kind, at, radius * 1.4f, c, outline = false)
             }
 
             drawCircle(c.ink, 10.dp.toPx(), home)
@@ -247,6 +293,11 @@ private fun MapView.moved(pan: Offset, focus: Offset, zoom: Double, size: IntSiz
     return MapView(GeoPoint(zoomed.centre.lat - (b.lat - a.lat) * k, zoomed.centre.lon - (b.lon - a.lon) * k), zoomed.radiusKm).clamped()
 }
 
+/** Room between two pins. */
+private val PIN_GAP = 21.dp
+/** Closer than this, pins have names. */
+private const val NAMES_KM = 1.0
+
 private const val DROP_ONE = 450
 private const val DROP_STAGGER = 35
 private const val DROP_TOTAL = 1000
@@ -259,21 +310,14 @@ private fun progress(order: Int?, t: Float): Float {
     return EaseOutBack.transform(p)
 }
 
-private fun DrawScope.drawPin(shape: Shape, at: Offset, r: Float, fill: Color, outline: Color?, outlineWidth: Float, alpha: Float = 1f) {
-    fun corners(vararg points: Pair<Float, Float>) = Path().apply {
-        points.forEachIndexed { i, (x, y) -> if (i == 0) moveTo(at.x + x * r, at.y + y * r) else lineTo(at.x + x * r, at.y + y * r) }
-        close()
+/** A dot of ink with the drawing left out of it. */
+private fun DrawScope.drawPin(kind: MapKind, at: Offset, r: Float, c: Palette, outline: Boolean, alpha: Float = 1f) {
+    if (outline) drawCircle(c.paper, r + 1.5.dp.toPx(), at, alpha = alpha)
+    drawCircle(kind.ink(c), r, at, alpha = alpha)
+    val k = r * 1.28f / 24
+    withTransform({ translate(at.x - 12 * k, at.y - 12 * k); scale(k, k, Offset.Zero) }) {
+        drawPath(drawings.getValue(kind), c.paper, alpha = alpha, style = Stroke(2.3f, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
-    val path = when (shape) {
-        Shape.Square -> corners(-0.9f to -0.9f, 0.9f to -0.9f, 0.9f to 0.9f, -0.9f to 0.9f)
-        Shape.Diamond -> corners(0f to -1.25f, 1.25f to 0f, 0f to 1.25f, -1.25f to 0f)
-        Shape.Triangle -> corners(0f to -1.15f, 1.15f to 0.85f, -1.15f to 0.85f)
-        Shape.House -> corners(0f to -1.2f, 1f to -0.25f, 1f to 0.95f, -1f to 0.95f, -1f to -0.25f)
-        Shape.Circle, Shape.Ring -> Path().apply { addOval(Rect(at, r)) }
-    }
-    if (outline != null) drawPath(path, outline, alpha = alpha, style = Stroke(outlineWidth * 2))
-    drawPath(path, fill, alpha = alpha)
-    if (shape == Shape.Ring) drawCircle(outline ?: Color.Transparent, r * 0.5f, at, alpha = alpha, blendMode = if (outline == null) BlendMode.Clear else BlendMode.SrcOver)
 }
 
 /**

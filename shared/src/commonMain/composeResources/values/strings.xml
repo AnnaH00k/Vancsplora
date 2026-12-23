@@ -4,7 +4,7 @@
     <string name="tab_today">Today</string>
     <string name="tab_explore">Explore</string>
     <string name="tab_map">Map</string>
-    <string name="tab_crew">Crew</string>
+    <string name="tab_crew">Vancouverites</string>
     <string name="tab_profile">Profile</string>
     <string name="tab_streaming">Streaming</string>
     <string name="tab_trips">Trips</string>
@@ -52,13 +52,18 @@
     <string name="profile_intro">What you did, what you keep, and how the app is set up.</string>
     <string name="profile_saved_trips">Saved trips</string>
     <string name="profile_settings">Settings</string>
+    <string name="profile_me">About you</string>
+    <string name="profile_kind">You are a</string>
+    <string name="profile_clear">Delete everything I saved</string>
+    <string name="profile_clear_ask">This deletes where you live, what you like, your saved trips, ideas and plans, your logbook, your wishes and your lists of places. It cannot be undone.</string>
+    <string name="profile_clear_member">It is deleted from your other phones and our server too. Your account and the lists you share with your household stay. You can delete your account further up, under Your account.</string>
     <string name="profile_home">Where you live</string>
     <string name="profile_tour">Take the tour again</string>
     <string name="privacy">Privacy</string>
     <string name="today_stream_open">Find a service</string>
     <string name="today_how_it_works">How Vancsplora works</string>
     <string name="about_line">No account, no tracking. Your home and what you save stay on this device.</string>
-    <string name="about_line_member">No tracking. What you save is on this device and on our server at home, so your phones stay the same. Where you are goes to your crew only if you said yes. Your address stays on this device.</string>
+    <string name="about_line_member">No tracking. What you save is on this device and on our server at home, so your phones stay the same. Where you are goes to the other Vancouverites only if you said yes. Your address stays on this device.</string>
     <string name="see_trips">See all trips</string>
     <string name="see_events">See all events</string>
     <string name="see_pools">Find a pool or rink</string>
@@ -96,7 +101,7 @@
     <string name="day_plans_night">Until the sun comes up</string>
     <string name="day_thinking">Unrolling the maps</string>
     <string name="day_nothing">Nothing fits right now. Try again later, or look around in Explore.</string>
-    <string name="day_roll">Roll the dice again</string>
+    <string name="day_roll">Randomly choose a new day activity</string>
     <string name="day_begin">Let's do this</string>
     <string name="day_begun">You are on it. This plan stays as it is.</string>
     <string name="day_stop">Not today after all</string>

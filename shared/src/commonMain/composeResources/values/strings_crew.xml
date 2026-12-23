@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="account_title">Your account</string>
-    <string name="account_none">Vancsplora works without one. What an invitation from the family adds is under Crew.</string>
-    <string name="account_to_crew">To your crew</string>
-    <string name="crew_title">Your crew</string>
+    <string name="account_none">Vancsplora works without one. What an invitation from the family adds is under Vancouverites.</string>
+    <string name="account_to_crew">To the other Vancouverites</string>
+    <string name="crew_title">Other Vancouverites</string>
     <string name="crew_intro">Where everyone is, and what you share with the people you live with.</string>
     <string name="crew_none">Vancsplora works without an account. With an invitation from the family you share shopping and to-do lists with the people you live with, find each other on the map if you want to, and use the app on several phones with the same trips, plans and logbook. You get a message when a wish comes true, and can ask the tech alien for new features.</string>
     <string name="crew_thrown_out">This phone was signed out. Everything you saved is still here. The lists of your household are not on this phone any more.</string>
@@ -51,18 +51,18 @@
     <string name="invite_copied">Copied</string>
     <string name="invite_message">Come and join me on Vancsplora: %1$s</string>
 
-    <string name="join_eyebrow">Your crew</string>
-    <string name="join_title">Join the crew</string>
+    <string name="join_eyebrow">Other Vancouverites</string>
+    <string name="join_title">Join the other Vancouverites</string>
     <string name="join_body">Type the code from your invitation, or paste the whole link.</string>
     <string name="join_code">Code</string>
     <string name="join_code_wrong">That does not look like an invitation yet. The code has 20 letters and digits.</string>
     <string name="join_name">Your name, as the others see it</string>
     <string name="join_name_missing">Please add a name, so the others know who you are.</string>
-    <string name="join_stores">Our server at home in Germany then keeps your name, your devices, what you save, and the lists you share with the people you live with. For your wishes it also keeps the rough area you live in, never your address. Whether your crew sees where you are is asked next, and it is up to you.</string>
+    <string name="join_stores">Our server at home in Germany then keeps your name, your devices, what you save, and the lists you share with the people you live with. For your wishes it also keeps the rough area you live in, never your address. Whether the other Vancouverites see where you are is asked next, and it is up to you.</string>
     <string name="join_go">Join</string>
     <string name="join_failed">This invitation does not work. It may have been used already, or be too old. Ask for a new one.</string>
     <string name="join_already">This phone has joined already.</string>
-    <string name="join_back">To your crew</string>
+    <string name="join_back">To the other Vancouverites</string>
 
     <string name="no_offline">Our server cannot be reached right now. Please try again later.</string>
     <string name="no_signed_out">This phone was signed out. Everything you saved is still here.</string>
@@ -73,7 +73,7 @@
     <string name="alien_title">The tech alien</string>
     <string name="alien_body">Something missing? Write down what this app should be able to do. A tech alien will get ready to create any feature you desire.</string>
     <string name="alien_row">Something missing? Ask for it.</string>
-    <string name="alien_needs_account">The tech alien only listens to the crew. You need an invitation for this.</string>
+    <string name="alien_needs_account">The tech alien only listens to Vancouverites and other aliens we know. You need an invitation for this.</string>
     <string name="alien_hint">What should the app be able to do?</string>
     <string name="alien_send">Send it off</string>
     <string name="alien_sent">Sent. You will see here what becomes of it.</string>

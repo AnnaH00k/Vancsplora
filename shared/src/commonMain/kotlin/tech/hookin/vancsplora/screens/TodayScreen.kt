@@ -11,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,7 +60,7 @@ fun TodayScreen(
     val state = rememberDay(saved, live, atlas, now, weather, events)
     val day = state.day
     val adventure = day?.suggestions?.adventure
-    val plans = day?.suggestions?.plans.orEmpty()
+    val plans = day?.suggestions?.plans.orEmpty().sortedBy { PLAN_ORDER.indexOf(it.theme) }
     val night = day?.suggestions?.overnight == true
     val sources = remember(catalogue, events) { DaySources(catalogue, events ?: bundled.orEmpty()) }
     val trip = adventure?.stops?.firstOrNull { it.kind == Stop.Kind.Trip }?.let { sources.trips[it.id] }
@@ -69,73 +70,74 @@ fun TodayScreen(
         CheckOffPlan(plan, now.date, origin, askDate = false, onDone = { state.settle(plan, it); checking = null }, onDismiss = { checking = null })
     }
 
+    val begun = adventure != null && adventure.id in day.begun
+    // Another adventure starts out short again.
+    var open by rememberSaveable(adventure?.key) { mutableStateOf(false) }
     val words: @Composable (Modifier) -> Unit = { m ->
-        when {
-            adventure != null -> AdventureWords(
-                adventure, night, sources, saved, adventure.id in day.begun, onTrip,
-                onBegin = { state.begin(adventure.id) }, onStop = { state.stop(adventure.id) }, onDone = { checking = adventure }, onRoll = state::roll, m,
-            )
-            else -> Text(
-                stringResource(if (day == null) Res.string.day_thinking else Res.string.day_nothing), m,
-                style = MaterialTheme.typography.titleMedium, color = Cozy.colors.inkSoft,
-            )
-        }
+        if (adventure != null) AdventureWords(adventure, night, begun, open, { open = !open }, onBegin = { state.begin(adventure.id) }, onDone = { checking = adventure }, m)
+        else Text(
+            stringResource(if (day == null) Res.string.day_thinking else Res.string.day_nothing), m,
+            style = MaterialTheme.typography.titleMedium, color = Cozy.colors.inkSoft,
+        )
     }
     val nearHome: @Composable () -> Unit = { NearHome(near, saved.home, now, onPlaces, onHome) }
     val card: @Composable (DayPlan, Modifier) -> Unit = { plan, m ->
         PlanCard(plan, sources, saved, plan.id in day!!.begun, onBegin = { state.begin(plan.id) }, onStop = { state.stop(plan.id) }, onDone = { checking = plan }, m)
     }
 
-    Page {
-        item("header") { Header(now, weather?.value) }
-        day?.waiting.orEmpty().forEach { plan ->
-            block(top = 4, key = "waiting ${plan.start} ${plan.id}") {
-                HowWasIt(plan, onDone = { checking = plan }, onNot = { state.settle(plan, null) })
-                Spacer(Modifier.height(14.dp))
-            }
-        }
-        if (wide) {
-            block(top = 4, key = "hero") {
+    BoxWithConstraints {
+        // The adventure leaves room for what comes after it, so the page shows at a glance that there is more.
+        val most = maxHeight * ADVENTURE_SHARE
+        Page {
+            item("header") { Header(now, weather?.value) }
+            block(top = 2, key = "roll") { RollButton(state::roll, if (wide) Modifier else Modifier.fillMaxWidth()) }
+            if (wide) block(top = 18, key = "hero") {
                 Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
-                    AdventureMap(adventure, trip, saved.home, Modifier.weight(1.2f).height(440.dp).clip(MaterialTheme.shapes.small))
+                    AdventureMap(adventure, trip, saved.home, Modifier.weight(1.2f).height(most.coerceIn(220.dp, 440.dp)).clip(MaterialTheme.shapes.small))
                     words(Modifier.weight(1f).padding(top = 4.dp))
                 }
+            } else item("map") {
+                Spacer(Modifier.height(14.dp))
+                ShortAdventure(most, { AdventureMap(adventure, trip, saved.home, Modifier) }) { words(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 14.dp)) }
             }
-        } else {
-            item("map") { AdventureMap(adventure, trip, saved.home, Modifier.fillMaxWidth().height(300.dp)) }
-            block(top = 20, key = "trip") { words(Modifier) }
-        }
-        if (plans.isNotEmpty()) block(top = 44, key = "plans") {
-            Text(
-                stringResource(if (night) Res.string.day_plans_night else Res.string.day_plans),
-                Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium,
-            )
-            if (weather?.value?.hours.isNullOrEmpty()) {
-                Spacer(Modifier.height(4.dp))
-                Text(stringResource(Res.string.day_no_forecast), style = MaterialTheme.typography.bodyMedium, color = Cozy.colors.inkSoft)
+            if (open && adventure != null) block(top = 16, key = "details") {
+                AdventureDetails(adventure, sources, saved, begun, onTrip, onStop = { state.stop(adventure.id) })
             }
-            Spacer(Modifier.height(10.dp))
-        }
-        if (wide) block(key = "cards") {
-            Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) { plans.forEach { card(it, Modifier.weight(1f)) } }
-        } else plans.forEachIndexed { i, plan -> block(top = if (i == 0) 0 else 30, key = plan.id) { card(plan, Modifier.fillMaxWidth()) } }
-        if (wide) {
-            block(top = 48, key = "more") {
+            day?.waiting.orEmpty().forEach { plan ->
+                block(top = 24, key = "waiting ${plan.start} ${plan.id}") { HowWasIt(plan, onDone = { checking = plan }, onNot = { state.settle(plan, null) }) }
+            }
+            if (wide) block(top = 44, key = "more") {
                 Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
-                    Column(Modifier.weight(1f)) { nearHome() }
                     // Half a page is too narrow for the events page's two-column rows.
                     CompositionLocalProvider(LocalWide provides false) { InSeason(season, onEvents, Modifier.weight(1.2f)) }
+                    Column(Modifier.weight(1f)) { nearHome() }
                 }
+            } else {
+                block(top = 34, key = "season") { InSeason(season, onEvents, Modifier.fillMaxWidth()) }
+                block(top = 34, key = "near") { nearHome() }
             }
+            if (plans.isNotEmpty()) block(top = 40, key = "plans") {
+                Text(
+                    stringResource(if (night) Res.string.day_plans_night else Res.string.day_plans),
+                    Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium,
+                )
+                if (weather?.value?.hours.isNullOrEmpty()) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(stringResource(Res.string.day_no_forecast), style = MaterialTheme.typography.bodyMedium, color = Cozy.colors.inkSoft)
+                }
+                Spacer(Modifier.height(10.dp))
+            }
+            if (wide) block(key = "cards") {
+                Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) { plans.forEach { card(it, Modifier.weight(1f)) } }
+            } else plans.forEachIndexed { i, plan -> block(top = if (i == 0) 0 else 30, key = plan.id) { card(plan, Modifier.fillMaxWidth()) } }
             block(top = 36, key = "watch") { WatchAtHome(onStreaming, Modifier.fillMaxWidth()) }
-        } else {
-            block(top = 40, key = "near") { nearHome() }
-            block(top = 34, key = "season") { InSeason(season, onEvents, Modifier.fillMaxWidth()) }
-            block(top = 30, key = "watch") { WatchAtHome(onStreaming, Modifier.fillMaxWidth()) }
+            weather?.let { block(top = 36, key = "weather") { Forecast(it) } }
         }
-        weather?.let { block(top = 36, key = "weather") { Forecast(it) } }
     }
 }
+
+/** How much of the view the adventure of the day takes at most. */
+private const val ADVENTURE_SHARE = 0.6f
 
 /** Date at the left and the weather now at the right, both in the timetable voice. */
 @Composable

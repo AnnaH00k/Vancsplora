@@ -9,6 +9,7 @@ import platform.UIKit.*
 import platform.UserNotifications.*
 import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
+import tech.hookin.vancsplora.model.InviteCode
 import tech.hookin.vancsplora.model.Platform
 
 /** What Kotlin can do by itself. What only Apple's app delegate hears comes in through [Arrivals]. */
@@ -16,6 +17,8 @@ internal object IosPhone : Phone {
     override val platform = Platform.Ios
     override val device: String get() = UIDevice.currentDevice.model
     override val compass get() = IosCompass
+    /** The build setting VANCSPLORA_FAMILY, handed on by Info.plist. */
+    override val family: String? get() = (NSBundle.mainBundle.objectForInfoDictionaryKey("VancsploraFamily") as? String)?.let(InviteCode::read)
 
     /** The build setting VANCSPLORA_ENTITLEMENTS, handed on by Info.plist. Without the entitlement Apple gives out no address. */
     override val canNotify: Boolean get() = (NSBundle.mainBundle.objectForInfoDictionaryKey("VancsploraPush") as? String).orEmpty().isNotBlank()

@@ -6,6 +6,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -13,12 +14,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -26,7 +31,10 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -150,41 +158,83 @@ internal fun AdventureMap(plan: DayPlan?, trip: Trip?, home: Home?, modifier: Mo
 
 private fun shortName(name: String) = if (name.length <= 24) name else name.take(23).substringBeforeLast(' ').trimEnd(',', ' ', '-') + "..."
 
-/** The adventure in words, beside or under its map. */
+/** Rolls new suggestions. The dice turns once, so it is clear that something happened even if the page looks alike. */
 @Composable
-internal fun AdventureWords(
-    plan: DayPlan, night: Boolean, sources: DaySources, saved: Saved, begun: Boolean,
-    onTrip: (String) -> Unit, onBegin: () -> Unit, onStop: () -> Unit, onDone: () -> Unit, onRoll: () -> Unit, modifier: Modifier,
-) = Column(modifier) {
+internal fun RollButton(onRoll: () -> Unit, modifier: Modifier = Modifier) {
+    val reduce = LocalReduceMotion.current
+    val scope = rememberCoroutineScope()
+    val turn = remember { Animatable(0f) }
+    Row(
+        modifier.heightIn(min = 52.dp).clip(MaterialTheme.shapes.small).background(Cozy.colors.leather)
+            .clickable(role = Role.Button) {
+                onRoll()
+                if (!reduce) scope.launch { turn.snapTo(0f); turn.animateTo(360f, tween(600)) }
+            }.padding(horizontal = 18.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(CozyIcons.Dice, null, Modifier.size(24.dp).graphicsLayer { rotationZ = turn.value }, tint = Cozy.colors.onLeather)
+        Text(stringResource(Res.string.day_roll), Modifier.weight(1f, fill = false), style = MaterialTheme.typography.labelLarge, color = Cozy.colors.onLeather)
+    }
+}
+
+/**
+ * The adventure in short: [map] with [words] under it, together no taller than [limit]. The words come first, and the
+ * map takes what they leave. Only very large text goes past the limit, because cut-off words would be worse.
+ */
+@Composable
+internal fun ShortAdventure(limit: Dp, map: @Composable () -> Unit, words: @Composable () -> Unit) = Layout({ map(); words() }) { (map, words), space ->
+    val text = words.measure(space.copy(minHeight = 0, maxHeight = Constraints.Infinity))
+    val room = (limit.roundToPx() - text.height).coerceIn(110.dp.roundToPx(), 300.dp.roundToPx())
+    val drawing = map.measure(Constraints.fixed(space.maxWidth, room))
+    layout(space.maxWidth, room + text.height) {
+        drawing.place(0, 0)
+        text.place(0, room)
+    }
+}
+
+/** What the adventure is, when, what it costs, and how to begin. Everything else waits behind [onOpen]. */
+@Composable
+internal fun AdventureWords(plan: DayPlan, night: Boolean, begun: Boolean, open: Boolean, onOpen: () -> Unit, onBegin: () -> Unit, onDone: () -> Unit, modifier: Modifier) = Column(modifier) {
     val first = plan.stops.first()
-    val trip = first.takeIf { it.kind == Stop.Kind.Trip }?.let { sources.trips[it.id] }
+    val trip = first.kind == Stop.Kind.Trip
     Eyebrow(stringResource(if (night) Res.string.day_adventure_night else Res.string.day_adventure))
-    Spacer(Modifier.height(6.dp))
+    Spacer(Modifier.height(4.dp))
+    Text(first.name, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    Spacer(Modifier.height(4.dp))
+    Text(
+        (if (trip) listOf(stringResource(Res.string.day_leave, clock(first.start)), stringResource(Res.string.day_back, clock(first.end)), priceText(plan))
+        else listOf(stringResource(Res.string.day_span, clock(plan.start), clock(plan.end)), priceText(plan))).joinToString(" · "),
+        style = Cozy.data, color = Cozy.colors.inkSoft,
+    )
+    Spacer(Modifier.height(10.dp))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+        PrimaryButton(stringResource(if (begun) Res.string.log_did_it else Res.string.day_begin), onClick = if (begun) onDone else onBegin)
+        Box(Modifier.width(IntrinsicSize.Max)) { TextAction(stringResource(if (open) Res.string.day_less else Res.string.day_more), if (open) CozyIcons.Clear else CozyIcons.Down, onOpen) }
+    }
+}
+
+/** The rest of the adventure, once asked for. */
+@Composable
+internal fun AdventureDetails(plan: DayPlan, sources: DaySources, saved: Saved, begun: Boolean, onTrip: (String) -> Unit, onStop: () -> Unit) = Column {
+    val trip = plan.stops.first().takeIf { it.kind == Stop.Kind.Trip }?.let { sources.trips[it.id] }
+    if (begun) Text(stringResource(Res.string.day_begun), Modifier.padding(bottom = 10.dp), style = MaterialTheme.typography.bodyMedium)
     if (trip != null) {
-        Text(trip.name, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
-        Spacer(Modifier.height(8.dp))
         Text(trip.summary, style = MaterialTheme.typography.bodyLarge, color = Cozy.colors.inkSoft)
         Spacer(Modifier.height(8.dp))
         Text(trip.travelSummary, style = MaterialTheme.typography.bodyMedium)
-        Spacer(Modifier.height(6.dp))
-        Text(
-            listOf(stringResource(Res.string.day_leave, clock(first.start)), stringResource(Res.string.day_back, clock(first.end)), priceText(plan)).joinToString(" · "),
-            style = Cozy.data, color = Cozy.colors.inkSoft,
-        )
         TextAction(stringResource(Res.string.today_trip_open)) { onTrip(trip.id) }
     } else {
-        Text(first.name, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
-        Spacer(Modifier.height(4.dp))
-        Text(priceText(plan), style = Cozy.data, color = Cozy.colors.inkSoft)
-        Spacer(Modifier.height(6.dp))
         plan.stops.forEachIndexed { i, stop -> StopRow(stop, sources, saved, open = i == 0) }
+        KeepPlan(plan, saved)
     }
-    Spacer(Modifier.height(12.dp))
-    BeginOrStop(begun, onBegin, onStop, onDone)
-    if (trip == null) KeepPlan(plan, saved)
-    // Rolling leaves whatever has begun alone, so it is offered either way.
-    TextAction(stringResource(Res.string.day_roll), CozyIcons.Dice, onRoll)
+    if (begun) TextAction(stringResource(Res.string.day_stop), CozyIcons.Clear, onStop)
 }
+
+/** The order of the day's plans on the page: indoors first, whatever the dice said. */
+internal val PLAN_ORDER = listOf(
+    PlanTheme.Cosy, PlanTheme.Culture, PlanTheme.Food, PlanTheme.Outdoors, PlanTheme.NightOut, PlanTheme.Trip, PlanTheme.Overnight, PlanTheme.Sunrise,
+)
 
 /** One of the day's plans: what it is about, when, what it costs, and its stops in order. */
 @Composable
@@ -197,23 +247,18 @@ internal fun PlanCard(plan: DayPlan, sources: DaySources, saved: Saved, begun: B
     )
     plan.stops.forEach { StopRow(it, sources, saved) }
     Spacer(Modifier.height(10.dp))
-    BeginOrStop(begun, onBegin, onStop, onDone, quiet = true)
+    BeginOrStop(begun, onBegin, onStop, onDone)
     KeepPlan(plan, saved)
 }
 
 @Composable
-private fun BeginOrStop(begun: Boolean, onBegin: () -> Unit, onStop: () -> Unit, onDone: () -> Unit, quiet: Boolean = false) {
-    val label = stringResource(Res.string.day_begin)
-    when {
-        begun -> {
-            Text(stringResource(Res.string.day_begun), style = MaterialTheme.typography.bodyMedium)
-            Spacer(Modifier.height(8.dp))
-            if (quiet) SecondaryButton(stringResource(Res.string.log_did_it), onClick = onDone) else PrimaryButton(stringResource(Res.string.log_did_it), onClick = onDone)
-            TextAction(stringResource(Res.string.day_stop), CozyIcons.Clear, onStop)
-        }
-        quiet -> SecondaryButton(label, onClick = onBegin)
-        else -> PrimaryButton(label, onClick = onBegin)
-    }
+private fun BeginOrStop(begun: Boolean, onBegin: () -> Unit, onStop: () -> Unit, onDone: () -> Unit) {
+    if (begun) {
+        Text(stringResource(Res.string.day_begun), style = MaterialTheme.typography.bodyMedium)
+        Spacer(Modifier.height(8.dp))
+        SecondaryButton(stringResource(Res.string.log_did_it), onClick = onDone)
+        TextAction(stringResource(Res.string.day_stop), CozyIcons.Clear, onStop)
+    } else SecondaryButton(stringResource(Res.string.day_begin), onClick = onBegin)
 }
 
 /** Puts a plan with its stops into the profile, or takes it out. */

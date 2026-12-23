@@ -28,6 +28,9 @@ android {
         mapOf("PROJECT" to "projectId", "APP" to "appId", "KEY" to "apiKey", "SENDER" to "senderId").forEach { (field, name) ->
             buildConfigField("String", "FCM_$field", "\"${firebase(name).filter { it.isLetterOrDigit() || it in "-_:." }}\"")
         }
+        // For the family's own build only, see deploy/README.md. Empty everywhere else.
+        val family = providers.gradleProperty("vancsplora.family").orNull ?: local.getProperty("vancsplora.family").orEmpty()
+        buildConfigField("String", "FAMILY", "\"${family.filter { it.isLetterOrDigit() || it == '-' }}\"")
     }
     buildFeatures { buildConfig = true }
 

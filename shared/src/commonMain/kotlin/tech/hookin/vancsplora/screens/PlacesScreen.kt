@@ -1,12 +1,5 @@
 package tech.hookin.vancsplora.screens
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.TimeInput
-import androidx.compose.material3.rememberTimePickerState
-import kotlinx.datetime.LocalDate
-import kotlin.uuid.ExperimentalUuidApi
-import kotlin.uuid.Uuid
-import tech.hookin.vancsplora.ui.map.GeoBounds
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -20,12 +13,17 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TimeInput
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -42,10 +40,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.plus
@@ -54,19 +57,26 @@ import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 import tech.hookin.vancsplora.VancouverTime
 import tech.hookin.vancsplora.data.*
+import tech.hookin.vancsplora.data.Town
 import tech.hookin.vancsplora.model.*
 import tech.hookin.vancsplora.resources.*
 import tech.hookin.vancsplora.theme.Cozy
 import tech.hookin.vancsplora.ui.*
+import tech.hookin.vancsplora.ui.map.GeoBounds
 
-val PlaceKind.label: StringResource
+val MapKind.label: StringResource
     get() = when (this) {
-        PlaceKind.Pool -> Res.string.kind_pool
-        PlaceKind.Rink -> Res.string.kind_rink
-        PlaceKind.Shop -> Res.string.kind_shop
-        PlaceKind.Food -> Res.string.kind_food
-        PlaceKind.Library -> Res.string.kind_library
-        PlaceKind.Community -> Res.string.kind_community
+        MapKind.Groceries -> Res.string.map_groceries
+        MapKind.Restaurants -> Res.string.map_restaurants
+        MapKind.Cafes -> Res.string.map_cafes
+        MapKind.Takeaway -> Res.string.map_takeaway
+        MapKind.Bars -> Res.string.map_bars
+        MapKind.Pharmacies -> Res.string.map_pharmacies
+        MapKind.Shops -> Res.string.map_shops
+        MapKind.Pools -> Res.string.kind_pool
+        MapKind.Rinks -> Res.string.kind_rink
+        MapKind.Libraries -> Res.string.kind_library
+        MapKind.Community -> Res.string.kind_community
     }
 
 private const val TYPING_PAUSE = 350L
@@ -74,10 +84,10 @@ private const val OSM_CREDIT = "https://www.openstreetmap.org/copyright"
 
 private enum class Progress { Idle, Loading, Away }
 
-/** Live results for one combination of words, kind and start point. A new combination gets a new one, so answers never mix. */
+/** Live results for one combination of words and start point. A new combination gets a new one, so answers never mix. */
 @Stable
-private class LiveSearch(val text: String, val kind: PlaceKind?, val near: GeoPoint) {
-    val wanted = wantsLive(text, kind)
+private class LiveSearch(val text: String, val near: GeoPoint) {
+    val wanted = wantsLive(text)
     var items by mutableStateOf(emptyList<Place>()); private set
     var progress by mutableStateOf(if (wanted) Progress.Loading else Progress.Idle); private set
     /** Goes up when the reader asks for more or tries again. */
@@ -89,7 +99,7 @@ private class LiveSearch(val text: String, val kind: PlaceKind?, val near: GeoPo
 
     suspend fun load(live: Live) {
         if (!wanted) return
-        val page = live.places(text, kind, city = null, offset = items.size, near = near)
+        val page = live.places(text, kind = null, city = null, offset = items.size, near = near)
         if (page == null) {
             progress = Progress.Away
         } else {
@@ -101,9 +111,6 @@ private class LiveSearch(val text: String, val kind: PlaceKind?, val near: GeoPo
     }
 }
 
-/** One line of the list: the place, how far it is from the start point, and whether it is open. */
-private class Result(val place: Place, val km: Double?, val status: PlaceStatus?)
-
 /**
  * Places around the reader's home (or downtown), nearest first, on a street map and in a timetable-like list.
  * [onChangeHome] opens wherever home is set.
@@ -111,7 +118,6 @@ private class Result(val place: Place, val km: Double?, val status: PlaceStatus?
 @Composable
 fun PlacesScreen(live: Live, saved: Saved, onChangeHome: () -> Unit, onCrew: () -> Unit) {
     val query = rememberTextFieldState()
-    var kind by rememberSaveable { mutableStateOf<PlaceKind?>(null) }
     var openOnly by rememberSaveable { mutableStateOf(false) }
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     // Null is the whole map. Otherwise only what is on one of the reader's lists.
@@ -121,7 +127,7 @@ fun PlacesScreen(live: Live, saved: Saved, onChangeHome: () -> Unit, onCrew: () 
     val mine = saved.lists.firstOrNull { it.id == listId }
     val text = query.text.trim().toString()
     val origin = saved.origin
-    val bundled = Bundled.places.current()
+    val town = Town.current()
     val now by produceState(VancouverTime.now()) {
         while (true) { delay(60_000); value = VancouverTime.now() }
     }
@@ -130,7 +136,7 @@ fun PlacesScreen(live: Live, saved: Saved, onChangeHome: () -> Unit, onCrew: () 
     val ahead = chosen?.let(LocalDateTime::parse)?.takeIf { it > now }
     val moment = ahead ?: now
 
-    val search = remember(text, kind, origin) { LiveSearch(text, kind, origin) }
+    val search = remember(text, origin) { LiveSearch(text, origin) }
     LaunchedEffect(search, search.step, mine == null) {
         // A list is on the device already.
         if (mine != null) return@LaunchedEffect
@@ -139,16 +145,22 @@ fun PlacesScreen(live: Live, saved: Saved, onChangeHome: () -> Unit, onCrew: () 
     }
 
     // Kept places learn new opening hours whenever the map shows them.
-    LaunchedEffect(bundled, search.items) { saved.keepLists(saved.lists.updated(bundled.orEmpty() + search.items)) }
+    LaunchedEffect(search.items) { saved.keepLists(saved.lists.updated(Bundled.places.load() + search.items)) }
 
-    val found = remember(bundled, search, search.items, mine) {
-        val own = (mine?.places ?: bundled.orEmpty()).filter { (kind == null || it.kind == kind) && it.matches(text) }
-        nearestFirst(if (mine != null) own else mergePlaces(own, search.items), origin).map { (place, km) -> Triple(place, km, place.openingHours?.let(OpeningHours::parse)) }
+    // Looking through the whole town takes a moment, so what was found before stays until the next answer is there.
+    var rows by remember(text, listId, origin) { mutableStateOf(ROWS) }
+    val found by produceState<Findings?>(null, town, search.items, text, mine, saved.onMap, openOnly, moment, origin, rows) {
+        val all = if (mine != null) mine.places.map(::Listing) else town ?: return@produceState
+        value = withContext(Dispatchers.Default) { lookAround(if (mine != null) all else all.freshened(search.items), text, saved.onMap.takeIf { mine == null }, openOnly, moment, origin, rows) }
     }
-    val shown = found.map { (place, km, hours) -> Result(place, km, statusAt(hours, moment)) }
-        // On a list, a place with unknown hours is not dropped in silence: it stands at the end and says so.
-        .filter { !openOnly || it.status?.open == true || (mine != null && it.status == null) }.sortedBy { openOnly && it.status == null }
-    val pins = remember(shown.map { it.place.id }) { shown.mapNotNull { r -> r.place.point?.let { Pin(r.place.id, r.place.kind, it) } } }
+    val pins = found?.pins.orEmpty()
+    // Whatever someone picks on the map has its line in the list, also when it is not among the nearest.
+    val shown = remember(found, selected, town) {
+        val rows = found?.rows.orEmpty()
+        if (selected == null || rows.any { it.place.id == selected } || pins.none { it.id == selected }) rows
+        else (mine?.places?.find { it.id == selected } ?: search.items.find { it.id == selected } ?: town?.find { it.place.id == selected }?.place)
+            ?.let { place -> listOf(Result(place, place.point?.let { Geo.km(origin, it) }, statusAt(Listing(place).hours, moment))) + rows } ?: rows
+    }
 
     val reduce = LocalReduceMotion.current
     val scope = rememberCoroutineScope()
@@ -197,8 +209,9 @@ fun PlacesScreen(live: Live, saved: Saved, onChangeHome: () -> Unit, onCrew: () 
                 description = description,
                 onPick = { id ->
                     selected = id
-                    val index = shown.indexOfFirst { it.place.id == id }
-                    if (index >= 0) scope.launch { if (reduce) list.scrollToItem(index + 1) else list.animateScrollToItem(index + 1) }
+                    // One that is not in the list goes to the top of it.
+                    val index = found?.rows.orEmpty().indexOfFirst { it.place.id == id }.coerceAtLeast(0) + 1
+                    scope.launch { withFrameNanos { }; if (reduce) list.scrollToItem(index) else list.animateScrollToItem(index) }
                 },
                 modifier = Modifier.matchParentSize(),
                 view = view,
@@ -212,10 +225,10 @@ fun PlacesScreen(live: Live, saved: Saved, onChangeHome: () -> Unit, onCrew: () 
     }
     val results: @Composable (Modifier) -> Unit = { modifier ->
         Results(
-            modifier, list, search, bundled != null, shown, found.isNotEmpty(), text, kind, openOnly, from, selected, moment, saved, mine, ahead != null,
-            onKind = { kind = it }, onOpenOnly = { openOnly = !openOnly }, onChangeHome = onChangeHome, onList = ::showList,
+            modifier, list, search, found, { rows += ROWS }, shown, text, openOnly, from, selected, moment, saved, mine, ahead != null,
+            onOpenOnly = { openOnly = !openOnly }, onChangeHome = onChangeHome, onList = ::showList,
             onMoment = { chosen = it?.toString(); openOnly = it != null || openOnly },
-            onClear = { query.clearText(); kind = null; openOnly = false },
+            onClear = { query.clearText(); openOnly = false; if (saved.onMap.isEmpty()) saved.showOnMap(MapKind.FIRST) },
             onRow = { r ->
                 selected = if (selected == r.place.id) null else r.place.id
                 if (selected != null) r.place.point?.let(::showOnMap)
@@ -241,11 +254,10 @@ private fun Results(
     modifier: Modifier,
     list: LazyListState,
     search: LiveSearch,
-    ready: Boolean,
+    found: Findings?,
+    onMore: () -> Unit,
     shown: List<Result>,
-    anyFound: Boolean,
     text: String,
-    kind: PlaceKind?,
     openOnly: Boolean,
     from: String,
     selected: String?,
@@ -253,7 +265,6 @@ private fun Results(
     saved: Saved,
     mine: PlaceList?,
     later: Boolean,
-    onKind: (PlaceKind?) -> Unit,
     onOpenOnly: () -> Unit,
     onChangeHome: () -> Unit,
     onClear: () -> Unit,
@@ -286,12 +297,14 @@ private fun Results(
                     TextAction(stringResource(Res.string.places_change), onClick = onChangeHome)
                 }
                 ListTabs(saved, mine, onList)
-                KindTabs(kind, openOnly, now.takeIf { later }, onKind, onOpenOnly, onMoment)
+                KindTabs(saved.takeIf { mine == null }, openOnly, now.takeIf { later }, onOpenOnly, onMoment)
                 // Always there, so the list does not jump when the message changes.
                 val message = when {
-                    mine != null -> null
-                    search.progress == Progress.Loading && search.items.isEmpty() -> Res.string.places_loading
-                    search.progress == Progress.Away && search.items.isEmpty() -> Res.string.places_away
+                    found == null -> Res.string.places_loading
+                    // The app knows nearly everything by itself, so this matters only when it found nothing.
+                    mine != null || shown.isNotEmpty() -> null
+                    search.progress == Progress.Loading -> Res.string.places_loading
+                    search.progress == Progress.Away -> Res.string.places_away
                     else -> null
                 }
                 if (message != null) Text(
@@ -300,15 +313,15 @@ private fun Results(
                     style = MaterialTheme.typography.bodyMedium,
                     color = c.inkSoft,
                 )
-                if (mine == null && search.progress == Progress.Away && search.items.isEmpty()) TextAction(stringResource(Res.string.places_retry), onClick = search::next)
+                if (message == Res.string.places_away) TextAction(stringResource(Res.string.places_retry), onClick = search::next)
             }
         }
-        if (ready && shown.isEmpty() && (mine != null || search.progress == Progress.Idle)) item("empty") {
+        if (found != null && shown.isEmpty() && (mine != null || search.progress != Progress.Loading)) item("empty") {
             Column(column.padding(top = 14.dp)) {
                 Text(
                     when {
                         mine != null && mine.places.isEmpty() -> stringResource(Res.string.lists_empty)
-                        openOnly && anyFound -> stringResource(Res.string.places_empty_open)
+                        openOnly && found.any -> stringResource(Res.string.places_empty_open)
                         text.isEmpty() -> stringResource(Res.string.places_empty_filters)
                         else -> stringResource(Res.string.places_empty, text)
                     },
@@ -333,7 +346,10 @@ private fun Results(
         item("end") {
             Column(column.padding(top = 12.dp)) {
                 if (mine != null && mine.id != PlaceList.FAVOURITES) DeleteList(mine) { saved.keepLists(saved.lists.removed(mine.id)); onList(null) }
-                if (mine == null && search.items.isNotEmpty()) when (search.progress) {
+                if (found?.more == true) {
+                    EndNote(stringResource(Res.string.places_nearest, shown.size))
+                    TextAction(stringResource(Res.string.places_more), onClick = onMore)
+                } else if (mine == null && search.items.isNotEmpty()) when (search.progress) {
                     Progress.Loading -> EndNote(stringResource(Res.string.places_loading))
                     Progress.Away -> {
                         EndNote(stringResource(Res.string.places_more_away))
@@ -341,7 +357,6 @@ private fun Results(
                     }
                     Progress.Idle -> if (search.hasMore) TextAction(stringResource(Res.string.places_more), onClick = search::next)
                 }
-                if (mine == null && !search.wanted && shown.isNotEmpty()) EndNote(stringResource(Res.string.places_hint))
                 if (shown.any { it.place.source.contains("OpenStreetMap", ignoreCase = true) }) LinkAction(stringResource(Res.string.osm_credit), OSM_CREDIT)
             }
         }
@@ -443,43 +458,41 @@ private fun MomentDialog(before: LocalDateTime?, onMoment: (LocalDateTime?) -> U
     }
 }
 
-/** Underlined text tabs, each with the shape its pins have on the map, after "Open now". Scrolls sideways on phones. */
+/** When, and what the map shows. [saved] is null on one of the reader's own lists, which always shows everything on it. */
 @Composable
-private fun KindTabs(
-    kind: PlaceKind?, openOnly: Boolean, later: LocalDateTime?, onKind: (PlaceKind?) -> Unit, onOpenOnly: () -> Unit, onMoment: (LocalDateTime?) -> Unit,
-) {
+private fun KindTabs(saved: Saved?, openOnly: Boolean, later: LocalDateTime?, onOpenOnly: () -> Unit, onMoment: (LocalDateTime?) -> Unit) {
     val c = Cozy.colors
     var asking by remember { mutableStateOf(false) }
     if (asking) MomentDialog(later, onMoment = { onMoment(it); asking = false }, onDismiss = { asking = false })
     Column(Modifier.padding(top = 4.dp)) {
-        Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(18.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
             Chip(if (later == null) stringResource(Res.string.places_open_now) else stringResource(Res.string.places_open_at, weekday(later.date), later.time.hhmm()), openOnly, onClick = onOpenOnly)
             Chip(stringResource(Res.string.places_other_time), later != null) { asking = true }
-            Box(Modifier.width(1.dp).height(20.dp).background(c.line))
+        }
+        if (saved != null) {
             val group = stringResource(Res.string.places_kinds)
-            Row(Modifier.selectableGroup().semantics { contentDescription = group }, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                KindTab(stringResource(Res.string.kind_all), kind == null, null) { onKind(null) }
-                PlaceKind.entries.forEach { k -> KindTab(stringResource(k.label), k == kind, k) { onKind(k) } }
+            val all = saved.onMap.size == MapKind.entries.size
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).semantics { contentDescription = group },
+                horizontalArrangement = Arrangement.spacedBy(18.dp),
+            ) {
+                KindTab(stringResource(Res.string.kind_all), all, null) { saved.showOnMap(if (all) emptySet() else MapKind.entries.toSet()) }
+                MapKind.entries.forEach { k -> KindTab(stringResource(k.label), k in saved.onMap, k) { saved.showOnMap(if (k in saved.onMap) saved.onMap - k else saved.onMap + k) } }
             }
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(c.line))
     }
 }
 
-/** Like [Chip], with the pin's shape before the words so the map needs no legend. */
 @Composable
-private fun KindTab(label: String, selected: Boolean, kind: PlaceKind?, onClick: () -> Unit) {
+private fun KindTab(label: String, selected: Boolean, kind: MapKind?, onClick: () -> Unit) {
     val c = Cozy.colors
     Column(
-        Modifier.selectable(selected, role = Role.RadioButton, onClick = onClick).heightIn(min = 48.dp).width(IntrinsicSize.Max),
+        Modifier.toggleable(selected, role = Role.Checkbox, onValueChange = { onClick() }).heightIn(min = 48.dp).width(IntrinsicSize.Max),
         verticalArrangement = Arrangement.Bottom,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            kind?.let { KindGlyph(it) }
+            kind?.let { KindGlyph(it, faint = !selected) }
             Text(
                 label,
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal),

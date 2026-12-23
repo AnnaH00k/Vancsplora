@@ -53,11 +53,76 @@ class PlaceLogicTest {
 
     @Test
     fun theServerIsOnlyAskedWhenItHelps() {
-        assertFalse(wantsLive("", null))
-        assertFalse(wantsLive("b", null))
-        assertTrue(wantsLive("bi", null))
-        assertTrue(wantsLive("", PlaceKind.Shop))
-        assertFalse(wantsLive("", PlaceKind.Rink))
+        assertFalse(wantsLive(""))
+        assertFalse(wantsLive("b"))
+        assertTrue(wantsLive("bi"))
+    }
+
+    private fun spot(id: String, kind: PlaceKind, category: String?, km: Double = 1.0, hours: String? = null, source: String = "OpenStreetMap") =
+        Place(id, id, kind, category, city = "Vancouver", lat = Geo.DOWNTOWN.lat + km / 111.2, lon = Geo.DOWNTOWN.lon, openingHours = hours, source = source)
+    private val monday = LocalDateTime.parse("2027-01-11T10:00")
+    private fun look(places: List<Place>, typed: String = "", kinds: Set<MapKind>? = MapKind.FIRST, openOnly: Boolean = false) =
+        lookAround(places.map(::Listing), typed, kinds, openOnly, monday, Geo.DOWNTOWN)
+
+    @Test
+    fun placesAreSortedIntoWhatSomeoneLooksFor() {
+        assertEquals(MapKind.Groceries, MapKind.of(spot("a", PlaceKind.Shop, "Supermarket")))
+        assertEquals(MapKind.Shops, MapKind.of(spot("a", PlaceKind.Shop, "Tire shop")))
+        assertEquals(MapKind.Shops, MapKind.of(spot("a", PlaceKind.Shop, null)))
+        assertEquals(MapKind.Restaurants, MapKind.of(spot("a", PlaceKind.Food, "Restaurant: sushi")))
+        assertEquals(MapKind.Restaurants, MapKind.of(spot("a", PlaceKind.Food, null)))
+        assertEquals(MapKind.Takeaway, MapKind.of(spot("a", PlaceKind.Food, "Chinese takeaway")))
+        assertEquals(MapKind.Cafes, MapKind.of(spot("a", PlaceKind.Shop, "Bakery")))
+        assertEquals(MapKind.Rinks, MapKind.of(spot("a", PlaceKind.Rink, "Ice rink")))
+    }
+
+    @Test
+    fun theMapShowsWhatIsChosenAndSearchFindsTheRestToo() {
+        val all = listOf(spot("Far Foods", PlaceKind.Shop, "Supermarket", 3.0), spot("Tyres", PlaceKind.Shop, "Tire shop"), spot("Sushi", PlaceKind.Food, "Japanese restaurant", 2.0))
+        assertEquals(listOf("Sushi", "Far Foods"), look(all).rows.map { it.place.id })
+        assertEquals(listOf("Tyres"), look(all, kinds = setOf(MapKind.Shops)).rows.map { it.place.id })
+        assertEquals(listOf("Tyres"), look(all, "tyr").rows.map { it.place.id })
+        assertEquals(listOf("Sushi"), look(all, "vancouver jap").rows.map { it.place.id })
+        assertFalse(look(all, kinds = emptySet()).any)
+        // On one's own list, everything counts.
+        assertEquals(3, look(all, kinds = null).rows.size)
+    }
+
+    @Test
+    fun openOnlyKeepsUnknownHoursOnOnesOwnList() {
+        val all = listOf(spot("unknown", PlaceKind.Food, null, 0.5), spot("shut", PlaceKind.Food, null, 0.7, "Tu 09:00-10:00"), spot("open", PlaceKind.Food, null, 2.0, "Mo-Fr 09:00-18:00"))
+        assertEquals(listOf("open"), look(all, openOnly = true).rows.map { it.place.id })
+        assertTrue(look(all.take(2), openOnly = true).let { it.rows.isEmpty() && it.any })
+        assertEquals(listOf("open", "unknown"), look(all, kinds = null, openOnly = true).rows.map { it.place.id })
+    }
+
+    @Test
+    fun longResultsAreCutInTheListAndNotOnTheMap() {
+        val many = look((1..500).map { spot("p$it", PlaceKind.Food, null, it / 10.0) })
+        assertEquals(ROWS to 500, many.rows.size to many.pins.size)
+        assertTrue(many.more)
+        val few = thinned(many.pins, 1.0)
+        assertTrue(few.size in 25..50, "${few.size}")
+        assertEquals("p1", few.first().id)
+        few.forEachIndexed { i, a -> few.drop(i + 1).forEach { b -> assertTrue(Geo.km(a.point, b.point) >= 1.0) } }
+        assertEquals(many.pins, thinned(many.pins, 0.0))
+    }
+
+    @Test
+    fun aFreshAnswerReplacesWhatCameWithTheApp() {
+        val own = spot("Kits Pool", PlaceKind.Pool, null, source = "City")
+        val old = spot("Cafe", PlaceKind.Food, "Café", 2.0)
+        val town = listOf(own, old).map(::Listing)
+        val fresh = listOf(old.copy(openingHours = "24/7"), spot("New", PlaceKind.Food, "Café", 3.0), spot("Kitsilano Outdoor Pool", PlaceKind.Pool, null, 1.05))
+        val now = town.freshened(fresh).map { it.place }
+        assertEquals(listOf("Kits Pool", "Cafe", "New"), now.map { it.id })
+        assertEquals("24/7", now[1].openingHours)
+    }
+
+    @Test
+    fun branchesOfOneShopAllStay() {
+        val chain = listOf("1", "2").map { spot(it, PlaceKind.Food, "Café", it.toDouble()).copy(name = "Beans") }
+        assertEquals(2, mergePlaces(listOf(spot("Kits Pool", PlaceKind.Pool, null, source = "City")), chain).size - 1)
     }
 
     @Test

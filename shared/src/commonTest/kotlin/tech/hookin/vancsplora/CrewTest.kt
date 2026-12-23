@@ -27,6 +27,40 @@ class CrewTest {
     }
 
     @Test
+    fun aPreparedAccountIsTakenOnceAndBringsTheHome() = runTest {
+        assertIs<Reply.Refused>(phone().crew.family(CODE))
+        val (ada, ben) = Member("a", "Ada", MemberKind.Alien) to Member("b", "Ben", MemberKind.Vancouverite)
+        server.expected = listOf(ada, ben)
+        val phone = phone()
+        assertEquals(listOf(ada, ben), assertIs<Reply.Yes<List<Member>>>(phone.crew.family(CODE)).value)
+        assertFalse(phone.crew.joined)
+        assertIs<Reply.Yes<Account>>(phone.crew.claim(CODE, ben, Platform.Ios, "iPhone") { phone.saved.chooseHome(it) })
+        assertEquals("Ben" to "1 Example Street", phone.crew.account?.me?.name to phone.saved.home?.label)
+        phone.restart()
+        assertTrue(phone.crew.joined)
+        // Too late for the second one, and nothing changes there.
+        val late = phone()
+        assertEquals(Reply.Refused("Taken."), late.crew.claim(CODE, ben, Platform.Ios, "iPhone") { late.saved.chooseHome(it) })
+        assertFalse(late.crew.joined)
+        assertNull(late.saved.home)
+        // The address is nowhere but in the settings of the phone it belongs to.
+        assertTrue(server.asked.none { "Example" in it.body })
+    }
+
+    @Test
+    fun aLostAnswerDoesNotLockAnyoneOut() = runTest {
+        val ben = Member("b", "Ben", MemberKind.Vancouverite)
+        server.expected = listOf(ben)
+        server.loseAnswer = true
+        val phone = phone()
+        assertEquals(Reply.Offline, phone.crew.claim(CODE, ben, Platform.Ios, "iPhone") { })
+        assertFalse(phone.crew.joined)
+        assertEquals(Reply.Refused("Taken."), phone().crew.claim(CODE, ben, Platform.Ios, "iPhone") { })
+        assertIs<Reply.Yes<Account>>(phone.crew.claim(CODE, ben, Platform.Ios, "iPhone") { })
+        assertTrue(phone.crew.joined)
+    }
+
+    @Test
     fun aWrongCodeSaysWhatTheServerSays() = runTest {
         val phone = phone()
         assertEquals(Reply.Refused("This code does not work."), phone.crew.join(CODE.reversed(), "Kim", Platform.Ios, "iPhone"))
