@@ -1,0 +1,158 @@
+package tech.hookin.vancsplora.model
+
+import kotlin.time.Instant
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
+
+/**
+ * What members can do on top of the public [Api]. Phones only: the server refuses these paths to web pages.
+ *
+ * Everything except [JOIN] needs `Authorization: Bearer <token>`. Bodies and answers are JSON. A 401 means that this
+ * device was signed out: the app forgets its token and keeps everything saved on the phone.
+ *
+ * - POST [JOIN] [JoinRequest] → [Session]. 404 when the code is wrong, used or too old, without saying which.
+ * - GET [ME] → [Account]; PUT [ME] [MyDetails] → [Account]; DELETE [ME] → 204, and everything about the member is gone
+ * - GET [EXPORT] → [Export]
+ * - POST [INVITES] [InviteRequest] → [Invite]. The owner only, otherwise 403.
+ * - DELETE [DEVICES]`/{id}` → 204. Signing out is deleting the current device.
+ * - PUT [PUSH] [PushTarget] → 204; DELETE [PUSH] → 204
+ * - POST [SYNC] [SyncRequest] → [SyncAnswer]
+ * - GET [REQUESTS] → List<[FeatureRequest]>, newest first: one's own, and for the owner everyone's
+ * - POST [REQUESTS] [NewFeatureRequest] → [FeatureRequest]
+ * - PUT [REQUESTS]`/{id}` [FeatureDecision] → [FeatureRequest]. The owner only.
+ */
+object MemberApi {
+    const val JOIN = "/v1/join"
+    const val ME = "/v1/me"
+    const val EXPORT = "/v1/me/export"
+    const val INVITES = "/v1/me/invites"
+    const val DEVICES = "/v1/me/devices"
+    const val PUSH = "/v1/me/push"
+    const val SYNC = "/v1/me/sync"
+    const val REQUESTS = "/v1/me/requests"
+
+    const val MAX_NAME = 40
+    const val MAX_REQUEST = 1_000
+
+    /** Of one [SyncRequest] or [SyncAnswer]. Whoever has more sends the rest in the next one. */
+    const val SYNC_ITEMS = 200
+    /** Characters of one [Kept.value] as JSON. */
+    const val MAX_VALUE = 32_000
+    /** Items one member may keep in all. */
+    const val MAX_KEPT = 5_000
+}
+
+/** Aliens are visitors from far away. */
+@Serializable enum class MemberKind { Vancouverite, Alien }
+@Serializable enum class Platform { Ios, Android }
+
+@Serializable data class Member(val id: String, val name: String, val kind: MemberKind)
+
+@Serializable data class JoinRequest(val code: String, val name: String, val platform: Platform, val device: String)
+/** [token] is shown this one time. The server keeps only its hash. */
+@Serializable data class Session(val token: String, val account: Account)
+
+@Serializable
+data class Account(
+    val me: Member,
+    /** The one who invites people and decides about feature requests. */
+    val owner: Boolean = false,
+    /** Who lives together, without [me]. */
+    val household: List<Member> = emptyList(),
+    /** Everyone else this member is connected to. */
+    val friends: List<Member> = emptyList(),
+    val devices: List<Device> = emptyList(),
+    val start: GeoPoint? = null,
+)
+
+@Serializable
+data class Device(val id: String, val name: String, val platform: Platform, val current: Boolean, /** To the day. */ val seen: Instant? = null)
+
+/**
+ * [start] is where saved searches count travel from: [Api.snap] of the home, never the home itself, and only sent while
+ * there is a saved search. The server snaps it again.
+ */
+@Serializable data class MyDetails(val name: String, val kind: MemberKind, val start: GeoPoint? = null)
+
+/** [household] is true for someone who lives with the owner. */
+@Serializable data class InviteRequest(val kind: MemberKind, val household: Boolean)
+@Serializable data class Invite(val code: String, val kind: MemberKind, val household: Boolean, val expires: Instant)
+
+/** Codes are read out and typed, so there are no letters that look like others. 20 of these are 100 bits. */
+object InviteCode {
+    const val LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+    const val LENGTH = 20
+
+    /** "abcd-efgh ..." as people type it, or the end of an invitation link. Null when it cannot be a code. */
+    fun read(text: String): String? = text.trim().substringAfterLast('#').substringAfterLast('/').uppercase()
+        .filter { it != '-' && !it.isWhitespace() }.takeIf { it.length == LENGTH && it.all(LETTERS::contains) }
+
+    /** In groups of four: ABCD-EFGH-... */
+    fun show(code: String): String = code.chunked(4).joinToString("-")
+}
+
+@Serializable data class PushTarget(val platform: Platform, val token: String)
+
+/** What a notification opens, in its `open` field. The text itself says as little as possible. */
+object PushOpen {
+    const val WISHES = "wishes"
+    const val REQUESTS = "requests"
+}
+
+@Serializable enum class RequestStatus { Received, Approved, Building, Ready, Declined }
+@Serializable data class NewFeatureRequest(val text: String)
+@Serializable data class FeatureDecision(val status: RequestStatus)
+@Serializable data class FeatureRequest(val id: String, val text: String, val status: RequestStatus, val by: Member, val at: Instant, val changed: Instant = at)
+
+/** Everything the server knows about a member, for "download my data". */
+@Serializable data class Export(val account: Account, val kept: List<Kept>, val requests: List<FeatureRequest>, val made: Instant)
+
+// ---- Keeping phones the same ----
+
+/** What is kept in step. The ids are those of the things themselves, or [Activity.name] for [KeptKind.Like]. */
+@Serializable enum class KeptKind { Trip, Idea, Plan, Like, Done, List, Wish }
+
+/**
+ * One saved thing. [value] is the [DayPlan], [Done], [PlaceList] or [Wish] as JSON, and `true` for what is only an id.
+ * Null means that it was removed: that has to travel too, or another phone would bring it back.
+ */
+@Serializable data class Kept(val kind: KeptKind, val id: String, val value: JsonElement? = null, val changed: Instant)
+
+/** [after] is [SyncAnswer.at] of the last answer, 0 the first time. */
+@Serializable data class SyncRequest(val after: Long = 0, val items: List<Kept> = emptyList())
+
+/** What changed since [SyncRequest.after], also through the request itself. Ask again from [at] while there is [more]. */
+@Serializable data class SyncAnswer(val at: Long, val items: List<Kept>, val more: Boolean = false)
+
+data class KeptKey(val kind: KeptKind, val id: String)
+val Kept.key get() = KeptKey(kind, id)
+
+object Sync {
+    /**
+     * Which of two versions stays, on every phone and on the server alike: the later one, and of two from the same
+     * moment always the same one, whichever arrives first.
+     */
+    fun later(a: Kept, b: Kept): Kept = when {
+        a.changed != b.changed -> if (a.changed > b.changed) a else b
+        a.value.toString() >= b.value.toString() -> a
+        else -> b
+    }
+
+    /** What someone did between two looks at what is saved on a phone. */
+    fun changes(before: Map<KeptKey, JsonElement>, now: Map<KeptKey, JsonElement>, at: Instant): List<Kept> =
+        now.filter { (key, value) -> before[key] != value }.map { (key, value) -> Kept(key.kind, key.id, value, at) } +
+            (before.keys - now.keys).map { Kept(it.kind, it.id, null, at) }
+
+    /**
+     * What a phone has after an answer. Its own changes that are still [waiting] to be sent stay when they are later.
+     */
+    fun merged(mine: Map<KeptKey, JsonElement>, waiting: List<Kept>, incoming: List<Kept>): Map<KeptKey, JsonElement> {
+        val own = waiting.associateBy { it.key }
+        val all = mine.toMutableMap()
+        incoming.forEach { theirs ->
+            val wins = own[theirs.key]?.let { later(it, theirs) } ?: theirs
+            wins.value?.let { all[theirs.key] = it } ?: all.remove(theirs.key)
+        }
+        return all
+    }
+}
