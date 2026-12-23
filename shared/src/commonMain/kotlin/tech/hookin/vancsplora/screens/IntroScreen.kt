@@ -323,9 +323,9 @@ private fun WhoPage(members: Members, code: String, onCome: () -> Unit) {
     }
 }
 
-/** The names someone prepared, and what happens when one is picked. [onPeople] gets the names anew when somebody else was quicker. */
+/** The names someone prepared, and what happens when one is picked. [onPeople] gets the names anew when somebody else was quicker. [onOther] is for someone who is none of them. */
 @Composable
-internal fun ColumnScope.WhoChoice(members: Members, code: String, people: List<Member>, onPeople: (List<Member>) -> Unit, onCome: () -> Unit = {}) {
+internal fun ColumnScope.WhoChoice(members: Members, code: String, people: List<Member>, onPeople: (List<Member>) -> Unit, onCome: () -> Unit = {}, onOther: () -> Unit = {}) {
     val crew = members.crew
     var chosen by rememberSaveable { mutableStateOf<String?>(null) }
     var other by rememberSaveable { mutableStateOf(false) }
@@ -345,7 +345,7 @@ internal fun ColumnScope.WhoChoice(members: Members, code: String, people: List<
     val person = people.firstOrNull { it.id == chosen }
     Column(Modifier.selectableGroup()) {
         people.forEach { each -> WhoRow(each.name, stringResource(each.kind.label), each.id == chosen) { if (!coming.busy && chosen != each.id) { chosen = each.id; other = false; short = false; pin.clearText() } } }
-        WhoRow(stringResource(Res.string.intro_who_other), null, other) { if (!coming.busy) { other = true; chosen = null } }
+        WhoRow(stringResource(Res.string.intro_who_other), null, other) { if (!coming.busy) { other = true; chosen = null; onOther() } }
     }
     val no = coming.no?.takeIf { person == null && !other || person?.id == tried?.id }
     if (person == null) no?.let { Notice(wordsFor(it), Modifier.padding(vertical = 8.dp)) }

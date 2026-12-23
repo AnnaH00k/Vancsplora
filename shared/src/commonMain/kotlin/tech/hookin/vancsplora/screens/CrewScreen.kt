@@ -235,7 +235,8 @@ internal fun JoinScreen(members: Members, code: String, onBack: () -> Unit, onCr
     // The code can also be that of a family. Then there are names to choose from, and nothing to type.
     var family by remember { mutableStateOf<Pair<String, List<Member>>?>(null) }
     suspend fun look(read: String) { (crew.family(read) as? Reply.Yes)?.value?.takeIf { it.isNotEmpty() }?.let { family = read to it } }
-    LaunchedEffect(code) { if (!crew.joined) InviteCode.read(code)?.let { look(it) } }
+    // Whoever took the tour before this build came, or skipped it, finds the names here.
+    LaunchedEffect(code) { if (!crew.joined) (InviteCode.read(code) ?: members.phone.family)?.let { look(it) } }
     val joining = rememberAsking { if (crew.joined) onJoined() }
     // The keyboard must not cover the button.
     Box(Modifier.imePadding()) { Page {
@@ -257,7 +258,7 @@ internal fun JoinScreen(members: Members, code: String, onBack: () -> Unit, onCr
                     Text(stringResource(Res.string.intro_who_title), style = MaterialTheme.typography.titleLarge)
                     Text(stringResource(Res.string.intro_who_body), style = MaterialTheme.typography.bodyLarge, color = Cozy.colors.inkSoft)
                     Spacer(Modifier.height(14.dp))
-                    WhoChoice(members, read, people, { family = (read to it).takeIf { it.second.isNotEmpty() } }, onJoined)
+                    WhoChoice(members, read, people, { family = (read to it).takeIf { it.second.isNotEmpty() } }, onJoined, onOther = { family = null })
                 }
                 return@block
             }
