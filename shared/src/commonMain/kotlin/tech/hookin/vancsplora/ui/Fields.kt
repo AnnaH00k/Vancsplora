@@ -31,7 +31,7 @@ fun SearchField(state: TextFieldState, hint: String) {
         Modifier.widthIn(max = 560.dp).fillMaxWidth().semantics { contentDescription = hint },
         lineLimits = TextFieldLineLimits.SingleLine,
         textStyle = MaterialTheme.typography.bodyLarge.copy(color = c.ink),
-        cursorBrush = SolidColor(c.cedar),
+        cursorBrush = SolidColor(c.leather),
         decorator = { field ->
             Row(
                 Modifier.heightIn(min = 54.dp).clip(MaterialTheme.shapes.medium).background(c.card)

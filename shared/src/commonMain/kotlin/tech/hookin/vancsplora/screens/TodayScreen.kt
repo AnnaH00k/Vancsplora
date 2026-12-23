@@ -19,7 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
@@ -32,7 +31,6 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.number
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
-import tech.hookin.vancsplora.AppConfig
 import tech.hookin.vancsplora.VancouverTime
 import tech.hookin.vancsplora.data.*
 import tech.hookin.vancsplora.model.*
@@ -41,6 +39,7 @@ import tech.hookin.vancsplora.theme.Cozy
 import tech.hookin.vancsplora.ui.*
 import tech.hookin.vancsplora.ui.map.GeoBounds
 import tech.hookin.vancsplora.ui.map.GeoMap
+import tech.hookin.vancsplora.ui.map.MapTitle
 import tech.hookin.vancsplora.ui.map.Projection
 import tech.hookin.vancsplora.ui.map.RouteMap
 import tech.hookin.vancsplora.ui.map.routeBounds
@@ -55,7 +54,6 @@ fun TodayScreen(
     onPlaces: () -> Unit,
     onStreaming: () -> Unit,
     onHome: () -> Unit,
-    onIntro: () -> Unit,
 ) {
     val now = remember { VancouverTime.now() }
     val wide = LocalWide.current
@@ -98,7 +96,7 @@ fun TodayScreen(
             block(top = 34, key = "season") { InSeason(season, onEvents, Modifier.fillMaxWidth()) }
             block(top = 30, key = "watch") { WatchAtHome(onStreaming, Modifier.fillMaxWidth()) }
         }
-        block(top = 36, key = "about") { Footer(weather, onIntro) }
+        weather?.let { block(top = 36, key = "weather") { Forecast(it) } }
     }
 }
 
@@ -118,6 +116,7 @@ private fun Header(now: LocalDateTime, weather: Weather?) {
     ) {
         Text(date.uppercase(), Modifier.weight(1f), style = Cozy.data, color = Cozy.colors.inkSoft)
         weather?.let {
+            Spacer(Modifier.width(16.dp))
             Text(
                 stringResource(Res.string.weather_now, it.temperature.roundToInt(), stringResource(it.sky.label)).uppercase(),
                 style = Cozy.data,
@@ -141,8 +140,8 @@ private fun TripMap(trip: Trip?, home: Home?, modifier: Modifier) {
     val start = trip.legs.first().path.firstOrNull() ?: Geo.DOWNTOWN
     val originName = stringResource(if (home != null) Res.string.today_map_home else Res.string.today_map_downtown)
     val labels = listOf((home?.point ?: start) to originName) + routeStops(trip)
-    // The same box RouteMap fits, so the names land on its stops.
-    val bounds = remember(trip.id, home?.point) { routeBounds(trip.legs, home?.point) }
+    // The title keeps its own space, so it never hides where the way begins.
+    val bounds = remember(trip.id, home?.point) { routeBounds(trip.legs, home?.point).belowTitle(0.2f) }
     val reduce = LocalReduceMotion.current
     val shown = remember(trip.id, home?.point) { Animatable(if (reduce) 1f else 0f) }
     LaunchedEffect(trip.id, home?.point, reduce) {
@@ -151,7 +150,7 @@ private fun TripMap(trip: Trip?, home: Home?, modifier: Modifier) {
     }
     val text = rememberTextMeasurer()
     val style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold, color = Cozy.colors.ink)
-    val halo = Cozy.colors.paper
+    val halo = Cozy.colors.land
     Box(modifier) {
         RouteMap(
             legs = trip.legs,
@@ -159,6 +158,7 @@ private fun TripMap(trip: Trip?, home: Home?, modifier: Modifier) {
             modifier = Modifier.matchParentSize(),
             home = home?.point,
             playKey = trip.id to home?.point,
+            bounds = bounds,
         )
         Canvas(Modifier.matchParentSize()) {
             val project = Projection(bounds, size)
@@ -175,6 +175,7 @@ private fun TripMap(trip: Trip?, home: Home?, modifier: Modifier) {
                 drawText(measured, topLeft = Offset(x, y), alpha = shown.value)
             }
         }
+        MapTitle(stringResource(Res.string.today_map_title, trip.name), Modifier.align(Alignment.TopStart).padding(start = 16.dp, top = 18.dp, end = 16.dp))
     }
 }
 
@@ -218,13 +219,14 @@ private fun NearHome(near: List<NearPlace>, home: Home?, now: LocalDateTime, onP
         TextAction(stringResource(Res.string.today_near_map), onClick = onPlaces)
     }
     near.forEach { item ->
-        val (text, color) = statusWords(item.status, now)
+        val (text, seal) = statusWords(item.status, now)
         DataRow(
             lead = stringResource(Res.string.today_km, kmFigure(item.km)),
             title = item.place.name,
             sub = if (item.status.mayDiffer) stringResource(Res.string.today_hours_may_differ) else item.place.area ?: item.place.city,
             trail = text,
-            trailColor = color,
+            trailColor = if (item.status.open) Cozy.colors.ink else Cozy.colors.inkSoft,
+            seal = seal,
             leadWidth = 72,
             onClick = onPlaces,
         )
@@ -248,21 +250,20 @@ private fun NearHome(near: List<NearPlace>, home: Home?, now: LocalDateTime, onP
     }
 }
 
-/** Words carry the meaning; the colour only repeats it. */
+/** Words carry the meaning; the seal only repeats it. */
 @Composable
-private fun statusWords(status: PlaceStatus, now: LocalDateTime): Pair<String, Color> {
-    val c = Cozy.colors
+private fun statusWords(status: PlaceStatus, now: LocalDateTime): Pair<String, Seal> {
     val at = status.changes
     val time = at?.time?.toString()?.take(5).orEmpty()
     return when {
-        status.open && at == null -> stringResource(Res.string.today_open_all_day) to c.go
-        status.open && closingSoon(status, now) -> stringResource(Res.string.today_closes, time) to c.wait
-        status.open -> stringResource(Res.string.today_open_to, time) to c.go
-        at == null -> stringResource(Res.string.today_closed) to c.inkSoft
-        at.date == now.date -> stringResource(Res.string.today_opens, time) to c.inkSoft
+        status.open && at == null -> stringResource(Res.string.today_open_all_day) to Seal.Open
+        status.open && closingSoon(status, now) -> stringResource(Res.string.today_closes, time) to Seal.Soon
+        status.open -> stringResource(Res.string.today_open_to, time) to Seal.Open
+        at == null -> stringResource(Res.string.today_closed) to Seal.Shut
+        at.date == now.date -> stringResource(Res.string.today_opens, time) to Seal.Shut
         else -> {
             val day = stringArrayResource(Res.array.weekdays).getOrNull(at.dayOfWeek.ordinal).orEmpty()
-            stringResource(Res.string.today_opens_day, day, time) to c.inkSoft
+            stringResource(Res.string.today_opens_day, day, time) to Seal.Shut
         }
     }
 }
@@ -288,15 +289,12 @@ private fun InSeason(season: List<CityEvent>, onEvents: () -> Unit, modifier: Mo
     }
 }
 
-/** The forecast's details and source, then the promise about privacy. Nothing about weather when there is none. */
+/** The forecast's details and source. */
 @Composable
-private fun Footer(answer: Answer<Weather>?, onIntro: () -> Unit) {
+private fun Forecast(answer: Answer<Weather>) {
     Box(Modifier.fillMaxWidth().height(1.dp).background(Cozy.colors.line))
     Spacer(Modifier.height(14.dp))
-    answer?.let { WeatherLine(it); Spacer(Modifier.height(12.dp)) }
-    Text(stringResource(Res.string.about_line), style = MaterialTheme.typography.bodySmall, color = Cozy.colors.inkSoft)
-    LinkAction(stringResource(Res.string.privacy), AppConfig.privacyUrl)
-    TextAction(stringResource(Res.string.today_how_it_works), onClick = onIntro)
+    WeatherLine(answer)
 }
 
 @Composable

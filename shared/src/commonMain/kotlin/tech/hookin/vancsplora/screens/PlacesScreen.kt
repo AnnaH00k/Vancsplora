@@ -274,7 +274,7 @@ private fun Results(
         }
         items(shown, key = { it.place.id }) { r ->
             val on = r.place.id == selected
-            val tint = c.cedarSoft
+            val tint = c.shade
             Column(
                 (if (reduce) Modifier.animateItem(fadeInSpec = null, placementSpec = null, fadeOutSpec = null) else Modifier.animateItem())
                     .then(column)
@@ -342,7 +342,7 @@ private fun KindTab(label: String, selected: Boolean, kind: PlaceKind?, onClick:
             )
         }
         Spacer(Modifier.height(8.dp))
-        Box(Modifier.fillMaxWidth().height(3.dp).background(if (selected) c.lantern else Color.Transparent))
+        Box(Modifier.fillMaxWidth().height(3.dp).background(if (selected) c.leather else Color.Transparent))
     }
 }
 
@@ -358,19 +358,20 @@ private fun ResultRow(r: Result, now: LocalDateTime, onClick: () -> Unit) {
         else -> where
     }
     val c = Cozy.colors
-    val (trail, colour) = when (val t = trailOf(r.status, now)) {
-        null -> null to c.inkSoft
-        Trail.Open -> stringResource(Res.string.places_trail_open) to c.go
-        is Trail.Until -> stringResource(Res.string.places_trail_until, t.time.hhmm()) to (if (t.soon) c.wait else c.go)
-        is Trail.Opens -> stringResource(Res.string.places_trail_opens, t.time.hhmm()) to c.wait
-        Trail.Closed -> stringResource(Res.string.places_trail_closed) to c.wait
+    val (trail, seal) = when (val t = trailOf(r.status, now)) {
+        null -> null to null
+        Trail.Open -> stringResource(Res.string.places_trail_open) to Seal.Open
+        is Trail.Until -> stringResource(Res.string.places_trail_until, t.time.hhmm()) to (if (t.soon) Seal.Soon else Seal.Open)
+        is Trail.Opens -> stringResource(Res.string.places_trail_opens, t.time.hhmm()) to Seal.Shut
+        Trail.Closed -> stringResource(Res.string.places_trail_closed) to Seal.Shut
     }
     DataRow(
         lead = r.km?.let { stringResource(Res.string.places_km, kmFigure(it)) } ?: "",
         title = place.name,
         sub = sub,
         trail = trail,
-        trailColor = colour,
+        trailColor = if (r.status?.open == true) c.ink else c.inkSoft,
+        seal = seal,
         leadWidth = 68,
         onClick = onClick,
     )
@@ -387,7 +388,7 @@ private fun PlaceDetails(place: Place, status: PlaceStatus?, now: LocalDateTime)
     val small = MaterialTheme.typography.bodyMedium
     Column(Modifier.padding(start = 68.dp, top = 10.dp, bottom = 8.dp)) {
         if (status != null) {
-            Text(status.words(now), style = MaterialTheme.typography.labelLarge, color = if (status.open) c.go else c.ink)
+            Text(status.words(now), style = MaterialTheme.typography.labelLarge, color = c.ink)
             if (status.mayDiffer) Text(stringResource(Res.string.hours_may_differ), style = small, color = soft)
             if (status.open && (place.kind == PlaceKind.Pool || place.kind == PlaceKind.Rink))
                 Text(stringResource(Res.string.hours_building), style = small, color = soft)

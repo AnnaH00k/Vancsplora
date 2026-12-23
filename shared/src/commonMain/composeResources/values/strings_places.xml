@@ -50,7 +50,7 @@
     <string name="places_no_distance">Not on the map</string>
     <string name="places_map_home">your home</string>
     <string name="places_map_downtown">downtown Vancouver</string>
-    <string name="places_map">Street map around %1$s, with rings at 1 and 2 km and %2$d places marked. Squares are pools, diamonds are ice rinks, circles are everything else. The list below has the same places, nearest first.</string>
+    <string name="places_map">Street map around %1$s, with rings at 1 and 2 km and %2$d places marked. Squares are pools, diamonds are ice rinks, circles are shops, rings are places to eat, triangles are libraries and houses are community centres. The list below has the same places, nearest first.</string>
     <string name="places_zoom_in">Zoom in</string>
     <string name="places_zoom_out">Zoom out</string>
     <string name="places_recentre">Back to the starting point</string>

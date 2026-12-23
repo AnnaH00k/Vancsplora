@@ -13,9 +13,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -26,6 +30,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import tech.hookin.vancsplora.data.Live
@@ -34,26 +39,33 @@ import tech.hookin.vancsplora.resources.*
 import tech.hookin.vancsplora.screens.*
 import tech.hookin.vancsplora.theme.Cozy
 import tech.hookin.vancsplora.theme.CozyTheme
+import tech.hookin.vancsplora.ui.Chip
 import tech.hookin.vancsplora.ui.CozyIcons
 import tech.hookin.vancsplora.ui.LocalReduceMotion
 import tech.hookin.vancsplora.ui.LocalWide
+import tech.hookin.vancsplora.ui.map.Paper
+import tech.hookin.vancsplora.ui.map.paperGrain
 import tech.hookin.vancsplora.ui.systemReducesMotion
 
 enum class Tab(val route: String, val label: StringResource, val icon: ImageVector) {
     Today("today", Res.string.tab_today, CozyIcons.Today),
-    Trips("trips", Res.string.tab_trips, CozyIcons.Trips),
-    Events("events", Res.string.tab_events, CozyIcons.Events),
-    Places("places", Res.string.tab_places, CozyIcons.Places),
+    Explore("explore", Res.string.tab_explore, CozyIcons.Explore),
+    Map("map", Res.string.tab_map, CozyIcons.Map),
+    Profile("profile", Res.string.tab_profile, CozyIcons.Profile),
 }
 
-/** A trip's page sits under the Trips tab, so the tab stays lit. */
-private const val TRIP = "trips"
+/** The pages of Explore, side by side under one tab. */
+private enum class Explore(val label: StringResource) {
+    Trips(Res.string.tab_trips),
+    Events(Res.string.tab_events),
+    Streaming(Res.string.tab_streaming),
+}
 
-/** "Where you live" belongs to Today: no tab of its own, so Today stays lit. */
-private const val HOME = "home"
+/** A trip's page sits under Explore, so the tab stays lit. */
+private const val TRIP = "explore/trip"
 
-/** Streaming in Canada sits under Events, so that tab stays lit. */
-private const val STREAMING = "events/streaming"
+/** "Where you live" is one of the settings, so it sits under Profile. */
+private const val HOME = "profile/home"
 
 /** [onNavigationReady] lets the web version tie navigation to the address bar and back button. */
 @Composable
@@ -67,15 +79,32 @@ fun App(onNavigationReady: suspend (NavController) -> Unit = {}) = CozyTheme {
     val showIntro = !saved.introSeen
     var afterIntro by remember { mutableStateOf<AfterIntro?>(null) }
 
-    fun open(tab: Tab) = nav.navigate(tab.route) {
-        popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-        launchSingleTop = true
-        restoreState = true
+    var explorePage by rememberSaveable { mutableStateOf(Explore.Trips) }
+
+    fun open(tab: Tab) {
+        if (nav.currentDestination?.route == tab.route) return
+        // A tab whose first page lies underneath goes back to it. Restoring it would only bring back what is on top.
+        if (nav.popBackStack(tab.route, inclusive = false, saveState = tab == Tab.Today)) return
+        nav.navigate(tab.route) {
+            popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+        // A tab may have been left from a page that belongs to another one, such as a saved trip opened in Profile.
+        if (nav.currentDestination?.route?.substringBefore('/') != tab.route) nav.popBackStack(tab.route, inclusive = false)
     }
 
     fun openTrip(id: String) = nav.navigate("$TRIP/$id")
 
+    fun explore(page: Explore) {
+        explorePage = page
+        open(Tab.Explore)
+        nav.popBackStack(Tab.Explore.route, inclusive = false)
+    }
+
     Surface(Modifier.fillMaxSize(), color = Cozy.colors.paper, contentColor = Cozy.colors.ink) {
+        val colours = Cozy.colors
+        Spacer(Modifier.fillMaxSize().drawBehind { paperGrain(Paper.grain, colours) })
         BoxWithConstraints {
             val wide = maxWidth >= 800.dp
             CompositionLocalProvider(LocalWide provides wide, LocalReduceMotion provides systemReducesMotion()) {
@@ -89,22 +118,30 @@ fun App(onNavigationReady: suspend (NavController) -> Unit = {}) = CozyTheme {
                                     saved = saved,
                                     live = live,
                                     onTrip = ::openTrip,
-                                    onTrips = { open(Tab.Trips) },
-                                    onEvents = { open(Tab.Events) },
-                                    onPlaces = { open(Tab.Places) },
-                                    onStreaming = { nav.navigate(STREAMING) },
+                                    onTrips = { explore(Explore.Trips) },
+                                    onEvents = { explore(Explore.Events) },
+                                    onPlaces = { open(Tab.Map) },
+                                    onStreaming = { explore(Explore.Streaming) },
                                     onHome = { nav.navigate(HOME) },
-                                    onIntro = { saved.replayIntro() },
                                 )
                             }
-                            composable(HOME) { HomeScreen(saved, live, onBack = { if (!nav.popBackStack()) open(Tab.Today) }) }
-                            composable(Tab.Trips.route) { TripsScreen(saved, ::openTrip) }
-                            composable("$TRIP/{id}") { stop ->
-                                TripDetailScreen(stop.savedStateHandle.get<String>("id").orEmpty(), saved, live, onBack = { if (!nav.popBackStack()) open(Tab.Trips) })
+                            composable(Tab.Explore.route) {
+                                ExplorePages(explorePage, { explorePage = it }) { page ->
+                                    when (page) {
+                                        Explore.Trips -> TripsScreen(saved, ::openTrip)
+                                        Explore.Events -> EventsScreen(live, saved.home)
+                                        Explore.Streaming -> StreamingScreen()
+                                    }
+                                }
                             }
-                            composable(Tab.Events.route) { EventsScreen(live, saved.home, onStreaming = { nav.navigate(STREAMING) }) }
-                            composable(STREAMING) { StreamingScreen(onBack = { if (!nav.popBackStack()) open(Tab.Events) }) }
-                            composable(Tab.Places.route) { PlacesScreen(live, saved, onChangeHome = { nav.navigate(HOME) }) }
+                            composable("$TRIP/{id}") { stop ->
+                                TripDetailScreen(stop.savedStateHandle.get<String>("id").orEmpty(), saved, live, onBack = { if (!nav.popBackStack()) explore(Explore.Trips) })
+                            }
+                            composable(Tab.Map.route) { PlacesScreen(live, saved, onChangeHome = { nav.navigate(HOME) }) }
+                            composable(Tab.Profile.route) {
+                                ProfileScreen(saved, ::openTrip, onTrips = { explore(Explore.Trips) }, onHome = { nav.navigate(HOME) }, onIntro = { saved.replayIntro() })
+                            }
+                            composable(HOME) { HomeScreen(saved, live, onBack = { if (!nav.popBackStack()) open(Tab.Profile) }) }
                         }
                         if (!wide) BottomTabs(current, ::open)
                     }
@@ -114,12 +151,34 @@ fun App(onNavigationReady: suspend (NavController) -> Unit = {}) = CozyTheme {
     }
     // The tabs, and with them the navigation graph, exist only once the tour is over.
     if (!showIntro) {
-        LaunchedEffect(nav) { onNavigationReady(nav) }
+        LaunchedEffect(nav) {
+            // The pages exist only once the first one is showing. Before that, an address to open would be refused.
+            nav.currentBackStackEntryFlow.first()
+            onNavigationReady(nav)
+        }
         LaunchedEffect(afterIntro) {
-            if (afterIntro == AfterIntro.Streaming) nav.navigate(STREAMING)
+            if (afterIntro == AfterIntro.Streaming) explore(Explore.Streaming)
             afterIntro = null
         }
     }
+}
+
+/**
+ * The pages of [Explore] under the row that switches between them. Each keeps its filters and place in the list while
+ * another shows. The row takes the status bar's space for the page.
+ */
+@Composable
+private fun ExplorePages(current: Explore, onOpen: (Explore) -> Unit, content: @Composable (Explore) -> Unit) = Column(Modifier.fillMaxSize()) {
+    val kept = rememberSaveableStateHolder()
+    Row(
+        Modifier.align(Alignment.CenterHorizontally).widthIn(max = 1000.dp).fillMaxWidth()
+            .windowInsetsPadding(WindowInsets.statusBars).padding(horizontal = 20.dp).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(24.dp),
+    ) {
+        Explore.entries.forEach { page -> Chip(stringResource(page.label), page == current, single = true) { onOpen(page) } }
+    }
+    HorizontalDivider(color = Cozy.colors.line)
+    Box(Modifier.weight(1f).consumeWindowInsets(WindowInsets.statusBars)) { kept.SaveableStateProvider(current.name) { content(current) } }
 }
 
 @Composable
@@ -133,18 +192,18 @@ private fun SideRail(current: Tab, onOpen: (Tab) -> Unit) = Row(Modifier.fillMax
         Text(
             stringResource(Res.string.app_name),
             Modifier.padding(start = 12.dp, bottom = 22.dp),
-            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
+            style = MaterialTheme.typography.titleLarge,
         )
         Tab.entries.forEach { tab ->
             val on = tab == current
             Row(
                 Modifier.fillMaxWidth().clip(MaterialTheme.shapes.small)
-                    .background(if (on) Cozy.colors.cedarSoft else Cozy.colors.paper)
+                    .background(if (on) Cozy.colors.shade else Color.Transparent)
                     .selectable(on, role = Role.Tab) { onOpen(tab) }.heightIn(min = 48.dp).padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Icon(tab.icon, null, tint = if (on) Cozy.colors.lantern else Cozy.colors.inkSoft)
+                Icon(tab.icon, null, tint = if (on) Cozy.colors.leather else Cozy.colors.inkSoft)
                 Text(
                     stringResource(tab.label),
                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = if (on) FontWeight.Bold else FontWeight.Medium),
@@ -156,9 +215,9 @@ private fun SideRail(current: Tab, onOpen: (Tab) -> Unit) = Row(Modifier.fillMax
     VerticalDivider(color = Cozy.colors.line)
 }
 
-/** Plain labels with line icons. The current tab is bold ink under a short orange bar: weight, not colour alone. */
+/** Plain labels with line icons. The current tab is bold ink under a short leather bar: weight, not colour alone. */
 @Composable
-private fun BottomTabs(current: Tab, onOpen: (Tab) -> Unit) = Column(Modifier.background(Cozy.colors.paper)) {
+private fun BottomTabs(current: Tab, onOpen: (Tab) -> Unit) = Column {
     HorizontalDivider(color = Cozy.colors.line)
     Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).selectableGroup()) {
         Tab.entries.forEach { tab ->
@@ -167,7 +226,7 @@ private fun BottomTabs(current: Tab, onOpen: (Tab) -> Unit) = Column(Modifier.ba
                 Modifier.weight(1f).selectable(on, role = Role.Tab) { onOpen(tab) }.heightIn(min = 60.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Box(Modifier.width(36.dp).height(3.dp).background(if (on) Cozy.colors.lantern else Cozy.colors.paper))
+                Box(Modifier.width(36.dp).height(3.dp).background(if (on) Cozy.colors.leather else Color.Transparent))
                 Spacer(Modifier.height(7.dp))
                 Icon(tab.icon, null, Modifier.size(22.dp), tint = if (on) Cozy.colors.ink else Cozy.colors.inkSoft)
                 Spacer(Modifier.height(3.dp))

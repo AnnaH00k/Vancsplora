@@ -11,10 +11,10 @@ import androidx.compose.ui.unit.dp
 /** One family of line icons: 24 unit grid, 1.8 stroke, round ends. */
 object CozyIcons {
     val Today = line("Today", "M4 11 L12 4.5 L20 11 V19.5 H4 Z M10 19.5 V14 H14 V19.5")
-    val Trips = line("Trips", "M2.5 19 L9 7.5 L12.5 13.5 L14.8 10 L21.5 19 Z M16.2 5.6 a1.7 1.7 0 1 0 3.4 0 a1.7 1.7 0 1 0 -3.4 0")
-    val Events = line("Events", "M12 2.5 V5 M8.5 5 H15.5 M8.5 5 Q4.5 11.5 8.5 18 H15.5 Q19.5 11.5 15.5 5 M12 18 V21.5 M12 9 V14")
-    val Places = line("Places", "M12 21 Q5 14.5 5 9.8 A7 7 0 0 1 19 9.8 Q19 14.5 12 21 Z M9.6 9.8 a2.4 2.4 0 1 0 4.8 0 a2.4 2.4 0 1 0 -4.8 0")
-    // A signpost: which way to go first.
+    // A compass, a folded map, and a person.
+    val Explore = line("Explore", "M3.5 12 a8.5 8.5 0 1 0 17 0 a8.5 8.5 0 1 0 -17 0 M15.8 8.2 L13.4 13.4 L8.2 15.8 L10.6 10.6 Z")
+    val Map = line("Map", "M3.5 6.5 L9 4 L15 6.5 L20.5 4 V17.5 L15 20 L9 17.5 L3.5 20 Z M9 4 V17.5 M15 6.5 V20")
+    val Profile = line("Profile", "M8 8 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M4.5 20 Q5 14.5 12 14.5 Q19 14.5 19.5 20")
     val Search = line("Search", "M4 10.5 a6.5 6.5 0 1 0 13 0 a6.5 6.5 0 1 0 -13 0 M15.3 15.3 L20.5 20.5")
     val Check = line("Check", "M5.5 12.5 L10 17 L18.5 7.5")
     val Arrow = line("Arrow", "M5 12 H19 M13 6 L19 12 L13 18")

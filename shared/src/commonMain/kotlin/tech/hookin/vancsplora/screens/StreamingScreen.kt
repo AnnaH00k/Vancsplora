@@ -29,18 +29,16 @@ import tech.hookin.vancsplora.resources.*
 import tech.hookin.vancsplora.theme.Cozy
 import tech.hookin.vancsplora.ui.*
 
-/** "Streaming in Canada": which service carries the show you want, what it costs and how to sign up. Under Events. */
+/** "Streaming in Canada": which service carries the show you want, what it costs and how to sign up. */
 @Composable
-fun StreamingScreen(onBack: () -> Unit) {
+fun StreamingScreen() {
     val streaming = Bundled.streaming.current()
     val search = rememberTextFieldState()
     val found = searchStreaming(streaming.orEmpty(), search.text.toString())
     Page {
         block(key = "top") {
-            Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
+            Spacer(Modifier.windowInsetsPadding(WindowInsets.statusBars))
             Spacer(Modifier.height(if (LocalWide.current) 24.dp else 8.dp))
-            BackLink(stringResource(Res.string.stream_back), onBack)
-            Spacer(Modifier.height(8.dp))
             Eyebrow(stringResource(Res.string.stream_eyebrow).uppercase())
             Spacer(Modifier.height(6.dp))
             Text(stringResource(Res.string.stream_title), Modifier.semantics { heading() }, style = MaterialTheme.typography.displaySmall)
@@ -65,24 +63,13 @@ fun StreamingScreen(onBack: () -> Unit) {
     }
 }
 
-/** A plain "← Events" link back to where the page was opened from. */
-@Composable
-private fun BackLink(label: String, onClick: () -> Unit) = Row(
-    Modifier.clip(MaterialTheme.shapes.small).clickable(role = Role.Button, onClick = onClick).heightIn(min = 48.dp).padding(end = 8.dp),
-    verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(6.dp),
-) {
-    Icon(CozyIcons.Back, null, Modifier.size(18.dp), tint = Cozy.colors.cedar)
-    Text(label, style = MaterialTheme.typography.labelLarge, color = Cozy.colors.cedar)
-}
-
 /** One service as a compact row: what it is, what to look for there, what it costs, and the way in. */
 @Composable
 private fun ServiceRow(service: StreamingService) {
     val c = Cozy.colors
     val carries = service.carries.joinToString(stringResource(Res.string.stream_list_separator))
     val name: @Composable () -> Unit = {
-        Text(service.name, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+        Text(service.name, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
         Text(service.bestFor, style = MaterialTheme.typography.bodySmall, color = c.inkSoft)
     }
     val what: @Composable () -> Unit = {

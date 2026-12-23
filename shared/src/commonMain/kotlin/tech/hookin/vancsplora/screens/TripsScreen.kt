@@ -158,9 +158,9 @@ private fun MoreToggle(open: Boolean, active: Int, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text(label, style = MaterialTheme.typography.labelLarge, color = Cozy.colors.cedar)
+        Text(label, style = MaterialTheme.typography.labelLarge, color = Cozy.colors.leather)
         // The arrow points down to open and up to close.
-        Icon(CozyIcons.Arrow, null, Modifier.size(18.dp).rotate(if (open) -90f else 90f), tint = Cozy.colors.cedar)
+        Icon(CozyIcons.Arrow, null, Modifier.size(18.dp).rotate(if (open) -90f else 90f), tint = Cozy.colors.leather)
     }
 }
 
@@ -244,7 +244,7 @@ private fun ColumnHeads() {
     val style = Cozy.eyebrow
     val c = Cozy.colors.inkSoft
     Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), verticalAlignment = Alignment.Bottom) {
-        Text(stringResource(Res.string.trips_col_time).uppercase(), Modifier.width(TIME_WIDTH), style = style, color = c)
+        Text(stringResource(Res.string.trips_col_time).uppercase(), Modifier.width(TIME_WIDTH.withText()), style = style, color = c)
         Text(stringResource(Res.string.trips_col_trip).uppercase(), Modifier.weight(1f), style = style, color = c)
         Text(stringResource(Res.string.trips_col_cost).uppercase(), Modifier.width(COST_WIDTH), style = style, color = c)
         Text(stringResource(Res.string.trips_col_season).uppercase(), Modifier.width(SEASON_WIDTH), style = style, color = c)
@@ -275,7 +275,7 @@ private fun TripRow(trip: Trip, minutes: Int, saved: Boolean, wide: Boolean, onS
                 Modifier.weight(1f).clickable(role = Role.Button, onClickLabel = stringResource(Res.string.trip_open), onClick = onOpen)
                     .padding(vertical = 14.dp),
             ) {
-                Text(durationText(minutes), Modifier.width(if (wide) TIME_WIDTH else PHONE_TIME_WIDTH).padding(top = 3.dp), style = Cozy.data, color = c.ink)
+                Text(durationText(minutes), Modifier.width((if (wide) TIME_WIDTH else PHONE_TIME_WIDTH).withText()).padding(top = 3.dp), style = Cozy.data, color = c.ink)
                 Column(Modifier.weight(1f)) {
                     Text(trip.name, style = MaterialTheme.typography.titleMedium)
                     Text(
@@ -500,7 +500,7 @@ private fun Costs(price: PriceEstimate) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(c.line))
     }
     Row(Modifier.fillMaxWidth().padding(top = 12.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(Res.string.trip_total), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold))
+        Text(stringResource(Res.string.trip_total), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
         Text(money(price.low, price.high), style = Cozy.data.copy(fontSize = 17.sp, fontWeight = FontWeight.Medium), color = c.ink)
     }
     Spacer(Modifier.height(10.dp))
@@ -609,7 +609,7 @@ private fun ColumnScope.SurfSection(surf: SurfInfo, live: Live, wide: Boolean) {
         value = if (answer == null || report == null) SurfNow.Unavailable else SurfNow.Ready(report, answer.fetched, answer.saved)
     }
     Section(Res.string.surf_title)
-    CozyCard(Modifier.fillMaxWidth(), Cozy.colors.rainSoft) { SurfConditions(now, surf.spotId, wide) }
+    CozyCard(Modifier.fillMaxWidth(), Cozy.colors.shade) { SurfConditions(now, surf.spotId, wide) }
     Spacer(Modifier.height(18.dp))
     val about: @Composable ColumnScope.() -> Unit = {
         SurfNote(Res.string.surf_level, surf.level)

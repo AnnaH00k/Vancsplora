@@ -6,9 +6,9 @@
     <string name="intro_start">Get started</string>
     <string name="intro_page">Page %1$d of %2$d</string>
 
-    <string name="intro_welcome_eyebrow">Welcome</string>
-    <string name="intro_welcome_title">Find your way around Vancouver</string>
-    <string name="intro_welcome_body">Weekend trips as far as the surf on Vancouver Island, events by topic, and the pools, rinks and shops near you. All of Metro Vancouver, in one place.</string>
+    <string name="intro_welcome_eyebrow">Your toolbox</string>
+    <string name="intro_welcome_title">Welcome, future Vancouverite!</string>
+    <string name="intro_welcome_body">Ready to explore this unknown new place? This toolbox will help you plan your next adventure and master everyday life in your new home.</string>
     <string name="intro_welcome_offline">Most of it works offline, so it is there on the ferry too.</string>
     <string name="intro_welcome_map">Map of southwest British Columbia with every trip in this app marked, from Vancouver to Tofino and Manning Park</string>
 
@@ -17,7 +17,7 @@
     <string name="intro_home_body">Distances, walking times and trip times start here. Pick an exact address, just your neighbourhood, or nothing at all.</string>
     <string name="intro_home_now">Now: %1$s</string>
     <string name="intro_home_saved">Saved on this device. Press Next when you are ready.</string>
-    <string name="intro_home_later">You can change it any time from Today.</string>
+    <string name="intro_home_later">You can change it any time in your profile.</string>
 
     <string name="intro_trips_eyebrow">Weekend trips</string>
     <string name="intro_trips_title">Trips start from your door</string>
@@ -39,7 +39,7 @@
     <string name="intro_done_eyebrow">Ready</string>
     <string name="intro_done_title">That is all</string>
     <string name="intro_done_body">No account, no tracking. Where you live and the trips you save stay on this device.</string>
-    <string name="intro_done_again">You can take this tour again from the bottom of Today.</string>
+    <string name="intro_done_again">You can take this tour again from your profile.</string>
     <string name="intro_done_streaming">Or first: streaming in Canada, and where HBO shows are</string>
     <string name="intro_done_map">Map of Metro Vancouver with %1$s marked</string>
 </resources>

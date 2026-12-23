@@ -59,7 +59,7 @@ private const val LIVE_DAYS = 90
 
 /** [home] gives events in a known neighbourhood a rough distance. Without it, none is shown. */
 @Composable
-fun EventsScreen(live: Live, home: Home? = null, onStreaming: () -> Unit = {}) {
+fun EventsScreen(live: Live, home: Home? = null) {
     var topic by rememberSaveable { mutableStateOf<Topic?>(null) }
     var dates by rememberSaveable { mutableStateOf(DateFilter.Any) }
     val today = remember { VancouverTime.now().date }
@@ -107,13 +107,6 @@ fun EventsScreen(live: Live, home: Home? = null, onStreaming: () -> Unit = {}) {
                     Box(Modifier.fillMaxWidth().height(1.dp).background(Cozy.colors.line))
                 }
             }
-        }
-        // Evenings in count too: where the shows from home are.
-        block(top = 36, key = "streaming") {
-            SectionTitle(stringResource(Res.string.stream_eyebrow))
-            Spacer(Modifier.height(8.dp))
-            Text(stringResource(Res.string.stream_card_body), style = MaterialTheme.typography.bodyMedium, color = Cozy.colors.inkSoft)
-            TextAction(stringResource(Res.string.stream_link), onClick = onStreaming)
         }
     }
 }
@@ -203,7 +196,7 @@ fun EventLine(event: CityEvent, km: Int? = null) {
 @Composable
 private fun EventWhat(event: CityEvent, summaryLines: Int) {
     val soft = Cozy.colors.inkSoft
-    Text(event.name, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+    Text(event.name, style = MaterialTheme.typography.titleMedium)
     Spacer(Modifier.height(2.dp))
     // Long summaries are cut to keep the list scannable. A tap shows the rest, so no fact is out of reach.
     var whole by rememberSaveable(event.id) { mutableStateOf(false) }

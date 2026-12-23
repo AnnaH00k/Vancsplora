@@ -1,5 +1,6 @@
 package tech.hookin.vancsplora.ui
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,15 +23,24 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import tech.hookin.vancsplora.theme.Cozy
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 
 /** True when there is room for a side rail and two columns. */
 val LocalWide = staticCompositionLocalOf { false }
@@ -49,7 +59,7 @@ fun Page(content: LazyListScope.() -> Unit) {
             content = content,
         )
         // Once the illustration is gone, text must not run under the clock and battery icons.
-        if (pastHeader) Spacer(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(Cozy.colors.paper))
+        if (pastHeader) Spacer(Modifier.fillMaxWidth().background(Cozy.colors.paper).windowInsetsPadding(WindowInsets.statusBars))
     }
 }
 
@@ -109,16 +119,16 @@ fun LazyListScope.pageHeader(
     }
 }
 
-/** Small mono label in ferry orange, such as "This weekend". Not a heading. */
+/** Small mono label in leather, such as "This weekend". Not a heading. */
 @Composable
-fun Eyebrow(text: String, color: Color = Cozy.colors.lanternText) = Text(text, style = Cozy.eyebrow, color = color)
+fun Eyebrow(text: String, color: Color = Cozy.colors.leather) = Text(text, style = Cozy.eyebrow, color = color)
 
 /** A section title over a heavy rule, like a timetable heading, with an optional action at the right. */
 @Composable
 fun SectionTitle(text: String, action: (@Composable () -> Unit)? = null) = Column {
     Row(Modifier.fillMaxWidth().heightIn(min = 36.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(text, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
-        action?.invoke()
+        action?.let { Spacer(Modifier.width(12.dp)); it() }
     }
     Box(Modifier.fillMaxWidth().height(2.dp).background(Cozy.colors.ink))
 }
@@ -139,6 +149,37 @@ fun CozyCard(modifier: Modifier = Modifier, tint: Color? = null, content: @Compo
     }
 }
 
+/** This width grown with the reader's text size, for columns that hold a figure. */
+@Composable
+fun Dp.withText(): Dp = this * LocalDensity.current.fontScale.coerceIn(1f, 1.6f)
+
+/** A wax seal says the same as the words beside it: pressed full when open, half when closing soon, an empty ring when shut. */
+enum class Seal { Open, Soon, Shut }
+
+@Composable
+fun SealMark(seal: Seal, modifier: Modifier = Modifier) {
+    val c = Cozy.colors
+    Canvas(modifier.size(12.dp)) {
+        val r = size.minDimension / 2 - 1f * density
+        // Wax never sets in a perfect circle.
+        val wax = Path().apply {
+            for (i in 0..24) {
+                val a = i / 24f * 2 * PI.toFloat()
+                val d = r * (1f + 0.07f * sin(a * 3) + 0.05f * sin(a * 5 + 1f))
+                val p = Offset(center.x + cos(a) * d, center.y + sin(a) * d)
+                if (i == 0) moveTo(p.x, p.y) else lineTo(p.x, p.y)
+            }
+            close()
+        }
+        when (seal) {
+            Seal.Open -> drawPath(wax, c.leather)
+            Seal.Soon -> clipRect(right = center.x) { drawPath(wax, c.leather) }
+            Seal.Shut -> {}
+        }
+        drawPath(wax, c.leather, style = Stroke(1.5f * density))
+    }
+}
+
 /**
  * One line of a timetable-like list: a mono figure at the left (distance, time), the name and a quiet second line,
  * and a short status at the right. Clickable when [onClick] is given.
@@ -149,22 +190,31 @@ fun DataRow(
     title: String,
     sub: String? = null,
     trail: String? = null,
-    trailColor: Color = Cozy.colors.go,
+    trailColor: Color = Cozy.colors.ink,
+    seal: Seal? = null,
     leadWidth: Int = 64,
     onClick: (() -> Unit)? = null,
 ) {
     val c = Cozy.colors
+    // With large text there is no room beside the name, and words would break in the middle.
+    val below = !LocalWide.current && LocalDensity.current.fontScale > 1.25f
+    val status: @Composable () -> Unit = {
+        trail?.let {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                seal?.let { s -> SealMark(s); Spacer(Modifier.width(6.dp)) }
+                Text(it, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = trailColor)
+            }
+        }
+    }
     Column(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier) {
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (lead != null) Text(lead, Modifier.width(leadWidth.dp), style = Cozy.data, color = c.ink)
+            if (lead != null) Text(lead, Modifier.width(leadWidth.dp.withText()), style = Cozy.data, color = c.ink)
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleSmall)
                 sub?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = c.inkSoft) }
+                if (below) status()
             }
-            trail?.let {
-                Spacer(Modifier.width(12.dp))
-                Text(it, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = trailColor)
-            }
+            if (!below && trail != null) { Spacer(Modifier.width(12.dp)); status() }
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(c.line))
     }
@@ -176,7 +226,7 @@ fun ChipRow(content: @Composable () -> Unit) = FlowRow(horizontalArrangement = A
 
 /**
  * A filter, drawn as an underlined text tab rather than a pill. Set [single] when picking one clears the others.
- * The selected one is bold ink with an orange bar; the touch target is 48dp tall.
+ * The selected one is bold ink with a leather bar; the touch target is 48dp tall.
  */
 @Composable
 fun Chip(label: String, selected: Boolean, single: Boolean = false, onClick: () -> Unit) {
@@ -192,7 +242,7 @@ fun Chip(label: String, selected: Boolean, single: Boolean = false, onClick: () 
         )
         Spacer(Modifier.height(5.dp))
         // Selection is told by weight and the bar, not by colour alone.
-        Box(Modifier.fillMaxWidth().height(3.dp).background(if (selected) c.lantern else Color.Transparent))
+        Box(Modifier.fillMaxWidth().height(3.dp).background(if (selected) c.leather else Color.Transparent))
     }
 }
 
@@ -203,18 +253,18 @@ fun Tag(label: String) = Text(label, style = Cozy.data, color = Cozy.colors.inkS
 /** The one main action of a block: ink, square-ish, 48dp. */
 @Composable
 fun PrimaryButton(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) = Box(
-    modifier.heightIn(min = 48.dp).clip(MaterialTheme.shapes.small).background(Cozy.colors.cedar)
+    modifier.heightIn(min = 48.dp).clip(MaterialTheme.shapes.small).background(Cozy.colors.leather)
         .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 18.dp),
     contentAlignment = Alignment.Center,
-) { Text(label, style = MaterialTheme.typography.labelLarge, color = Cozy.colors.onCedar) }
+) { Text(label, style = MaterialTheme.typography.labelLarge, color = Cozy.colors.onLeather) }
 
 /** A second action beside [PrimaryButton]. */
 @Composable
 fun SecondaryButton(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) = Box(
-    modifier.heightIn(min = 48.dp).clip(MaterialTheme.shapes.small).border(2.dp, Cozy.colors.cedar, MaterialTheme.shapes.small)
+    modifier.heightIn(min = 48.dp).clip(MaterialTheme.shapes.small).border(2.dp, Cozy.colors.leather, MaterialTheme.shapes.small)
         .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp),
     contentAlignment = Alignment.Center,
-) { Text(label, style = MaterialTheme.typography.labelLarge, color = Cozy.colors.cedar) }
+) { Text(label, style = MaterialTheme.typography.labelLarge, color = Cozy.colors.leather) }
 
 @Composable
 fun TextAction(label: String, icon: ImageVector = CozyIcons.Arrow, onClick: () -> Unit) = Row(
@@ -222,8 +272,8 @@ fun TextAction(label: String, icon: ImageVector = CozyIcons.Arrow, onClick: () -
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(6.dp),
 ) {
-    Text(label, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.labelLarge, color = Cozy.colors.cedar)
-    Icon(icon, null, Modifier.size(18.dp), tint = Cozy.colors.cedar)
+    Text(label, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.labelLarge, color = Cozy.colors.leather)
+    Icon(icon, null, Modifier.size(18.dp), tint = Cozy.colors.leather)
 }
 
 /** Opens [url] in the browser. */

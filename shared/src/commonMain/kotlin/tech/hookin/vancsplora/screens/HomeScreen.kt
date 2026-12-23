@@ -140,7 +140,7 @@ fun HomePicker(
             HomeChoice.None -> block(top = 16, key = "none") {
                 Text(stringResource(Res.string.home_none_body), Modifier.widthIn(max = READING), style = MaterialTheme.typography.bodyLarge)
                 Spacer(Modifier.height(14.dp))
-                if (home == null) Text(stringResource(Res.string.home_none_chosen), style = Cozy.data, color = Cozy.colors.go)
+                if (home == null) Text(stringResource(Res.string.home_none_chosen), style = Cozy.data, color = Cozy.colors.leather)
                 else PrimaryButton(stringResource(Res.string.home_none_use)) { choose(null) }
             }
         }
@@ -162,8 +162,8 @@ private fun BackAction(onClick: () -> Unit) = Row(
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(6.dp),
 ) {
-    Icon(CozyIcons.Arrow, null, Modifier.size(18.dp).rotate(180f), tint = Cozy.colors.cedar)
-    Text(stringResource(Res.string.back), style = MaterialTheme.typography.labelLarge, color = Cozy.colors.cedar)
+    Icon(CozyIcons.Arrow, null, Modifier.size(18.dp).rotate(180f), tint = Cozy.colors.leather)
+    Text(stringResource(Res.string.back), style = MaterialTheme.typography.labelLarge, color = Cozy.colors.leather)
 }
 
 @Composable
@@ -185,7 +185,7 @@ private fun Intro(home: Home?, justSaved: Boolean, onBack: () -> Unit, onRemove:
         Text(
             stringResource(if (home != null) Res.string.home_saved else Res.string.home_none_chosen),
             style = MaterialTheme.typography.bodyMedium,
-            color = Cozy.colors.go,
+            color = Cozy.colors.leather,
         )
         TextAction(stringResource(Res.string.home_back_today), onClick = onBack)
     }
@@ -218,7 +218,7 @@ private fun LazyListScope.addressPart(
         Spacer(Modifier.height(14.dp))
         when (lookup) {
             Lookup.Offline -> {
-                Text(stringResource(Res.string.home_address_offline), style = MaterialTheme.typography.bodyMedium, color = Cozy.colors.wait)
+                Text(stringResource(Res.string.home_address_offline), style = MaterialTheme.typography.bodyMedium, color = Cozy.colors.inkSoft)
                 TextAction(stringResource(Res.string.home_choice_area), onClick = onArea)
             }
             is Lookup.Found -> if (lookup.matches.isEmpty()) {
@@ -269,7 +269,7 @@ private fun PickRow(name: String, city: String?, chosen: Boolean, modifier: Modi
             } ?: Spacer(Modifier.weight(1f))
             if (chosen) {
                 Spacer(Modifier.width(8.dp))
-                Icon(CozyIcons.Check, stringResource(Res.string.home_chosen), Modifier.size(20.dp), tint = c.lantern)
+                Icon(CozyIcons.Check, stringResource(Res.string.home_chosen), Modifier.size(20.dp), tint = c.leather)
             }
         }
         Box(Modifier.widthIn(max = READING).fillMaxWidth().height(1.dp).background(c.line))
@@ -299,12 +299,12 @@ private fun HomeMap(home: Home?, modifier: Modifier) {
     }
     val description = if (home != null) stringResource(Res.string.home_map_description, home.label) else stringResource(Res.string.home_map_downtown)
     val c = Cozy.colors
-    GeoMap(bounds, description, modifier) { project ->
+    GeoMap(bounds, description, modifier, streets = true) { project ->
         val at = project(point)
         // An area is a neighbourhood's centre, so a soft ring says "around here" rather than "this door".
         if (home?.kind == Home.Kind.Area) {
-            drawCircle(c.lantern.copy(alpha = 0.14f), project.pxPerKm * 0.9f, at)
-            drawCircle(c.lantern, project.pxPerKm * 0.9f, at, style = Stroke(1.5f * density))
+            drawCircle(c.leather.copy(alpha = 0.14f), project.pxPerKm * 0.9f, at)
+            drawCircle(c.leather, project.pxPerKm * 0.9f, at, style = Stroke(1.5f * density))
         }
         homePin(at, drop.value, c.ink, c.paper)
     }

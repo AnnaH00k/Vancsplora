@@ -15,15 +15,19 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
@@ -41,6 +45,7 @@ import tech.hookin.vancsplora.ui.LocalReduceMotion
 import tech.hookin.vancsplora.ui.map.GeoBounds
 import tech.hookin.vancsplora.ui.map.GeoMap
 import tech.hookin.vancsplora.ui.map.Projection
+import tech.hookin.vancsplora.ui.map.cross
 import kotlin.math.PI
 import kotlin.math.cos
 
@@ -114,7 +119,7 @@ private fun OverviewCanvas(
     ) { project ->
         val home = project(bounds.clamp(origin))
         homePin(home, c.ink, c.paper)
-        drawText(text, originLabel, home + Offset(10f * density, -8f * density), nameStyle)
+        placeName(text, originLabel, home + Offset(10f * density, -8f * density), nameStyle, c.land)
         val step = 0.55f / pins.size.coerceAtLeast(1)
         pins.forEachIndexed { i, (id, point) ->
             val t = ((drop.value - i * step) / 0.45f).coerceIn(0f, 1f)
@@ -134,10 +139,17 @@ private fun OverviewCanvas(
             if (id in saved) diamond(at, r * 1.4f, c.ink.copy(alpha = alpha), c.paper.copy(alpha = alpha))
             else ring(at, r, c.ink.copy(alpha = alpha), c.paper.copy(alpha = alpha))
             if (named && id in shown) {
-                drawText(text, names[id].orEmpty(), at + Offset(8f * density, -8f * density), nameStyle.copy(color = c.ink.copy(alpha = t)))
+                placeName(text, names[id].orEmpty(), at + Offset(8f * density, -8f * density), nameStyle.copy(color = c.ink.copy(alpha = t)), c.land.copy(alpha = t))
             }
         }
     }
+}
+
+/** A name with paper left clear around it, so mountains and coast do not run through the letters. */
+private fun DrawScope.placeName(text: TextMeasurer, name: String, at: Offset, style: TextStyle, paper: Color) {
+    val words = text.measure(name, style, softWrap = false, maxLines = 1)
+    drawText(words, paper, at, drawStyle = Stroke(4f * density, join = StrokeJoin.Round))
+    drawText(words, topLeft = at, drawStyle = Fill)
 }
 
 /** Where the bundled outline of land and sea ends: files/maps/region.json. Outside it everything would read as sea. */
@@ -166,7 +178,7 @@ internal fun overviewBounds(points: List<GeoPoint>, aspect: Float): GeoBounds {
 }
 
 /** [p] moved onto the edge of the box when it lies outside, a little inside so a pin is whole. */
-private fun GeoBounds.clamp(p: GeoPoint): GeoPoint {
+internal fun GeoBounds.clamp(p: GeoPoint): GeoPoint {
     val mLat = (north - south) * 0.07
     val mLon = (east - west) * 0.04
     return GeoPoint(p.lat.coerceIn(south + mLat, north - mLat), p.lon.coerceIn(west + mLon, east - mLon))
@@ -235,7 +247,7 @@ internal data class JourneyRow(val mode: TravelMode?, val title: String, val not
 
 /**
  * The journey as a strip map, top to bottom: a marker per leg in the same style as on the route map (ink dot for bus
- * and train, dotted orange ring for a sailing, green dot for driving, dashed ring for walking), joined by that leg's
+ * and train, dotted ring for a sailing, square for driving, dashed ring for walking), joined by that leg's
  * line, then the destination.
  */
 @Composable
@@ -265,25 +277,25 @@ private fun ModeLine(mode: TravelMode?, last: Boolean, modifier: Modifier) {
             val end = Offset(at.x, size.height + 11f * w)
             when (mode) {
                 TravelMode.Ferry, TravelMode.SeaBus -> drawLine(
-                    c.lantern, at, end, 3f * w, StrokeCap.Round, PathEffect.dashPathEffect(floatArrayOf(0.1f, 6f * w)),
+                    c.leather, at, end, 3f * w, StrokeCap.Round, PathEffect.dashPathEffect(floatArrayOf(0.1f, 6f * w)),
                 )
                 null, TravelMode.Walk -> drawLine(c.ink, at, end, 2f * w, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f * w, 4f * w)))
-                TravelMode.Car, TravelMode.Shuttle -> drawLine(c.go, at, end, 3f * w)
+                TravelMode.Car, TravelMode.Shuttle -> drawLine(c.ink, at, end, 3f * w, StrokeCap.Round, PathEffect.dashPathEffect(floatArrayOf(9f * w, 6f * w)))
                 else -> drawLine(c.ink, at, end, 3f * w)
             }
         }
         val r = 6f * w
         when {
-            last -> { drawCircle(c.paper, r, at); drawCircle(c.ink, r, at, style = Stroke(2.5f * w)) }
+            last -> cross(at, r * 0.9f, c.ink, c.paper)
             mode == TravelMode.Ferry || mode == TravelMode.SeaBus -> {
                 drawCircle(c.paper, r, at)
-                drawCircle(c.lantern, r - 1.5f * w, at, style = Stroke(3f * w, cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.1f, 4.5f * w))))
+                drawCircle(c.leather, r - 1.5f * w, at, style = Stroke(3f * w, cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.1f, 4.5f * w))))
             }
             mode == null || mode == TravelMode.Walk -> {
                 drawCircle(c.paper, r, at)
                 drawCircle(c.ink, r - 1f * w, at, style = Stroke(2f * w, pathEffect = PathEffect.dashPathEffect(floatArrayOf(3f * w, 2.5f * w))))
             }
-            mode == TravelMode.Car || mode == TravelMode.Shuttle -> drawCircle(c.go, r, at)
+            mode == TravelMode.Car || mode == TravelMode.Shuttle -> drawRect(c.ink, at - Offset(r * 0.85f, r * 0.85f), Size(r * 1.7f, r * 1.7f))
             else -> drawCircle(c.ink, r, at)
         }
     }

@@ -1,8 +1,6 @@
 package tech.hookin.vancsplora.ui.map
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
+import tech.hookin.vancsplora.data.Once
 import tech.hookin.vancsplora.model.Api
 import tech.hookin.vancsplora.model.GeoPoint
 import tech.hookin.vancsplora.model.RegionOutline
@@ -11,19 +9,7 @@ import kotlin.math.max
 import kotlin.math.min
 
 /** Land and lakes from Tofino to Manning Park, from OpenStreetMap. Shipped with the app, so maps work offline. */
-object Region {
-    private var cached: RegionOutline? = null
-
-    suspend fun load(): RegionOutline = cached
-        ?: Api.json.decodeFromString(RegionOutline.serializer(), Res.readBytes("files/maps/region.json").decodeToString()).also { cached = it }
-
-    /** Null for the moment it takes to read the file the first time. */
-    @Composable
-    fun current(): RegionOutline? {
-        val value by produceState(cached) { value = load() }
-        return value
-    }
-}
+val Region = Once { Api.json.decodeFromString(RegionOutline.serializer(), Res.readBytes("files/maps/region.json").decodeToString()) }
 
 /** A box on the map, in degrees. */
 data class GeoBounds(val west: Double, val south: Double, val east: Double, val north: Double) {
@@ -35,6 +21,12 @@ data class GeoBounds(val west: Double, val south: Double, val east: Double, val 
         val dLon = km / (111.0 * kotlin.math.cos(centre.lat * kotlin.math.PI / 180))
         return GeoBounds(west - dLon, south - dLat, east + dLon, north + dLat)
     }
+
+    /** With the top [share] of the map left free, for a title. */
+    fun belowTitle(share: Float) = copy(north = north + (north - south) * share / (1 - share))
+
+    /** Wholly inside the city we ship streets for. A map that reaches past it would show roads that stop halfway. */
+    val isTown get() = west >= -123.35 && east <= -122.4 && south >= 48.95 && north <= 49.45
 
     companion object {
         /** The smallest box around [points]. */

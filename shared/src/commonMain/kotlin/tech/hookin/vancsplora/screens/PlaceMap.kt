@@ -19,13 +19,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
@@ -78,23 +81,26 @@ data class MapView(val centre: GeoPoint, val radiusKm: Double) {
     }
 }
 
-/** One place on the map. Its shape alone says what kind it is: square pools, diamond rinks, round everything else. */
+/** One place on the map. Its shape alone says what kind it is, because the map has only one ink. */
 class Pin(val id: String, val kind: PlaceKind, val point: GeoPoint)
 
-private enum class Shape { Square, Diamond, Circle }
+private enum class Shape { Square, Diamond, Circle, Ring, Triangle, House }
 
 private val PlaceKind.shape
     get() = when (this) {
         PlaceKind.Pool -> Shape.Square
         PlaceKind.Rink -> Shape.Diamond
-        else -> Shape.Circle
+        PlaceKind.Shop -> Shape.Circle
+        PlaceKind.Food -> Shape.Ring
+        PlaceKind.Library -> Shape.Triangle
+        PlaceKind.Community -> Shape.House
     }
 
 /** The small key shown in the kind tabs, drawn like the pin. */
 @Composable
 internal fun KindGlyph(kind: PlaceKind, modifier: Modifier = Modifier) {
-    val colour = kind.colourIn(Cozy.colors)
-    Canvas(modifier.size(11.dp)) { drawPin(kind.shape, center, size.minDimension / 2, colour, null, 0f) }
+    val colour = Cozy.colors.ink
+    Canvas(modifier.size(11.dp).graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) { drawPin(kind.shape, center, size.minDimension / 2, colour, null, 0f) }
 }
 
 /**
@@ -114,7 +120,7 @@ fun PlaceMap(
 ) {
     val c = Cozy.colors
     val reduce = LocalReduceMotion.current
-    val streets = Streets.current()
+    val streets = Streets.layer.current()
     val currentView by rememberUpdatedState(view)
     val currentPins by rememberUpdatedState(pins)
 
@@ -168,14 +174,14 @@ fun PlaceMap(
                         }
                     }
                 },
+            streets = true,
+            roams = true,
         ) { project ->
             val km = project.pxPerKm
             streets?.let { layer ->
                 val plane = PlaneTransform(project)
-                // Widths follow the zoom, so the whole region does not turn into a white mesh.
+                // How close the map is, the same measure the road widths follow.
                 val f = (km / 60.dp.toPx()).coerceIn(0.3f, 1.5f)
-                val widths = floatArrayOf(5f, 3.4f, if (f < 0.45f) 0f else 1.8f, if (f < 0.6f) 0f else 1.2f).map { it.dp.toPx() * f }.toFloatArray()
-                drawStreets(layer, plane, RoadStyle(widths, c.road, c.line, c.park, c.water))
                 if (f > 0.8f) {
                     // Not under the start marker or the zoom buttons.
                     val home = project(origin)
@@ -207,14 +213,14 @@ fun PlaceMap(
                 if (!visible.contains(at)) return@forEach
                 val p = progress(fresh[pin.id], drop.value)
                 if (p <= 0f) return@forEach
-                drawPin(pin.kind.shape, at.copy(y = at.y - (1 - p) * 16.dp.toPx()), radius, pin.kind.colourIn(c), outline, 2.dp.toPx(), alpha = min(1f, p * 1.6f))
+                drawPin(pin.kind.shape, at.copy(y = at.y - (1 - p) * 16.dp.toPx()), radius, c.ink, outline, 2.dp.toPx(), alpha = min(1f, p * 1.6f))
             }
             pins.firstOrNull { it.id == selected }?.let { pin ->
                 val at = project(pin.point)
                 // The picked one is larger, ringed in ink, on top of the rest.
                 drawCircle(c.paper, radius * 2.2f, at)
                 drawCircle(c.ink, radius * 2.2f, at, style = Stroke(2.dp.toPx()))
-                drawPin(pin.kind.shape, at, radius * 1.3f, pin.kind.colourIn(c), outline, 2.dp.toPx())
+                drawPin(pin.kind.shape, at, radius * 1.3f, c.ink, outline, 2.dp.toPx())
             }
 
             drawCircle(c.ink, 10.dp.toPx(), home)
@@ -253,24 +259,21 @@ private fun progress(order: Int?, t: Float): Float {
     return EaseOutBack.transform(p)
 }
 
-/** Fill colours by kind: sea blue for water and ice, ferry orange for shops and food, ink for public buildings. */
-private fun PlaceKind.colourIn(c: tech.hookin.vancsplora.theme.Palette) = when (this) {
-    PlaceKind.Pool, PlaceKind.Rink -> c.rain
-    PlaceKind.Shop, PlaceKind.Food -> c.lantern
-    PlaceKind.Library, PlaceKind.Community -> c.ink
-}
-
 private fun DrawScope.drawPin(shape: Shape, at: Offset, r: Float, fill: Color, outline: Color?, outlineWidth: Float, alpha: Float = 1f) {
-    fun draw(colour: Color, style: androidx.compose.ui.graphics.drawscope.DrawStyle) = when (shape) {
-        Shape.Square -> drawRect(colour, Offset(at.x - r * 0.9f, at.y - r * 0.9f), Size(r * 1.8f, r * 1.8f), alpha = alpha, style = style)
-        Shape.Circle -> drawCircle(colour, r, at, alpha = alpha, style = style)
-        Shape.Diamond -> drawPath(Path().apply {
-            val d = r * 1.25f
-            moveTo(at.x, at.y - d); lineTo(at.x + d, at.y); lineTo(at.x, at.y + d); lineTo(at.x - d, at.y); close()
-        }, colour, alpha = alpha, style = style)
+    fun corners(vararg points: Pair<Float, Float>) = Path().apply {
+        points.forEachIndexed { i, (x, y) -> if (i == 0) moveTo(at.x + x * r, at.y + y * r) else lineTo(at.x + x * r, at.y + y * r) }
+        close()
     }
-    draw(fill, androidx.compose.ui.graphics.drawscope.Fill)
-    if (outline != null) draw(outline, Stroke(outlineWidth))
+    val path = when (shape) {
+        Shape.Square -> corners(-0.9f to -0.9f, 0.9f to -0.9f, 0.9f to 0.9f, -0.9f to 0.9f)
+        Shape.Diamond -> corners(0f to -1.25f, 1.25f to 0f, 0f to 1.25f, -1.25f to 0f)
+        Shape.Triangle -> corners(0f to -1.15f, 1.15f to 0.85f, -1.15f to 0.85f)
+        Shape.House -> corners(0f to -1.2f, 1f to -0.25f, 1f to 0.95f, -1f to 0.95f, -1f to -0.25f)
+        Shape.Circle, Shape.Ring -> Path().apply { addOval(Rect(at, r)) }
+    }
+    if (outline != null) drawPath(path, outline, alpha = alpha, style = Stroke(outlineWidth * 2))
+    drawPath(path, fill, alpha = alpha)
+    if (shape == Shape.Ring) drawCircle(outline ?: Color.Transparent, r * 0.5f, at, alpha = alpha, blendMode = if (outline == null) BlendMode.Clear else BlendMode.SrcOver)
 }
 
 /**

@@ -20,42 +20,30 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.Font
 import tech.hookin.vancsplora.resources.Res
+import tech.hookin.vancsplora.resources.headline
 import tech.hookin.vancsplora.resources.mono_medium
 import tech.hookin.vancsplora.resources.mono_regular
 import tech.hookin.vancsplora.resources.schibsted_bold
-import tech.hookin.vancsplora.resources.schibsted_extrabold
 import tech.hookin.vancsplora.resources.schibsted_medium
 import tech.hookin.vancsplora.resources.schibsted_regular
 
 /**
- * "Field guide and transit map". Fog paper, ink for text and actions, one ferry orange for the single thing that
- * moves or matters most in a view. Green says open, sea and land are the map. Names kept from the first design so
- * every screen keeps compiling: cedar is now the action colour (ink), lantern the ferry orange.
+ * "The explorer's toolbox". Two colours from the logo, ink #240403 and leather #4E2927, on old paper. Nothing else:
+ * what is open or closed, land or bus, is told by words, shapes and line styles. At night it is the logo itself.
  */
 @Immutable
 data class Palette(
     val paper: Color,
-    /** Raised surfaces: the search field, the bottom bar. */
+    /** A lighter sheet on top: the search field. */
     val card: Color,
+    /** A quiet darker fill behind a selected row or a highlighted block. */
+    val shade: Color,
     val ink: Color,
     val inkSoft: Color,
     val line: Color,
-    /** Actions: filled buttons, links. */
-    val cedar: Color,
-    val onCedar: Color,
-    /** A quiet fill behind a selected row or a highlighted block. */
-    val cedarSoft: Color,
-    /** Sea blue: water facts, pools and rinks on the map. */
-    val rain: Color,
-    val rainSoft: Color,
-    /** Ferry orange: the route, the moving dot, the current tab. One per view. */
-    val lantern: Color,
-    val lanternText: Color,
-    val lanternSoft: Color,
-    /** Open now, good conditions. */
-    val go: Color,
-    /** Closing soon, check first. Text colour, passes 4.5:1 on paper. */
-    val wait: Color,
+    /** Actions and accents: filled buttons, links, the current tab, the small label above a title. */
+    val leather: Color,
+    val onLeather: Color,
     // The map.
     val water: Color,
     val land: Color,
@@ -65,49 +53,35 @@ data class Palette(
 )
 
 val LightPalette = Palette(
-    paper = Color(0xFFF4F3EF),
-    card = Color(0xFFFFFFFF),
-    ink = Color(0xFF16262E),
-    inkSoft = Color(0xFF3B4A51),
-    line = Color(0xFFD6D6CF),
-    cedar = Color(0xFF16262E),
-    onCedar = Color(0xFFFFFFFF),
-    cedarSoft = Color(0xFFE6E7E1),
-    rain = Color(0xFF1F4E79),
-    rainSoft = Color(0xFFDCE6EC),
-    lantern = Color(0xFFC2410C),
-    lanternText = Color(0xFFB23A08),
-    lanternSoft = Color(0xFFF6E2D6),
-    go = Color(0xFF2F5D3A),
-    wait = Color(0xFF7A4A00),
-    water = Color(0xFFC8D8DD),
-    land = Color(0xFFE4E6DE),
-    park = Color(0xFFD3DFCC),
-    road = Color(0xFFFFFFFF),
+    paper = Color(0xFFEADBBE),
+    card = Color(0xFFF6EEDC),
+    shade = Color(0xFFDCC9A3),
+    ink = Color(0xFF240403),
+    inkSoft = Color(0xFF5E3D38),
+    line = Color(0xFFC3AA84),
+    leather = Color(0xFF4E2927),
+    onLeather = Color(0xFFF6EEDC),
+    water = Color(0xFFDFCDA9),
+    land = Color(0xFFF1E6CE),
+    park = Color(0xFFDECDA6),
+    road = Color(0xFF8D6C58),
     isDark = false,
 )
 
 val DarkPalette = Palette(
-    paper = Color(0xFF111A1E),
-    card = Color(0xFF1A252A),
-    ink = Color(0xFFECEEEA),
-    inkSoft = Color(0xFFB4BEC1),
-    line = Color(0xFF2E3A40),
-    cedar = Color(0xFFECEEEA),
-    onCedar = Color(0xFF111A1E),
-    cedarSoft = Color(0xFF223036),
-    rain = Color(0xFF8DB7D8),
-    rainSoft = Color(0xFF1C3140),
-    lantern = Color(0xFFF08A4B),
-    lanternText = Color(0xFFF5A26F),
-    lanternSoft = Color(0xFF40281B),
-    go = Color(0xFF8CC79A),
-    wait = Color(0xFFE6B566),
-    // Sea clearly darker and bluer than land, so the coast reads at night too.
-    water = Color(0xFF0B1E2A),
-    land = Color(0xFF2A363A),
-    park = Color(0xFF2B4033),
-    road = Color(0xFF46565C),
+    paper = Color(0xFF240403),
+    card = Color(0xFF371311),
+    shade = Color(0xFF4E2927),
+    ink = Color(0xFFF1E6CE),
+    inkSoft = Color(0xFFD6C2A0),
+    line = Color(0xFF6B4540),
+    leather = Color(0xFFEADBBE),
+    onLeather = Color(0xFF240403),
+    // The logo: a leather coast in a sea of ink.
+    water = Color(0xFF240403),
+    land = Color(0xFF4E2927),
+    park = Color(0xFF5E3833),
+    road = Color(0xFFA98A70),
     isDark = true,
 )
 
@@ -128,7 +102,6 @@ private fun grotesk() = FontFamily(
     Font(Res.font.schibsted_regular, FontWeight.Normal),
     Font(Res.font.schibsted_medium, FontWeight.Medium),
     Font(Res.font.schibsted_bold, FontWeight.Bold),
-    Font(Res.font.schibsted_extrabold, FontWeight.ExtraBold),
 )
 
 @Composable
@@ -137,19 +110,21 @@ private fun mono() = FontFamily(
     Font(Res.font.mono_medium, FontWeight.Medium),
 )
 
+/** Headlines, written by hand. One weight only: asking for bold would smear it. */
 @Composable
-private fun cozyTypography(text: FontFamily): Typography {
-    fun heading(size: Int, line: Int, weight: FontWeight = FontWeight.ExtraBold, track: Double = -0.03) = TextStyle(
-        fontFamily = text, fontWeight = weight, fontSize = size.sp, lineHeight = line.sp, letterSpacing = track.em,
-    )
+private fun calligraphy() = FontFamily(Font(Res.font.headline, FontWeight.Normal))
+
+@Composable
+private fun cozyTypography(text: FontFamily, pen: FontFamily): Typography {
+    fun heading(size: Int, line: Int) = TextStyle(fontFamily = pen, fontWeight = FontWeight.Normal, fontSize = size.sp, lineHeight = line.sp)
     fun body(size: Int, line: Int, weight: FontWeight = FontWeight.Normal) = TextStyle(
         fontFamily = text, fontWeight = weight, fontSize = size.sp, lineHeight = line.sp,
     )
     return Typography(
-        displaySmall = heading(36, 38),
-        headlineMedium = heading(30, 32),
-        titleLarge = heading(20, 26, FontWeight.ExtraBold, -0.01),
-        titleMedium = heading(17, 23, FontWeight.Bold, 0.0),
+        displaySmall = heading(40, 44),
+        headlineMedium = heading(33, 37),
+        titleLarge = heading(25, 30),
+        titleMedium = heading(21, 26),
         titleSmall = body(16, 22, FontWeight.Bold),
         bodyLarge = body(16, 24),
         bodyMedium = body(15, 22),
@@ -165,10 +140,10 @@ fun CozyTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> 
     val p = if (dark) DarkPalette else LightPalette
     val base = if (dark) darkColorScheme() else lightColorScheme()
     val scheme = base.copy(
-        primary = p.cedar, onPrimary = p.onCedar,
-        primaryContainer = p.cedarSoft, onPrimaryContainer = p.ink,
-        secondary = p.rain, secondaryContainer = p.rainSoft, onSecondaryContainer = p.ink,
-        tertiary = p.lantern, tertiaryContainer = p.lanternSoft, onTertiaryContainer = p.ink,
+        primary = p.leather, onPrimary = p.onLeather,
+        primaryContainer = p.shade, onPrimaryContainer = p.ink,
+        secondary = p.leather, secondaryContainer = p.shade, onSecondaryContainer = p.ink,
+        tertiary = p.leather, tertiaryContainer = p.shade, onTertiaryContainer = p.ink,
         background = p.paper, onBackground = p.ink,
         surface = p.paper, onSurface = p.ink,
         surfaceVariant = p.card, onSurfaceVariant = p.inkSoft,
@@ -182,7 +157,7 @@ fun CozyTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> 
     ) {
         MaterialTheme(
             colorScheme = scheme,
-            typography = cozyTypography(grotesk()),
+            typography = cozyTypography(grotesk(), calligraphy()),
             // Square-ish corners: a field guide, not a bubble.
             shapes = Shapes(
                 small = RoundedCornerShape(4.dp),

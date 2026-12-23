@@ -73,7 +73,7 @@ fun IntroScreen(saved: Saved, live: Live, onDone: (AfterIntro) -> Unit) {
     // The system back button turns back a page; on the first page it leaves as usual.
     BackHandler(enabled = pager.currentPage > 0) { go(pager.currentPage - 1) }
 
-    Column(Modifier.fillMaxSize().background(Cozy.colors.paper)) {
+    Column(Modifier.fillMaxSize()) {
         Row(
             Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(start = 20.dp, end = 8.dp).heightIn(min = 56.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -81,7 +81,7 @@ fun IntroScreen(saved: Saved, live: Live, onDone: (AfterIntro) -> Unit) {
             Text(
                 stringResource(Res.string.app_name),
                 Modifier.weight(1f),
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
+                style = MaterialTheme.typography.titleLarge,
             )
             if (!last) PlainButton(stringResource(Res.string.intro_skip)) { onDone(AfterIntro.Today) }
         }
@@ -124,7 +124,7 @@ private fun PlainButton(label: String, onClick: () -> Unit) = Box(
     contentAlignment = Alignment.Center,
 ) { Text(label, style = MaterialTheme.typography.labelLarge, color = Cozy.colors.ink) }
 
-/** Where the tour stands: short bars, the current one long and orange. Read out as "Page 2 of 5". */
+/** Where the tour stands: short bars, the current one long and dark. Read out as "Page 2 of 5". */
 @Composable
 private fun Dots(current: Int, count: Int) {
     val words = stringResource(Res.string.intro_page, current + 1, count)
@@ -135,7 +135,7 @@ private fun Dots(current: Int, count: Int) {
     ) {
         repeat(count) { i ->
             val width by animateDpAsState(if (i == current) 22.dp else 8.dp, if (LocalReduceMotion.current) snap() else tween(250))
-            Box(Modifier.width(width).height(4.dp).background(if (i == current) Cozy.colors.lantern else Cozy.colors.line))
+            Box(Modifier.width(width).height(4.dp).background(if (i == current) Cozy.colors.leather else Cozy.colors.line))
         }
     }
 }
@@ -205,20 +205,23 @@ private fun WelcomePage(active: Boolean) = TourPage(
 @Composable
 private fun WelcomeMap(active: Boolean, modifier: Modifier) {
     val points = Bundled.trips.current().orEmpty().mapNotNull { it.point }.sortedBy { Geo.km(Geo.DOWNTOWN, it) }
-    val bounds = remember(points) { (GeoBounds.around(points + Geo.DOWNTOWN) ?: GeoBounds.METRO).padded(14.0) }
     val shown = reveal(active, 1600)
     val c = Cozy.colors
-    GeoMap(bounds, stringResource(Res.string.intro_welcome_map), modifier) { project ->
-        points.forEachIndexed { i, p ->
-            // Each trip gets its moment, then grows in over a short stretch.
-            val start = i.toFloat() / points.size.coerceAtLeast(1)
-            val grow = ((shown - start) * points.size / 3f).coerceIn(0f, 1f)
-            if (grow > 0f) {
-                drawCircle(c.paper, 7f * density * grow, project(p))
-                drawCircle(c.ink, 5.5f * density * grow, project(p), style = Stroke(2f * density))
+    BoxWithConstraints(modifier) {
+        val aspect = if (maxHeight.value > 0f) maxWidth.value / maxHeight.value else 1.5f
+        val bounds = remember(points, aspect) { overviewBounds(points + Geo.DOWNTOWN, aspect) }
+        GeoMap(bounds, stringResource(Res.string.intro_welcome_map), Modifier.fillMaxSize()) { project ->
+            points.map { bounds.clamp(it) }.forEachIndexed { i, p ->
+                // Each trip gets its moment, then grows in over a short stretch.
+                val start = i.toFloat() / points.size.coerceAtLeast(1)
+                val grow = ((shown - start) * points.size / 3f).coerceIn(0f, 1f)
+                if (grow > 0f) {
+                    drawCircle(c.paper, 7f * density * grow, project(p))
+                    drawCircle(c.ink, 5.5f * density * grow, project(p), style = Stroke(2f * density))
+                }
             }
+            startMarker(project(Geo.DOWNTOWN), c)
         }
-        startMarker(project(Geo.DOWNTOWN), c)
     }
 }
 
@@ -240,7 +243,7 @@ private fun HomePage(saved: Saved, live: Live) = HomePicker(saved, live, underSt
     Text(
         stringResource(if (justSaved) Res.string.intro_home_saved else Res.string.intro_home_later),
         style = MaterialTheme.typography.bodyMedium,
-        color = if (justSaved) Cozy.colors.go else Cozy.colors.inkSoft,
+        color = if (justSaved) Cozy.colors.leather else Cozy.colors.inkSoft,
     )
 }
 
@@ -308,7 +311,7 @@ private fun NearMap(origin: GeoPoint, home: Home?, active: Boolean, modifier: Mo
     val shown = reveal(active, 1800)
     val c = Cozy.colors
     val where = home?.label ?: stringResource(Res.string.home_now_downtown)
-    GeoMap(bounds, stringResource(Res.string.intro_near_map, where), modifier) { project ->
+    GeoMap(bounds, stringResource(Res.string.intro_near_map, where), modifier, streets = true) { project ->
         val at = project(origin)
         // The rings grow out to 2 km over the first half; each place appears when the wave reaches it.
         val reach = (FastOutSlowInEasing.transform((shown * 2f).coerceAtMost(1f))) * 2.6f
@@ -324,7 +327,7 @@ private fun NearMap(origin: GeoPoint, home: Home?, active: Boolean, modifier: Mo
             if (grow > 0f) {
                 val o = project(p)
                 drawCircle(c.paper, 6.5f * density * grow, o)
-                drawCircle(if (i < 3) c.lantern else c.ink, 5f * density * grow, o)
+                drawCircle(if (i < 3) c.leather else c.ink, 5f * density * grow, o)
             }
         }
         startMarker(at, c)
@@ -353,7 +356,7 @@ private fun DoneMap(home: Home?, active: Boolean, modifier: Modifier) {
     val km = 22.0 - 16.0 * ease
     val bounds = GeoBounds(point.lon, point.lat, point.lon, point.lat).padded(km)
     val where = home?.label ?: stringResource(Res.string.home_now_downtown)
-    GeoMap(bounds, stringResource(Res.string.intro_done_map, where), modifier) { project ->
+    GeoMap(bounds, stringResource(Res.string.intro_done_map, where), modifier, streets = true) { project ->
         startMarker(project(point), c)
     }
 }
