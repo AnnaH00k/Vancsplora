@@ -1,9 +1,15 @@
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
 }
+
+// Notifications need a Firebase project of one's own. Its four values are in local.properties or given to Gradle, never in
+// the project. Without them the app builds and runs, and nothing about notifications is offered.
+val local = Properties().apply { providers.fileContents(rootProject.layout.projectDirectory.file("local.properties")).asText.orNull?.let { load(it.reader()) } }
+fun firebase(name: String): String = "vancsplora.fcm.$name".let { providers.gradleProperty(it).orNull ?: local.getProperty(it) }.orEmpty().trim()
 
 android {
     namespace = "tech.hookin.vancsplora"
@@ -19,7 +25,11 @@ android {
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
         versionName = "1.0"
+        mapOf("PROJECT" to "projectId", "APP" to "appId", "KEY" to "apiKey", "SENDER" to "senderId").forEach { (field, name) ->
+            buildConfigField("String", "FCM_$field", "\"${firebase(name).filter { it.isLetterOrDigit() || it in "-_:." }}\"")
+        }
     }
+    buildFeatures { buildConfig = true }
 
     buildTypes {
         release {
@@ -42,4 +52,6 @@ kotlin {
 dependencies {
     implementation(project(":shared"))
     implementation(libs.androidx.activity.compose)
+    // Only the messages. No analytics, and no plugin that would read a file of keys from the project.
+    implementation(libs.firebase.messaging)
 }

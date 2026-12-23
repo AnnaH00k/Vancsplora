@@ -12,6 +12,12 @@ object AppConfig {
     /** Off: the apps use a server on this computer instead, for development. */
     const val LIVE = true
 
+    /** An invitation someone can tap. What follows the # is never sent to the website. */
+    fun invitation(code: String): String = "$SITE/join.html#$code"
+
+    /** How links that open the app with an invitation begin. */
+    const val JOIN_LINK = "vancsplora://join/"
+
     /** The privacy policy. The web version serves it next to the app. */
     val privacyUrl: String get() = privacyPath ?: "$SITE/privacy.html"
 

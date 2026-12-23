@@ -86,22 +86,23 @@ fun DollarField(state: TextFieldState, name: String, hint: String) {
     )
 }
 
-/** One line of plain text, at most [max] characters. */
+/** Plain text, at most [max] characters. With more than one of [lines] it starts that high and grows a little. */
 @Composable
-fun TextEntry(state: TextFieldState, hint: String, max: Int = 60, modifier: Modifier = Modifier) {
+fun TextEntry(state: TextFieldState, hint: String, max: Int = 60, modifier: Modifier = Modifier, lines: Int = 1, keyboard: KeyboardOptions = KeyboardOptions.Default) {
     val c = Cozy.colors
     BasicTextField(
         state,
         modifier.fillMaxWidth().semantics { contentDescription = hint },
         inputTransformation = remember(max) { InputTransformation.maxLengthTrim(max) },
-        lineLimits = TextFieldLineLimits.SingleLine,
+        lineLimits = if (lines == 1) TextFieldLineLimits.SingleLine else TextFieldLineLimits.MultiLine(lines, lines * 2),
+        keyboardOptions = keyboard,
         textStyle = MaterialTheme.typography.bodyLarge.copy(color = c.ink),
         cursorBrush = SolidColor(c.leather),
         decorator = { field ->
             Box(
                 Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(MaterialTheme.shapes.medium).background(c.card)
-                    .border(1.5.dp, c.inkSoft, MaterialTheme.shapes.medium).padding(horizontal = 12.dp),
-                contentAlignment = Alignment.CenterStart,
+                    .border(1.5.dp, c.inkSoft, MaterialTheme.shapes.medium).padding(horizontal = 12.dp, vertical = if (lines == 1) 0.dp else 12.dp),
+                contentAlignment = if (lines == 1) Alignment.CenterStart else Alignment.TopStart,
             ) {
                 if (state.text.isEmpty()) Text(hint, style = MaterialTheme.typography.bodyLarge, color = c.inkSoft)
                 field()

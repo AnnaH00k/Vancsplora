@@ -15,8 +15,10 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import tech.hookin.vancsplora.AppConfig
 import tech.hookin.vancsplora.data.LocalAtlas
+import tech.hookin.vancsplora.data.LocalMembers
 import tech.hookin.vancsplora.data.Saved
 import tech.hookin.vancsplora.data.currentMinute
+import tech.hookin.vancsplora.data.isMember
 import tech.hookin.vancsplora.model.*
 import tech.hookin.vancsplora.resources.*
 import tech.hookin.vancsplora.theme.Cozy
@@ -27,7 +29,8 @@ import tech.hookin.vancsplora.ui.map.cross
 
 /** The logbook, what the reader keeps and likes, and the settings under it. */
 @Composable
-fun ProfileScreen(saved: Saved, onTrip: (String) -> Unit, onTrips: () -> Unit, onHome: () -> Unit, onIntro: () -> Unit) {
+fun ProfileScreen(saved: Saved, onTrip: (String) -> Unit, onTrips: () -> Unit, onHome: () -> Unit, onIntro: () -> Unit, onJoin: () -> Unit, onAlien: () -> Unit) {
+    val members = LocalMembers.current
     val catalogue = LocalAtlas.current.current()
     val trips = catalogue?.trips?.filter { it.id in saved.trips }
     val ideas = catalogue?.ideas.orEmpty().filter { it.id in saved.ideas }
@@ -39,6 +42,8 @@ fun ProfileScreen(saved: Saved, onTrip: (String) -> Unit, onTrips: () -> Unit, o
     checking?.let { plan ->
         CheckOffPlan(plan, today, origin, askDate = true, onDone = { done -> done?.let(saved::enter); saved.togglePlan(plan); checking = null }, onDismiss = { checking = null })
     }
+    // Who is in the crew and which phones are signed in may have changed since last time.
+    LaunchedEffect(members) { members?.crew?.takeIf { it.joined }?.refresh() }
     Page {
         pageHeader(title, intro)
         block(top = 28, key = "log") { Logbook(saved, today) }
@@ -71,6 +76,7 @@ fun ProfileScreen(saved: Saved, onTrip: (String) -> Unit, onTrips: () -> Unit, o
             SectionTitle(stringResource(Res.string.profile_saved_plans))
             saved.plans.forEach { plan -> SavedPlan(plan, onDone = { checking = plan }, onDrop = { saved.togglePlan(plan) }) }
         }
+        members?.let { block(top = 36, key = "crew") { CrewSection(it, onJoin) } }
         block(top = 36, key = "settings") {
             SectionTitle(stringResource(Res.string.profile_settings))
             DataRow(
@@ -81,8 +87,12 @@ fun ProfileScreen(saved: Saved, onTrip: (String) -> Unit, onTrips: () -> Unit, o
                 onClick = onHome,
             )
             DataRow(lead = null, title = stringResource(Res.string.today_how_it_works), sub = stringResource(Res.string.profile_tour), onClick = onIntro)
+            members?.let {
+                BellRow(it)
+                DataRow(lead = null, title = stringResource(Res.string.alien_title), sub = stringResource(Res.string.alien_row), onClick = onAlien)
+            }
             Spacer(Modifier.height(14.dp))
-            Text(stringResource(Res.string.about_line), style = MaterialTheme.typography.bodySmall, color = Cozy.colors.inkSoft)
+            Text(stringResource(if (isMember) Res.string.about_line_member else Res.string.about_line), style = MaterialTheme.typography.bodySmall, color = Cozy.colors.inkSoft)
             LinkAction(stringResource(Res.string.privacy), AppConfig.privacyUrl)
         }
     }

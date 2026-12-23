@@ -56,7 +56,8 @@
     <string name="privacy">Privacy</string>
     <string name="today_stream_open">Find a service</string>
     <string name="today_how_it_works">How Vancsplora works</string>
-    <string name="about_line">No account, no tracking. Your home and saved trips stay on this device.</string>
+    <string name="about_line">No account, no tracking. Your home and what you save stay on this device.</string>
+    <string name="about_line_member">No tracking. What you save is on this device and on our server at home, so your phones stay the same. Your address stays on this device.</string>
     <string name="see_trips">See all trips</string>
     <string name="see_events">See all events</string>
     <string name="see_pools">Find a pool or rink</string>
@@ -155,6 +156,7 @@
     <string name="wish_over">Dates are over</string>
     <string name="search_new">New</string>
     <string name="wish_note">The app looks again whenever new trips or events arrive, and tells you here what is new.</string>
+    <string name="wish_note_member">The app looks again whenever new trips or events arrive, and tells you here what is new. Our server keeps this wish and looks too, counting from the rough area you live in.</string>
     <string name="wish_forget">Forget this wish</string>
     <string name="wish_between">$%1$d to $%2$d</string>
     <string name="wish_up_to">up to $%1$d</string>

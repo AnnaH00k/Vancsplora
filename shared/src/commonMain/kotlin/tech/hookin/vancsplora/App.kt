@@ -35,9 +35,13 @@ import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import tech.hookin.vancsplora.data.Atlas
+import tech.hookin.vancsplora.data.KeepInStep
 import tech.hookin.vancsplora.data.LocalAtlas
+import tech.hookin.vancsplora.data.LocalMembers
 import tech.hookin.vancsplora.data.Live
+import tech.hookin.vancsplora.data.Members
 import tech.hookin.vancsplora.data.Saved
+import tech.hookin.vancsplora.data.hasAccounts
 import tech.hookin.vancsplora.resources.*
 import tech.hookin.vancsplora.screens.*
 import tech.hookin.vancsplora.theme.Cozy
@@ -71,9 +75,16 @@ private const val TRIP = "explore/trip"
 /** "Where you live" is one of the settings, so it sits under Profile. */
 private const val HOME = "profile/home"
 
-/** [onNavigationReady] lets the web version tie navigation to the address bar and back button. */
+/** Also settings. An invitation leads to the first, and a notification to the second. */
+private const val JOIN = "profile/join"
+private const val ALIEN = "profile/alien"
+
+/**
+ * [phone] is what the app runs on. Without one, as on the web, nothing about accounts shows. [onNavigationReady] lets
+ * the web version tie navigation to the address bar and back button.
+ */
 @Composable
-fun App(onNavigationReady: suspend (NavController) -> Unit = {}) = CozyTheme {
+fun App(phone: Phone? = null, onNavigationReady: suspend (NavController) -> Unit = {}) = CozyTheme {
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
     val current = Tab.entries.firstOrNull { entry?.destination?.route?.substringBefore('/') == it.route } ?: Tab.Today
@@ -81,6 +92,10 @@ fun App(onNavigationReady: suspend (NavController) -> Unit = {}) = CozyTheme {
     val live = remember { Live() }
     val atlas = remember { Atlas(live) }
     LaunchedEffect(atlas) { atlas.refresh() }
+    val members = remember(phone) { phone?.takeIf { hasAccounts }?.let { Members(saved, it) } }
+    members?.let { KeepInStep(it) }
+    /** The code from an invitation someone opened. */
+    var invited by rememberSaveable { mutableStateOf("") }
     // The tour shows on first launch, before the tabs; a link at the end of it may name where to go next.
     val showIntro = !saved.introSeen
     var afterIntro by remember { mutableStateOf<AfterIntro?>(null) }
@@ -114,7 +129,8 @@ fun App(onNavigationReady: suspend (NavController) -> Unit = {}) = CozyTheme {
         Spacer(Modifier.fillMaxSize().drawBehind { paperGrain(Paper.grain, colours) })
         BoxWithConstraints {
             val wide = maxWidth >= 800.dp
-            CompositionLocalProvider(LocalWide provides wide, LocalReduceMotion provides systemReducesMotion(), LocalAtlas provides atlas) {
+            CompositionLocalProvider(LocalWide provides wide, LocalReduceMotion provides systemReducesMotion(), LocalAtlas provides atlas, LocalMembers provides members) {
+                members?.let { BellQuestion(it) }
                 if (showIntro) IntroScreen(saved, live) { then -> afterIntro = then; saved.finishIntro() }
                 else Row(Modifier.fillMaxSize()) {
                     if (wide) SideRail(current, ::open)
@@ -146,7 +162,21 @@ fun App(onNavigationReady: suspend (NavController) -> Unit = {}) = CozyTheme {
                             }
                             composable(Tab.Map.route) { PlacesScreen(live, saved, onChangeHome = { nav.navigate(HOME) }) }
                             composable(Tab.Profile.route) {
-                                ProfileScreen(saved, ::openTrip, onTrips = { explore(Explore.Trips) }, onHome = { nav.navigate(HOME) }, onIntro = { saved.replayIntro() })
+                                ProfileScreen(
+                                    saved, ::openTrip, onTrips = { explore(Explore.Trips) }, onHome = { nav.navigate(HOME) }, onIntro = { saved.replayIntro() },
+                                    onJoin = { invited = ""; nav.navigate(JOIN) }, onAlien = { nav.navigate(ALIEN) },
+                                )
+                            }
+                            if (members != null) {
+                                composable(JOIN) {
+                                    JoinScreen(
+                                        members, invited,
+                                        onBack = { if (!nav.popBackStack()) open(Tab.Profile) },
+                                        // An invitation may have been opened from anywhere. The crew is in Profile.
+                                        onJoined = { nav.popBackStack(JOIN, inclusive = true); open(Tab.Profile) },
+                                    )
+                                }
+                                composable(ALIEN) { AlienScreen(members, onBack = { if (!nav.popBackStack()) open(Tab.Profile) }, onJoin = { invited = ""; nav.navigate(JOIN) }) }
                             }
                             composable(HOME) { HomeScreen(saved, live, onBack = { if (!nav.popBackStack()) open(Tab.Profile) }) }
                         }
@@ -162,6 +192,19 @@ fun App(onNavigationReady: suspend (NavController) -> Unit = {}) = CozyTheme {
             // The pages exist only once the first one is showing. Before that, an address to open would be refused.
             nav.currentBackStackEntryFlow.first()
             onNavigationReady(nav)
+        }
+        // Someone new opens an invitation, takes the tour, and only then gets to the page to join.
+        if (members != null) LaunchedEffect(nav) {
+            nav.currentBackStackEntryFlow.first()
+            Arrivals.errand.collect { errand ->
+                when (errand) {
+                    is Errand.Join -> { invited = errand.code; nav.popBackStack(JOIN, inclusive = true); nav.navigate(JOIN) }
+                    Errand.Wishes -> explore(Explore.Search)
+                    Errand.Requests -> nav.navigate(ALIEN) { launchSingleTop = true }
+                    null -> return@collect
+                }
+                Arrivals.errand.value = null
+            }
         }
         LaunchedEffect(afterIntro) {
             if (afterIntro == AfterIntro.Streaming) explore(Explore.Streaming)

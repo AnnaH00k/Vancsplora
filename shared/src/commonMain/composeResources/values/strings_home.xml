@@ -20,14 +20,15 @@
     <string name="home_area_body">Close enough for distances. Only the centre of the neighbourhood is kept.</string>
     <string name="home_area_hint">Filter neighbourhoods</string>
     <string name="home_area_empty">No neighbourhood matches. Try the name of the city.</string>
-    <string name="home_none_body">Distances start from downtown, at Waterfront Station, where most trips begin. Nothing about you is kept.</string>
+    <string name="home_none_body">Distances start from downtown, at Waterfront Station, where most trips begin. No home is kept.</string>
     <string name="home_none_use">Use downtown</string>
     <string name="home_none_chosen">Distances start from downtown.</string>
     <string name="home_saved">Saved. Distances now start from here.</string>
     <string name="home_back_today">Back to Today</string>
     <string name="home_privacy_title">What happens to it</string>
-    <string name="home_privacy_device">Your address or neighbourhood stays on this device. There is no account to store it in.</string>
+    <string name="home_privacy_device">Your address or neighbourhood stays on this device. It is never part of an account.</string>
     <string name="home_privacy_sort">When places are sorted by distance, our server receives only a rough area, a square about 500 metres across.</string>
+    <string name="home_privacy_member">While you keep a wish, that rough area is also stored with your account, so our server knows where the way starts.</string>
     <string name="home_privacy_search">When you press Search, the text you typed goes once to our server, which asks the Province of British Columbia's address service and keeps nothing.</string>
     <string name="home_map_description">Map with your home marked at %1$s.</string>
     <string name="home_map_downtown">Map with downtown Vancouver marked, where distances start.</string>

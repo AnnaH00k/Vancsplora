@@ -34,6 +34,7 @@ import org.jetbrains.compose.resources.stringResource
 import tech.hookin.vancsplora.data.Bundled
 import tech.hookin.vancsplora.data.Live
 import tech.hookin.vancsplora.data.Saved
+import tech.hookin.vancsplora.data.isMember
 import tech.hookin.vancsplora.model.*
 import tech.hookin.vancsplora.resources.*
 import tech.hookin.vancsplora.theme.Cozy
@@ -157,7 +158,7 @@ private val HomeChoice.label
 
 /** The arrow points back: the shared one, turned round. */
 @Composable
-private fun BackAction(onClick: () -> Unit) = Row(
+internal fun BackAction(onClick: () -> Unit) = Row(
     Modifier.clip(MaterialTheme.shapes.small).clickable(role = Role.Button, onClick = onClick).heightIn(min = 48.dp).padding(end = 8.dp),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -280,7 +281,7 @@ private fun PickRow(name: String, city: String?, chosen: Boolean, modifier: Modi
 private fun Privacy() {
     SectionTitle(stringResource(Res.string.home_privacy_title))
     Spacer(Modifier.height(8.dp))
-    listOf(Res.string.home_privacy_device, Res.string.home_privacy_sort, Res.string.home_privacy_search).forEach {
+    listOfNotNull(Res.string.home_privacy_device, Res.string.home_privacy_sort, Res.string.home_privacy_member.takeIf { isMember }, Res.string.home_privacy_search).forEach {
         Text(stringResource(it), Modifier.widthIn(max = READING).padding(vertical = 5.dp), style = MaterialTheme.typography.bodyMedium, color = Cozy.colors.inkSoft)
     }
 }

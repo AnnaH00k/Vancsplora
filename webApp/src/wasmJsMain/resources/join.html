@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- Only this site's own script. Nothing is loaded from or sent to anyone. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>An invitation to Vancsplora</title>
+  <meta name="theme-color" content="#EADBBE" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#240403" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="favicon.png" type="image/png">
+  <style>
+    :root { color-scheme: light dark; --paper: #EADBBE; --card: #F6EEDC; --ink: #240403; --soft: #5E3D38; --line: #C3AA84; --leather: #4E2927; --on: #F6EEDC; }
+    @media (prefers-color-scheme: dark) { :root { --paper: #240403; --card: #371311; --ink: #F1E6CE; --soft: #D6C2A0; --line: #6B4540; --leather: #EADBBE; --on: #240403; } }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 30rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+    h1 { font-size: 2rem; line-height: 1.15; margin: 0 0 .75rem; }
+    p { margin: 0 0 1rem; }
+    a { color: var(--leather); text-underline-offset: .2em; }
+    [hidden] { display: none !important; }
+    .soft { color: var(--soft); }
+    .code { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 1rem; margin: 0 0 1rem; font: 1.15rem/1.6 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+    .button { display: block; box-sizing: border-box; width: 100%; min-height: 48px; padding: .7rem 1rem; margin: 0 0 .75rem; border: 2px solid var(--leather); border-radius: 4px; background: var(--leather); color: var(--on); font: inherit; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+    .second { background: transparent; color: var(--leather); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>You are invited</h1>
+  <section id="invitation" hidden>
+    <p>Someone would like you to join their crew on Vancsplora, a small private app for exploring Vancouver.</p>
+    <a class="button" id="open">Open in the app</a>
+    <p class="soft">If nothing happens, the app is not on this phone yet. Ask whoever invited you for it. Then open your profile in the app, choose "Join with an invitation" and enter this code:</p>
+    <span class="code" id="code"></span>
+    <button class="button second" id="copy" type="button">Copy the code</button>
+    <p class="soft">The code works once. Do not pass it on.</p>
+  </section>
+  <p id="nothing">There is no complete invitation in this link. Please copy the whole link again, or ask for a new one.</p>
+  <noscript><p>This page needs JavaScript to read the code. You can also find it in the link itself: it is the part after the # sign.</p></noscript>
+  <p><a href="privacy.html">Privacy policy</a></p>
+</main>
+<script src="join.js"></script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="crew_title">Your crew</string>
+    <string name="crew_none">Vancsplora works without an account. With an invitation from the family you can use it on several phones with the same trips, plans and logbook, get a message when a wish comes true, and ask the tech alien for new features.</string>
+    <string name="crew_thrown_out">This phone was signed out. Everything you saved is still here.</string>
+    <string name="crew_join">Join with an invitation</string>
+    <string name="crew_loading">Your account cannot be shown right now.</string>
+    <string name="kind_vancouverite">Vancouverite</string>
+    <string name="kind_alien">Alien, visiting from far away</string>
+    <string name="crew_household">You live with</string>
+    <string name="crew_household_none">Nobody yet.</string>
+    <string name="crew_friends">Friends</string>
+    <string name="crew_friends_none">Nobody yet. Whoever joins through the same family shows up here.</string>
+    <string name="crew_change">Change</string>
+    <string name="crew_change_name">Your name</string>
+    <string name="crew_save">Save</string>
+    <string name="crew_step_done">What you save is the same on all your phones.</string>
+    <plurals name="crew_step_only_here">
+        <item quantity="one">%1$d thing is only on this phone, because it is too long or your account is full. Everything else is the same on all your phones.</item>
+        <item quantity="other">%1$d things are only on this phone, because they are too long or your account is full. Everything else is the same on all your phones.</item>
+    </plurals>
+    <plurals name="crew_step_waiting">
+        <item quantity="one">%1$d change is waiting to be sent. It is safe on this phone.</item>
+        <item quantity="other">%1$d changes are waiting to be sent. They are safe on this phone.</item>
+    </plurals>
+    <string name="crew_devices">Your devices</string>
+    <string name="crew_device_this">This phone</string>
+    <string name="crew_device_seen">Last used on %1$s</string>
+    <string name="crew_sign_out">Sign out</string>
+    <string name="crew_sign_out_ask">Sign out this phone? Everything saved on it stays here, but it no longer keeps in step with your other phones. To come back you need a new invitation.</string>
+    <string name="crew_sign_out_other">Sign out %1$s? What is saved on it stays there, but it no longer keeps in step.</string>
+    <string name="crew_download">Download my data</string>
+    <string name="crew_delete">Delete my account and data</string>
+    <string name="crew_delete_ask">This deletes from our server, for good: your name, your devices, your saved trips, ideas, plans, lists, likes and logbook, your wishes with the rough area they count from, your feature requests and the address for notifications. All your phones are signed out. Our nightly safety copies are gone after a week.</string>
+    <string name="crew_delete_stays">What is saved on this phone stays on this phone.</string>
+    <string name="crew_delete_yes">Delete it all</string>
+    <string name="crew_busy">One moment</string>
+
+    <string name="invite_someone">Invite someone</string>
+    <string name="invite_who">Who is it?</string>
+    <string name="invite_lives_here">Lives with me</string>
+    <string name="invite_make">Make an invitation</string>
+    <string name="invite_code">The code</string>
+    <string name="invite_expires">It works once, and until %1$s. Send it only to the person it is for.</string>
+    <string name="invite_share">Share the link</string>
+    <string name="invite_copy">Copy the link</string>
+    <string name="invite_copied">Copied</string>
+    <string name="invite_message">Come and join me on Vancsplora: %1$s</string>
+
+    <string name="join_eyebrow">Your crew</string>
+    <string name="join_title">Join the crew</string>
+    <string name="join_body">Type the code from your invitation, or paste the whole link.</string>
+    <string name="join_code">Code</string>
+    <string name="join_code_wrong">That does not look like an invitation yet. The code has 20 letters and digits.</string>
+    <string name="join_name">Your name, as the others see it</string>
+    <string name="join_name_missing">Please add a name, so the others know who you are.</string>
+    <string name="join_stores">Our server at home in Germany then keeps your name, your devices and what you save, so all your phones have it. For your wishes it also keeps the rough area you live in, never your address.</string>
+    <string name="join_go">Join</string>
+    <string name="join_failed">This invitation does not work. It may have been used already, or be too old. Ask for a new one.</string>
+    <string name="join_already">This phone has joined already.</string>
+    <string name="join_back">To your profile</string>
+
+    <string name="no_offline">Our server cannot be reached right now. Please try again later.</string>
+    <string name="no_signed_out">This phone was signed out. Everything you saved is still here.</string>
+    <string name="no_refused">Our server said no to that.</string>
+    <string name="no_too_many">Too many tries. Please wait a few minutes.</string>
+    <string name="no_vault">This phone has no safe place for your sign-in, so it cannot join.</string>
+
+    <string name="alien_title">The tech alien</string>
+    <string name="alien_body">Something missing? Write down what this app should be able to do. A tech alien will get ready to create any feature you desire.</string>
+    <string name="alien_row">Something missing? Ask for it.</string>
+    <string name="alien_needs_account">The tech alien only listens to the crew. You need an invitation for this.</string>
+    <string name="alien_hint">What should the app be able to do?</string>
+    <string name="alien_send">Send it off</string>
+    <string name="alien_sent">Sent. You will see here what becomes of it.</string>
+    <string name="alien_yours">Your requests</string>
+    <string name="alien_everyones">Everyone's requests</string>
+    <string name="alien_none">Nothing asked for yet.</string>
+    <string name="alien_by">%1$s, by %2$s on %3$s</string>
+    <string name="alien_on">%1$s, asked for on %2$s</string>
+    <string name="alien_approve">Approve</string>
+    <string name="alien_decline">Decline</string>
+    <string name="request_received">Received</string>
+    <string name="request_approved">Approved</string>
+    <string name="request_building">Being built</string>
+    <string name="request_ready">Ready</string>
+    <string name="request_declined">Declined</string>
+
+    <string name="bell_title">Notifications</string>
+    <string name="bell_ask_title">Shall we tell you?</string>
+    <string name="bell_ask">Then your phone can let you know when something new fits a wish, or when there is news about a feature you asked for.</string>
+    <string name="bell_yes">Yes, tell me</string>
+    <string name="bell_no">No, thanks</string>
+    <string name="bell_off">Off</string>
+    <string name="bell_on">On, for wishes and feature requests</string>
+    <string name="bell_blocked">Turned off in the settings of your phone</string>
+    <string name="bell_impossible">This version of the app cannot receive any yet</string>
+    <string name="bell_turn_on">Turn on</string>
+    <string name="bell_turn_off">Turn off</string>
+    <string name="bell_settings">Open settings</string>
+</resources>

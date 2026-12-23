@@ -8,9 +8,12 @@ this folder is only a small wrapper app that shows `MainViewController()`.
 
 - `iosApp.xcodeproj`: one app target `iosApp` (product `Vancsplora`, bundle id `tech.hookin.vancsplora`). A Run
   Script phase runs `./gradlew :shared:embedAndSignAppleFrameworkForXcode` before Swift is compiled.
-- `iosApp/iOSApp.swift` and `iosApp/ContentView.swift`: put the Compose screen on screen.
+- `iosApp/iOSApp.swift` and `iosApp/ContentView.swift`: put the Compose screen on screen, take in links from
+  invitations (`vancsplora://join/CODE`), and hear from Apple about notifications.
+- `Push.entitlements`: the right to receive notifications. Off unless you turn it on, see below.
 - `../.idea/runConfigurations/iosApp.xml`: the **iosApp** run configuration for Android Studio.
-- `Info.plist`: only `CADisableMinimumFrameDurationOnPhone`, which Compose needs (without it the app stops at launch); Xcode generates the rest.
+- `Info.plist`: `CADisableMinimumFrameDurationOnPhone`, which Compose needs (without it the app stops at launch), the
+  `vancsplora` link scheme, and whether this build can receive notifications. Xcode generates the rest.
 
 ## Running it
 
@@ -19,6 +22,20 @@ this folder is only a small wrapper app that shows `MainViewController()`.
 3. In Android Studio pick **iosApp** and the phone in the toolbar, then press Run. Or open `iosApp.xcodeproj` in
    Xcode and run from there. The first time, Xcode may need to make a provisioning profile for the phone
    (Signing & Capabilities, team set to your Apple ID).
+
+## Turning notifications on
+
+Without these steps the app builds and signs as before, and says in its settings that this version cannot receive
+notifications yet.
+
+1. In the Apple developer account, turn on **Push Notifications** for the identifier `tech.hookin.vancsplora`. This
+   needs a paid membership. A key for the server (APNs, `.p8`) is made under Keys. It goes to the server, never in here.
+2. In Xcode: target **iosApp** > Build Settings > User-Defined > `VANCSPLORA_ENTITLEMENTS` = `Push.entitlements`. Or for
+   one build on the command line: `xcodebuild ... VANCSPLORA_ENTITLEMENTS=Push.entitlements`.
+3. Build once with automatic signing, so that Xcode fetches a profile with the new right.
+
+An app put on a phone straight from Xcode gets its address from Apple's **sandbox**, and one exported for registered
+phones from **production**. The server has to send to the matching one, or Apple answers `BadDeviceToken`.
 
 ## Good to know
 

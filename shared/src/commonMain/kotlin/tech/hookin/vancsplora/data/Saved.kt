@@ -6,16 +6,21 @@ import androidx.compose.runtime.setValue
 import com.russhwolf.settings.Settings
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.jsonArray
 import tech.hookin.vancsplora.model.*
 
-/** What the reader keeps, where they live, and whether they have seen the intro. It stays on this device and is never sent anywhere. */
+/**
+ * What the reader keeps, where they live, and whether they have seen the intro. The screens know only this, with or
+ * without an account. Without one it stays on this device and is never sent anywhere. For members [Keeper] keeps what
+ * is in [kept] in step with their other phones; everything else, above all [home], stays here for them too.
+ */
 class Saved(private val settings: Settings = Settings()) {
     /** False until the intro tutorial is finished or skipped. */
     var introSeen by mutableStateOf(settings.getBoolean(INTRO, false)); private set
     var trips by mutableStateOf(read(TRIPS)); private set
 
-    /** Null until someone chooses. Never sent anywhere: the server only ever gets [Api.snap] of it. */
+    /** Null until someone chooses. It never leaves this device: the server only ever gets [Api.snap] of it. */
     var home by mutableStateOf(load(HOME, Home.serializer())); private set
 
     /** Where distances and trip times start: home, or downtown when none is set. */
@@ -79,6 +84,63 @@ class Saved(private val settings: Settings = Settings()) {
     var lists by mutableStateOf(loadAll(LISTS, PlaceList.serializer()).complete()); private set
     fun keepLists(value: List<PlaceList>) { if (value != lists) { lists = value; storeAll(LISTS, PlaceList.serializer(), value) } }
 
+    // ---- What phones of the same member share ----
+
+    private val written = KeptKind.entries.associateWith { Written() }
+
+    /** Everything to keep in step, each thing always written the same way. What nobody changed is not written again. */
+    fun kept(): Map<KeptKey, JsonElement> = buildMap {
+        putAll(written(KeptKind.Trip, trips) { it to YES })
+        putAll(written(KeptKind.Idea, ideas) { it to YES })
+        putAll(written(KeptKind.Plan, plans) { it.key to it.asKept() })
+        putAll(written(KeptKind.Like, likes) { it.name to YES })
+        putAll(written(KeptKind.Done, log) { it.id to it.asKept() })
+        // The favourites are always there. Only when something is in them is there anything to tell.
+        putAll(written(KeptKind.List, lists.filter { it.id != PlaceList.FAVOURITES || it.places.isNotEmpty() }) { it.id to it.asKept() })
+        putAll(written(KeptKind.Wish, wishes) { it.id to it.asKept() })
+    }
+
+    private class Written { var of: Collection<Any?>? = null; var map: Map<KeptKey, JsonElement> = emptyMap() }
+
+    private fun <T> written(kind: KeptKind, things: Collection<T>, write: (T) -> Pair<String, JsonElement>): Map<KeptKey, JsonElement> = written.getValue(kind).run {
+        if (of != things) { map = things.associate { val (id, value) = write(it); KeptKey(kind, id) to value }; of = things }
+        map
+    }
+
+    /** Takes over what another phone did. The [changes] have been through [readKept], and what is not among them stays as it is. */
+    fun take(changes: List<Kept>) {
+        val of = changes.groupBy { it.kind }
+        of[KeptKind.Trip]?.let { trips = trips.with(it); write(TRIPS, trips) }
+        of[KeptKind.Idea]?.let { ideas = ideas.with(it); write(IDEAS, ideas) }
+        of[KeptKind.Like]?.let { changed ->
+            likes = likes.map { it.name }.toSet().with(changed).mapNotNull { name -> Activity.entries.find { it.name == name } }.toSet()
+            storeAll(LIKES, Activity.serializer(), likes.toList())
+        }
+        of[KeptKind.Plan]?.let { plans = plans.with(it, DayPlan.serializer(), { plan -> plan.key }); storeAll(PLANS, DayPlan.serializer(), plans) }
+        of[KeptKind.Done]?.let { log = log.with(it, Done.serializer(), { done -> done.id }).sortedByDescending { done -> done.date }; storeAll(LOG, Done.serializer(), log) }
+        of[KeptKind.List]?.let { lists = lists.with(it, PlaceList.serializer(), { list -> list.id }).complete(); storeAll(LISTS, PlaceList.serializer(), lists) }
+        of[KeptKind.Wish]?.let {
+            // What was already shown for a wish is this phone's own business.
+            wishes = wishes.with(it, Wish.serializer(), { wish -> wish.id }) { mine, theirs -> if (mine?.query == theirs.query) theirs.copy(seen = mine.seen) else theirs }
+            storeAll(WISHES, Wish.serializer(), wishes)
+        }
+    }
+
+    private fun Set<String>.with(changes: List<Kept>): Set<String> = changes.fold(this) { all, one -> if (one.value == null) all - one.id else all + one.id }
+
+    /** What is there keeps its place, and new things come last. */
+    private fun <T> List<T>.with(changes: List<Kept>, type: KSerializer<T>, id: (T) -> String, join: (T?, T) -> T = { _, theirs -> theirs }): List<T> {
+        val all = associateByTo(LinkedHashMap(), id)
+        changes.forEach { one -> one.value?.let { all[one.id] = join(all[one.id], Api.json.decodeFromJsonElement(type, it)) } ?: all.remove(one.id) }
+        return all.values.toList()
+    }
+
+    /** Wishes used to be numbered on each phone, so number 1 of two phones would be taken for the same one. */
+    fun nameWishes() {
+        val next = wishes.map { if (NUMBERED.matches(it.id)) it.copy(id = wishId(it.query)) else it }.distinctBy { it.id }
+        if (next != wishes) { wishes = next; storeAll(WISHES, Wish.serializer(), wishes) }
+    }
+
     private fun <T> store(key: String, type: KSerializer<T>, value: T) = put(key, Api.json.encodeToString(type, value))
     private fun <T> storeAll(key: String, type: KSerializer<T>, all: List<T>) = store(key, ListSerializer(type), all)
 
@@ -116,6 +178,7 @@ class Saved(private val settings: Settings = Settings()) {
     private fun write(key: String, ids: Set<String>) = put(key, ids.joinToString(","))
 
     private companion object {
+        val NUMBERED = Regex("wish-\\d{1,9}")
         const val INTRO = "intro.seen"
         const val TRIPS = "trips.saved"
         const val HOME = "home"

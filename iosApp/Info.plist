@@ -5,5 +5,22 @@
 	<!-- Compose Multiplatform requires this so ProMotion iPhones can draw at 120 Hz. Xcode adds everything else. -->
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<!-- Invitations: vancsplora://join/CODE. -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>CFBundleURLName</key>
+			<string>tech.hookin.vancsplora</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>vancsplora</string>
+			</array>
+		</dict>
+	</array>
+	<!-- Empty unless the app is built with the push entitlement. Then the app does not offer notifications. -->
+	<key>VancsploraPush</key>
+	<string>$(VANCSPLORA_ENTITLEMENTS)</string>
 </dict>
 </plist>

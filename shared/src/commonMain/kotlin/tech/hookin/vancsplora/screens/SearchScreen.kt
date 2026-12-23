@@ -39,9 +39,12 @@ import org.jetbrains.compose.resources.stringResource
 import tech.hookin.vancsplora.data.Bundled
 import tech.hookin.vancsplora.data.Live
 import tech.hookin.vancsplora.data.LocalAtlas
+import tech.hookin.vancsplora.data.LocalMembers
 import tech.hookin.vancsplora.data.Saved
 import tech.hookin.vancsplora.data.currentMinute
+import tech.hookin.vancsplora.data.isMember
 import tech.hookin.vancsplora.data.rememberEvents
+import tech.hookin.vancsplora.data.wishId
 import tech.hookin.vancsplora.model.*
 import tech.hookin.vancsplora.resources.*
 import tech.hookin.vancsplora.theme.Cozy
@@ -99,6 +102,7 @@ private const val PAGE = 12
 @Composable
 fun SearchScreen(saved: Saved, live: Live, memory: SearchMemory, onTrip: (String) -> Unit) {
     var query by rememberSaveable(stateSaver = QuerySaver) { mutableStateOf(SearchQuery()) }
+    val members = LocalMembers.current
     val today = currentMinute().date
     val words = rememberTextFieldState(query.words)
     val low = rememberTextFieldState(query.minPrice?.toString().orEmpty())
@@ -229,9 +233,9 @@ fun SearchScreen(saved: Saved, live: Live, memory: SearchMemory, onTrip: (String
             if (!query.isEmpty) {
                 TextAction(stringResource(Res.string.filter_clear), CozyIcons.Clear) { show(SearchQuery()) }
                 if (kept == null) {
-                    SecondaryButton(stringResource(Res.string.wish_save)) { saved.keepWish(Wish("wish-${wishes.mapNotNull { it.id.substringAfter('-').toIntOrNull() }.maxOrNull()?.plus(1) ?: 1}", query)) }
+                    SecondaryButton(stringResource(Res.string.wish_save)) { saved.keepWish(Wish(wishId(query), query)); members?.bell?.offer() }
                     Spacer(Modifier.height(6.dp))
-                    Text(stringResource(Res.string.wish_note), style = MaterialTheme.typography.bodySmall, color = Cozy.colors.inkSoft)
+                    Text(stringResource(if (isMember) Res.string.wish_note_member else Res.string.wish_note), style = MaterialTheme.typography.bodySmall, color = Cozy.colors.inkSoft)
                 } else TextAction(stringResource(Res.string.wish_forget), CozyIcons.Clear) { saved.dropWish(kept.id) }
             }
         }

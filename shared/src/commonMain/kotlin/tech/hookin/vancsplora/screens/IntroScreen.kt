@@ -39,7 +39,9 @@ import tech.hookin.vancsplora.VancouverTime
 import tech.hookin.vancsplora.data.LocalAtlas
 import tech.hookin.vancsplora.data.Bundled
 import tech.hookin.vancsplora.data.Live
+import tech.hookin.vancsplora.data.LocalMembers
 import tech.hookin.vancsplora.data.Saved
+import tech.hookin.vancsplora.data.isMember
 import tech.hookin.vancsplora.model.*
 import tech.hookin.vancsplora.resources.*
 import tech.hookin.vancsplora.theme.Cozy
@@ -341,7 +343,8 @@ private fun NearMap(origin: GeoPoint, home: Home?, active: Boolean, modifier: Mo
 private fun DonePage(home: Home?, active: Boolean, onStreaming: () -> Unit) = TourPage(
     art = { m -> DoneMap(home, active, m) },
 ) {
-    Words(Res.string.intro_done_eyebrow, Res.string.intro_done_title, Res.string.intro_done_body)
+    Words(Res.string.intro_done_eyebrow, Res.string.intro_done_title, if (isMember) Res.string.intro_done_body_member else Res.string.intro_done_body)
+    if (LocalMembers.current != null) Aside(stringResource(Res.string.intro_done_alien))
     Aside(stringResource(Res.string.intro_done_again))
     Spacer(Modifier.height(10.dp))
     TextAction(stringResource(Res.string.intro_done_streaming), onClick = onStreaming)

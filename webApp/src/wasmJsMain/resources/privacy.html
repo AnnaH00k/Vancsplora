@@ -15,6 +15,7 @@
     main { max-width: 42rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
     h1 { font-size: 2.25rem; line-height: 1.15; margin: 0 0 .5rem; letter-spacing: -.01em; }
     h2 { font-size: 1.3rem; margin: 2.5rem 0 .5rem; }
+    h3 { font-size: 1.1rem; margin: 1.5rem 0 .5rem; }
     p, ul { margin: 0 0 1rem; }
     li { margin-bottom: .4rem; }
     a { color: var(--leather); text-underline-offset: .2em; }
@@ -29,15 +30,17 @@
 <main>
   <p><a href="./">Back to Vancsplora</a></p>
   <h1>Privacy policy</h1>
-  <p class="lead">Vancsplora helps people find their way around Vancouver. It works without an account and does not track you.</p>
-  <p>Last updated: December 22, 2026</p>
+  <p class="lead">Vancsplora helps people find their way around Vancouver. It works without an account and does not track you. People with an invitation can have an account in the phone app, and this page says what that changes.</p>
+  <p>Last updated: December 23, 2026</p>
 
   <section class="short">
     <h2>In short</h2>
     <ul>
-      <li>No accounts, no adverts, no analytics, no tracking cookies.</li>
-      <li>Your checklist ticks, saved trips and home location stay on your device.</li>
-      <li>To show weather, events and search results, the app asks our server. The server does not record who asked or what you searched for.</li>
+      <li>No adverts, no analytics, no tracking cookies, with or without an account.</li>
+      <li>Without an account, everything you save stays on your device. This is always so on the website, which has no accounts.</li>
+      <li>With an account, what you save is also stored on our server, so that all your phones have it. You can download it or delete it in the app at any time.</li>
+      <li>Your exact home never leaves your device. An address you search for is sent once to find it, and not kept.</li>
+      <li>To show weather, events and search results, the app asks our server. The server does not record who asked for these or what you searched for.</li>
       <li>We never sell or share personal information.</li>
     </ul>
   </section>
@@ -46,14 +49,44 @@
   <p>Vancsplora is a small, non-commercial project run by <span class="todo">[name and postal address to be added]</span>. Contact: <span class="todo">[email address to be added]</span>.</p>
 
   <h2>What stays on your device</h2>
-  <p>The app keeps these on your phone, tablet or browser, and nowhere else:</p>
+  <p>The app keeps these on your phone, tablet or browser. Without an account they are nowhere else:</p>
   <ul>
-    <li>The trips you save, and whether you have seen the intro tour.</li>
+    <li>What you save: trips, ideas, day plans, lists of places, what you like doing, your logbook and your wishes, which are searches you keep.</li>
+    <li>The plans for today, and whether you have seen the intro tour.</li>
     <li>Your home location, if you set one (see below).</li>
     <li>The last weather, surf and event information it received, so it still works when you are offline.</li>
   </ul>
   <p>On the web this uses your browser's local storage, not cookies. You can remove it at any time: on Android, clear the app's storage or uninstall the app; on iPhone, delete the app; in a browser, clear the site's data.</p>
-  <p>If your Android device backs up app data to your Google account, your saved trips and home location may be included in that backup. That backup is between you and Google; we cannot see it.</p>
+  <p>If your Android device backs up app data to your Google account, what you saved and your home location may be included in that backup, and so may the names of your crew. iPhones do the same with iCloud. That backup is between you and Google or Apple; we cannot see it. The key that signs your phone in to an account is never part of a backup.</p>
+
+  <h2>If you join with an invitation</h2>
+  <p>Accounts are only for people who were invited, and only in the Android and iPhone apps. Nobody joins by accident: you type or open a code, add a name and press Join. From then on our server stores:</p>
+  <ul>
+    <li><strong>You:</strong> the name you chose, whether you live in Vancouver or visit, who you live with in the app and who you are connected to.</li>
+    <li><strong>Your devices:</strong> the model of each phone, such as "iPhone", and the day it was last used. The key that signs a phone in is stored only as a fingerprint from which it cannot be worked out.</li>
+    <li><strong>What you save:</strong> trips, ideas, day plans, lists of places, what you like doing, your logbook with its dates, places, costs and the names you write into it, and your wishes. It is stored so that your phones show the same.</li>
+    <li><strong>A rough starting point,</strong> but only while you keep a wish and have set where you live: your home rounded to a grid square about 500 metres across. The server uses it to work out what the way costs. The exact place is never sent.</li>
+    <li><strong>For each wish,</strong> what already matched it, so you hear only about what is new.</li>
+    <li><strong>Requests for new features</strong> that you send to the tech alien. The person who runs Vancsplora reads them, with your name, and decides about them.</li>
+    <li><strong>An address for notifications,</strong> but only after you said yes to them (see below).</li>
+  </ul>
+  <p>Other members see your name and whether you live in Vancouver or visit. They do not see what you save, your devices or your starting point.</p>
+  <p>We store this to give you the account you asked for (Article 6(1)(b) GDPR). Notifications rest on your consent (Article 6(1)(a) GDPR), which you can take back in the app at any time.</p>
+
+  <h3>Where, and for how long</h3>
+  <p>The server is a computer in a private home in Germany. It keeps your data as long as you have an account. When you remove something, the server keeps a note for about 180 days that it was removed, without what was in it, so that your other phones remove it too. Every night the server makes a safety copy, and the last seven of them are kept on the same computer. An invitation that nobody uses runs out after seven days.</p>
+
+  <h3>Download, sign out, delete</h3>
+  <ul>
+    <li><strong>Download my data</strong> in your profile gives you a file with your account, everything you saved and your requests. It leaves out only what is of technical use: the address for notifications and the list of what already matched a wish.</li>
+    <li><strong>Sign out</strong> removes one phone from your account. Your account stays, and so does everything saved on that phone.</li>
+    <li><strong>Delete my account and data</strong> removes all of the above from the server at once and signs out all your phones. The nightly copies that still contain it are gone after a week. What is saved on your phone stays there until you remove it or delete the app.</li>
+  </ul>
+  <p>Vancsplora works without an account. If you do not join, you miss the notifications, the tech alien and having the same things on several phones, and nothing else.</p>
+
+  <h2>Notifications</h2>
+  <p>The app asks about notifications only if you have an account, and only after you keep a wish or ask for a feature. If you say yes, your phone gets an address for messages from Apple (iPhone) or Google (Android, through Firebase Cloud Messaging), and our server stores it. To give out the address, Google also creates an identifier for this installation of the app. When there is news, our server sends a short message such as "There is news about a feature you asked for." to Apple or Google, who deliver it under the <a href="https://www.apple.com/legal/privacy/">Apple privacy policy</a> or the <a href="https://policies.google.com/privacy">Google privacy policy</a>. The message does not say what you searched for, saved or wrote. We do not use Google Analytics or any other statistics.</p>
+  <p>Turning notifications off in the app, signing out or deleting your account removes the address from our server.</p>
 
   <h2>What our server receives</h2>
   <p>When the app shows the weather, surf conditions or events, or when you search for a place, it sends a request to our server at datadino.tailcb612b.ts.net/vancsplora. Like any web request, it includes your IP address and basic technical details such as your browser or app version. A search request also contains the words you typed and any filters you chose, and an address search contains the address you typed.</p>
@@ -61,7 +94,7 @@
   <ul>
     <li>It does not keep an access log, so it does not store your IP address or your searches.</li>
     <li>To limit how many requests one visitor can make per minute, it holds a short-lived count per IP address in memory. The count disappears within minutes and is never written to disk.</li>
-    <li>It does not build profiles, set cookies or link one request to another.</li>
+    <li>It does not build profiles, set cookies or link one of these requests to another, also not to an account.</li>
   </ul>
   <p>Our legal basis for this short processing is our legitimate interest in running a working, secure service (Article 6(1)(f) GDPR).</p>
 
@@ -72,12 +105,12 @@
     <li><strong>A neighbourhood.</strong> You pick it from a list that is part of the app. Nothing is sent anywhere to make this choice.</li>
     <li><strong>Nothing.</strong> Distances start from downtown Vancouver, at Waterfront Station.</li>
   </ul>
-  <p>The address or neighbourhood you choose is stored only on your device, in the same place as your ticks. You can remove it at any time on the "Where you live" screen, or by clearing the app's data.</p>
-  <p>When the app asks our server for places sorted by distance, it sends only a rough area: your location rounded to a grid square about 500 metres across. The server rounds it again before using it, and does not keep it.</p>
+  <p>The address or neighbourhood you choose is stored only on your device, also if you have an account. You can remove it at any time on the "Where you live" screen, or by clearing the app's data.</p>
+  <p>When the app asks our server for places sorted by distance, it sends only a rough area: your location rounded to a grid square about 500 metres across. The server rounds it again before using it, and does not keep it. The one exception is the rough starting point for wishes in an account, described above.</p>
 
   <h2>Tailscale and GitHub</h2>
-  <p>Requests to our server pass through Tailscale Funnel, which connects it to the internet. The connection stays encrypted until it reaches our server, so Tailscale cannot read what you send, but it processes your IP address and connection details to deliver the request, under its own <a href="https://tailscale.com/privacy-policy">privacy policy</a>.</p>
-  <p>The website is hosted on GitHub Pages. When you open it, GitHub receives your IP address and request details to deliver the page, under the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub General Privacy Statement</a>. The Android and iPhone apps do not contact GitHub.</p>
+  <p>Requests to our server, also those of an account, pass through Tailscale Funnel, which connects it to the internet. The connection stays encrypted until it reaches our server, so Tailscale cannot read what you send, but it processes your IP address and connection details to deliver the request, under its own <a href="https://tailscale.com/privacy-policy">privacy policy</a>.</p>
+  <p>The website is hosted on GitHub Pages. When you open it, GitHub receives your IP address and request details to deliver the page, under the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub General Privacy Statement</a>. The Android and iPhone apps do not contact GitHub. An invitation link opens a page on this website. Its code stands after the # sign, a part of the address that browsers do not send to GitHub.</p>
   <p>Tailscale and GitHub may process this data outside your country, including in the United States and Canada.</p>
 
   <h2>Where the information in the app comes from</h2>
@@ -97,10 +130,10 @@
   <p>The fonts and illustrations are part of the app. Opening Vancsplora does not load fonts, scripts or images from other companies.</p>
 
   <h2>Children</h2>
-  <p>Vancsplora is meant for adults moving to or visiting Vancouver. It does not knowingly collect information from anyone, including children.</p>
+  <p>Vancsplora is meant for adults moving to or visiting Vancouver. It does not knowingly collect information from children.</p>
 
   <h2>Your rights</h2>
-  <p>Because we store no personal information on our server, there is usually nothing for us to show, correct or delete. You still have the right to ask what we hold about you, to object, and to complain to a data protection authority. In Canada, you can contact the <a href="https://www.priv.gc.ca/">Office of the Privacy Commissioner of Canada</a>. In the European Union, you can contact your local data protection authority. To ask us anything about privacy, write to <span class="todo">[email address to be added]</span>.</p>
+  <p>Without an account we store no personal information about you on our server, so there is usually nothing for us to show, correct or delete. With an account you can see, download, correct and delete your data yourself in the app. In both cases you have the right to get a copy of it, to have it corrected, deleted or its use limited, to take back your consent, to ask what we hold about you, to object, and to complain to a data protection authority. In Canada, you can contact the <a href="https://www.priv.gc.ca/">Office of the Privacy Commissioner of Canada</a>. In the European Union, you can contact your local data protection authority. To ask us anything about privacy, write to <span class="todo">[email address to be added]</span>.</p>
 
   <h2>Changes to this policy</h2>
   <p>If the app starts to handle information differently, we will update this page and the date at the top before the change takes effect.</p>
