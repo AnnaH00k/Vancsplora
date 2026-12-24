@@ -2,13 +2,44 @@
 <resources>
     <string name="stream_eyebrow">Watch at home</string>
     <string name="stream_title">Streaming in Canada</string>
-    <string name="stream_intro">Catalogues differ from other countries. Start with the show you want.</string>
+    <string name="stream_intro">Catalogues differ from other countries. Type a movie or series to see where it is.</string>
     <string name="stream_search">What do you want to watch?</string>
-    <string name="stream_none">No service in this guide lists that. Try the name of a channel or another show.</string>
+    <string name="stream_none">No movie, series or service by that name. Check the spelling, or try fewer words.</string>
     <string name="stream_carries_line">Look here for %1$s</string>
     <string name="stream_open">Open %1$s</string>
     <string name="stream_list_separator">, </string>
     <string name="stream_checked">Checked on %1$s %2$d, %3$d</string>
     <string name="stream_note">Prices and catalogues change. The service's own page has the last word.</string>
     <string name="stream_card_body">HBO Max is not sold on its own in Canada. Find where your shows are.</string>
+    <string name="stream_titles">Movies and series</string>
+    <string name="stream_searching">Searching…</string>
+    <plurals name="stream_count">
+        <item quantity="one">%1$d title found</item>
+        <item quantity="other">%1$d titles found</item>
+    </plurals>
+    <string name="stream_no_titles">No movie or series by that name.</string>
+    <string name="stream_away">The search for movies and series does not answer right now.</string>
+    <string name="stream_retry">Try again</string>
+    <string name="stream_justwatch">Search on JustWatch Canada</string>
+    <string name="stream_movie">Movie</string>
+    <string name="stream_series">Series</string>
+    <string name="stream_offer_stream">Included with</string>
+    <string name="stream_offer_free">Free</string>
+    <string name="stream_offer_ads">Free with ads</string>
+    <string name="stream_offer_rent">Rent</string>
+    <string name="stream_offer_buy">Buy</string>
+    <string name="stream_offer_rent_buy">Rent or buy</string>
+    <string name="stream_offer_line">%1$s: %2$s</string>
+    <string name="stream_through">%1$s (through %2$s)</string>
+    <string name="stream_through_or">%1$s or %2$s</string>
+    <string name="stream_nowhere">Not on any service in Canada right now</string>
+    <string name="stream_unchecked">Could not be checked just now</string>
+    <string name="stream_details">Open the page that shows where to watch it</string>
+    <string name="stream_more">Show more</string>
+    <string name="stream_seasons">A service may have only some seasons of a series. Look there before you subscribe.</string>
+    <string name="stream_tmdb">TMDB</string>
+    <string name="stream_credit">This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</string>
+    <string name="stream_credit_justwatch">Where to watch: JustWatch</string>
+    <string name="stream_guide">Services in this guide</string>
+    <string name="stream_guide_more">More services in this guide</string>
 </resources>

@@ -279,12 +279,20 @@ fun TextAction(label: String, icon: ImageVector = CozyIcons.Arrow, onClick: () -
 /** Opens [url] in the browser. */
 @Composable
 fun LinkAction(label: String, url: String) {
+    val open = rememberBrowser()
+    TextAction(label, CozyIcons.External) { open(url) }
+}
+
+/** Opens web addresses in the browser. Some devices have none, and some links are refused. Doing nothing beats crashing. */
+@Composable
+fun rememberBrowser(): (String) -> Unit {
     val handler = LocalUriHandler.current
-    // Some devices have no browser, and some links are refused. Doing nothing beats crashing.
-    TextAction(label, CozyIcons.External) {
-        try {
-            handler.openUri(url)
-        } catch (_: Exception) {
+    return remember(handler) {
+        { url ->
+            try {
+                handler.openUri(url)
+            } catch (_: Exception) {
+            }
         }
     }
 }

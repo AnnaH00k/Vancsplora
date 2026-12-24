@@ -15,6 +15,7 @@ import kotlinx.serialization.json.Json
  *   Only when someone presses Save, never while typing.
  * - [PLACES] also takes `near=49.268,-123.155`: then results are sorted nearest first. The app snaps it to [NEAR_STEP] before sending,
  *   and the server snaps it again, so a home address never leaves the device.
+ * - [TITLES] `?q=cinderella&page=1` → [TitlePage]: movies and series, and where they can be watched in Canada
  * - [CATALOGUE] `?have=3` → [Catalogue], without its lists when the app already has that version or a newer one
  * - [HEALTH] → [Health]
  *
@@ -27,6 +28,7 @@ object Api {
     const val WEATHER = "/v1/weather"
     const val SURF = "/v1/surf"
     const val GEOCODE = "/v1/geocode"
+    const val TITLES = "/v1/titles"
     const val CATALOGUE = "/v1/catalogue"
 
     /** Degrees. A grid of about 550 m north to south and 360 m east to west: fine for sorting, too coarse to find a house. */
@@ -38,6 +40,8 @@ object Api {
 
     const val MAX_LIMIT = 50
     const val MAX_QUERY = 80
+    /** Fewer letters than this are not a search for a movie or series yet. */
+    const val MIN_TITLE = 2
 
     val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
 }

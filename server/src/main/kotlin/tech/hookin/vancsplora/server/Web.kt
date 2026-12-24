@@ -56,13 +56,14 @@ interface Data {
 
 /**
  * How many requests one visitor, and everyone together, may make in a minute, and how many address searches one
- * visitor may make in ten minutes. Saving a home address takes one or two.
+ * visitor may make in ten minutes. Saving a home address takes one or two. [titles] is the same for movies and series,
+ * where every pause while typing is a search.
  *
  * For members: attempts to join in ten minutes, for one visitor and for all, wrong tokens in ten minutes from one
  * visitor, and requests of one member in a minute.
  */
 class Limits(
-    val perClient: Int = 120, val total: Int = 3_000, val geocode: Int = 10,
+    val perClient: Int = 120, val total: Int = 3_000, val geocode: Int = 10, val titles: Int = 60,
     val joins: Int = 5, val allJoins: Int = 50, val wrongTokens: Int = 30, val perMember: Int = 120,
 )
 
@@ -71,6 +72,7 @@ private class BadInput(override val message: String) : Exception(message)
 private val JSON = ContentType.Application.Json.withCharset(Charsets.UTF_8)
 private val EVERYONE = RateLimitName("everyone")
 private val ADDRESSES = RateLimitName("addresses")
+private val TITLES = RateLimitName("titles")
 private val log = LoggerFactory.getLogger("vancsplora.web")
 
 fun Application.api(
@@ -80,6 +82,8 @@ fun Application.api(
     clock: Clock = Clock.System,
     /** Null when address search is off. */
     geocoder: Geocoder? = null,
+    /** Null when the search for movies and series is off. */
+    titles: Titles? = null,
     /** Null leaves only the public API. */
     members: Members? = null,
     /** The address of whoever is at the other end of the connection. Tests replace it. */
@@ -113,6 +117,7 @@ fun Application.api(
         status(HttpStatusCode.Forbidden) { call, code -> call.problem(code, "This website may not use the API.") }
         status(HttpStatusCode.TooManyRequests) { call, code ->
             if (call.request.path() == Api.GEOCODE) call.problem(code, "That was a lot of address searches. Try again in 10 minutes.")
+            else if (call.request.path() == Api.TITLES) call.problem(code, "That was a lot of searches. Try again in 10 minutes.")
             else call.problem(code, "Too many requests. Wait a minute.")
         }
     }
@@ -126,6 +131,11 @@ fun Application.api(
         // Each search costs a turn at the address service, which we ask at most once a second.
         register(ADDRESSES) {
             rateLimiter(limit = limits.geocode, refillPeriod = 10.minutes)
+            requestKey { clientKey(peer(it), it.request.headers[config.clientHeader], config.trustedProxies, config.clientHeaderIsList) }
+        }
+        // One search asks the source about forty times: twice for the titles, then once for each of them.
+        register(TITLES) {
+            rateLimiter(limit = limits.titles, refillPeriod = 10.minutes)
             requestKey { clientKey(peer(it), it.request.headers[config.clientHeader], config.trustedProxies, config.clientHeaderIsList) }
         }
     }
@@ -178,6 +188,23 @@ fun Application.api(
                         return@read call.problem(HttpStatusCode.BadGateway, "Address search is not answering right now. Try again later.")
                     }
                     call.send(ListSerializer(GeoMatch.serializer()), found, Duration.ZERO)
+                }
+            }
+            rateLimit(TITLES) {
+                read(Api.TITLES) {
+                    val q = text("q", Api.MAX_QUERY)
+                    if (q == null || q.count { it.isLetterOrDigit() } < Api.MIN_TITLE) throw BadInput("\"q\" must have at least ${Api.MIN_TITLE} letters or numbers.")
+                    val page = number("page", 1..Titles.MAX_PAGES) ?: 1
+                    val titles = titles ?: return@read call.problem(HttpStatusCode.ServiceUnavailable, "The search for movies and series is switched off.")
+                    val found = try {
+                        titles.find(q, page)
+                    } catch (_: Busy) {
+                        call.response.header(HttpHeaders.RetryAfter, "5")
+                        return@read call.problem(HttpStatusCode.ServiceUnavailable, "Many people are searching right now. Try again in a few seconds.")
+                    } catch (_: FetchProblem) {
+                        return@read call.problem(HttpStatusCode.BadGateway, "The search for movies and series is not answering right now. Try again later.")
+                    }
+                    call.send(TitlePage.serializer(), found, Duration.ZERO)
                 }
             }
             read(Api.CATALOGUE) {

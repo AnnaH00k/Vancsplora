@@ -21,6 +21,8 @@ class Config(
     /** Where the proxy writes the visitor's address: Cloudflare uses its own header, Tailscale Funnel X-Forwarded-For. */
     val clientHeader: String = CLOUDFLARE,
     val ticketmasterKey: String? = null,
+    /** The free key of The Movie Database. Null switches the search for movies and series off. */
+    val tmdbKey: String? = null,
     /** When events are fetched, on Vancouver's clock, wherever the server stands. */
     val eventTimes: List<LocalTime> = listOf(LocalTime(6, 0), LocalTime(12, 0), LocalTime(19, 0)),
     /** Event ids, or the start of their web addresses, to leave out, for when an organiser asks for a removal. */
@@ -68,6 +70,9 @@ class Config(
                     }
                 } ?: default.clientHeader,
                 ticketmasterKey = value("TICKETMASTER_API_KEY"),
+                tmdbKey = value("TMDB_API_KEY")?.also {
+                    require(TMDB_KEY.matches(it)) { "TMDB_API_KEY must be the short API key, 32 letters and numbers, not the read access token" }
+                },
                 eventTimes = list("EVENT_TIMES")?.map { text ->
                     requireNotNull(runCatching { LocalTime.parse(text) }.getOrNull()?.takeIf { text.length == 5 }) { "EVENT_TIMES must look like 06:00,12:00,19:00" }
                 }?.sorted() ?: default.eventTimes,
@@ -120,6 +125,7 @@ class Config(
         /** A name, never a bare IP address: the last part has to start with a letter. */
         private val HOST = Regex("([a-z0-9-]+\\.)+[a-z][a-z0-9-]*")
         private val APPLE_ID = Regex("[A-Z0-9]{10}")
+        private val TMDB_KEY = Regex("[0-9a-f]{32}")
         private val PATH = Regex("(/[A-Za-z0-9_-]+)*")
     }
 }

@@ -199,7 +199,7 @@ private fun Pages(phone: Phone?, saved: Saved, onNavigationReady: suspend (NavCo
                                         Explore.Search -> SearchScreen(saved, live, searched, ::openTrip)
                                         Explore.Trips -> TripsScreen(saved, ::openTrip)
                                         Explore.Events -> EventsScreen(live, saved.home)
-                                        Explore.Streaming -> StreamingScreen()
+                                        Explore.Streaming -> StreamingScreen(live)
                                     }
                                 }
                             }

@@ -203,3 +203,37 @@ data class StreamingService(
     val url: String,
     val checked: LocalDate,
 )
+
+/** One page of a search for movies and series. [total] counts those on all [pages]. */
+@Serializable data class TitlePage(val total: Int, val page: Int, val pages: Int, val items: List<Title>)
+
+@Serializable enum class TitleKind { Movie, Series }
+
+@Serializable
+data class Title(
+    val id: String,
+    val kind: TitleKind,
+    val name: String,
+    val year: Int? = null,
+    /** A page that shows where to watch it, or what it is when nobody in Canada has it. */
+    val link: String,
+    /** Null when it could not be checked, which is not the same as [Offers.none]. */
+    val offers: Offers? = null,
+)
+
+/** Where a title can be watched in Canada. */
+@Serializable
+data class Offers(
+    /** Part of a subscription. */
+    val stream: List<Offer> = emptyList(),
+    val free: List<Offer> = emptyList(),
+    /** Free, with advertisements. */
+    val ads: List<Offer> = emptyList(),
+    val rent: List<Offer> = emptyList(),
+    val buy: List<Offer> = emptyList(),
+) {
+    val none: Boolean get() = listOf(stream, free, ads, rent, buy).all { it.isEmpty() }
+}
+
+/** A service by [name]. [through] is set when it is only to be had as an extra inside others, such as Amazon. */
+@Serializable data class Offer(val name: String, val through: List<String> = emptyList())

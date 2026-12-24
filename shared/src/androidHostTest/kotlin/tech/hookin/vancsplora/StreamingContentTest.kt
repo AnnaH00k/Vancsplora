@@ -36,4 +36,11 @@ class StreamingContentTest {
         assertEquals("sportsnet", searchStreaming(streaming, "canucks").first().id)
         assertTrue(searchStreaming(streaming, "no such show").isEmpty())
     }
+
+    @Test
+    fun servicesAreNamedAsInTheSearch() {
+        // The server's names for them, see services() in Titles.kt. With another name, the price would not be shown.
+        val names = streaming.map { it.name }
+        assertEquals(emptyList(), listOf("Crave", "Netflix", "Prime Video", "Disney+", "Apple TV", "Paramount+", "CBC Gem", "Global TV", "Knowledge Network") - names.toSet())
+    }
 }

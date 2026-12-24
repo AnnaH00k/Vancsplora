@@ -2,7 +2,10 @@ package tech.hookin.vancsplora
 
 import kotlin.test.*
 import kotlinx.datetime.LocalDate
+import tech.hookin.vancsplora.data.isKnownFor
 import tech.hookin.vancsplora.data.searchStreaming
+import tech.hookin.vancsplora.data.servicesFor
+import tech.hookin.vancsplora.data.wantsTitles
 import tech.hookin.vancsplora.model.*
 
 class StreamingTest {
@@ -44,4 +47,40 @@ class StreamingTest {
 
     @Test
     fun searchMatchesWordStartsOnly() = assertTrue(found("art").isEmpty())
+
+    private fun title(offers: Offers?) = Title("movie-1", TitleKind.Movie, "Cinderella", 2015, "https://example.org", offers)
+
+    @Test
+    fun theGuideShowsServicesThatHaveAFoundTitle() {
+        val found = listOf(
+            title(null),
+            title(Offers(stream = listOf(Offer("Disney+"), Offer("Netflix")), rent = listOf(Offer("CBC Gem")))),
+            title(Offers(stream = listOf(Offer("TSN", listOf("Amazon"))), free = listOf(Offer("Disney+")))),
+        )
+        assertEquals(listOf("Disney+"), servicesFor(services, "cinderella", found).map { it.name })
+        // What fits the words comes first, and nothing twice.
+        assertEquals(listOf("Crave", "Disney+"), servicesFor(services, "hbo", found).map { it.name })
+        assertEquals(services, servicesFor(services, "", emptyList()))
+    }
+
+    @Test
+    fun onlyWhatAServiceCarriesMakesItKnownForThat() {
+        assertEquals(listOf("Crave"), services.filter { it.isKnownFor("hbo") }.map { it.name })
+        assertEquals(listOf("Disney+"), services.filter { it.isKnownFor("disney") }.map { it.name })
+        assertTrue(services.none { it.isKnownFor("cinderella") })
+    }
+
+    @Test
+    fun oneLetterIsNotASearchYet() {
+        assertFalse(wantsTitles(""))
+        assertFalse(wantsTitles("a ."))
+        assertTrue(wantsTitles("It"))
+        assertTrue(wantsTitles("千と"))
+    }
+
+    @Test
+    fun noOffersIsNotTheSameAsNotChecked() {
+        assertTrue(Offers().none)
+        assertFalse(Offers(ads = listOf(Offer("Tubi TV"))).none)
+    }
 }

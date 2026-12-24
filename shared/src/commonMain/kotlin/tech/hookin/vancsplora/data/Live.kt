@@ -54,6 +54,10 @@ class Live(
         return fetch(Api.GEOCODE, "q" to text)?.let { decode(ListSerializer(GeoMatch.serializer()), it) }
     }
 
+    /** Movies and series, and where to watch them in Canada. Not kept on the device. */
+    suspend fun titles(q: String, page: Int = 1): TitlePage? =
+        fetch(Api.TITLES, "q" to q.trim().take(Api.MAX_QUERY), "page" to "$page")?.let { decode(TitlePage.serializer(), it) }
+
     private suspend fun <T> keep(path: String, type: KSerializer<T>, vararg query: Pair<String, String?>): Answer<T>? {
         val text = fetch(path, *query)
         val fresh = text?.let { decode(type, it) }

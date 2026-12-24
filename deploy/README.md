@@ -68,7 +68,7 @@ Copy the settings. Only root can read them:
     sudo install -o root -g root -m 600 ~/server.env.example /etc/vancsplora/server.env
     sudo nano /etc/vancsplora/server.env
 
-In `nano`, paste the Ticketmaster key if you have one, then press Ctrl+O, Enter, Ctrl+X. Leave `GEOCODER_URL` empty unless you want address search off (`off`). Never put this file in the project folder or in a message.
+In `nano`, paste the Ticketmaster key and the TMDB key if you have them, then press Ctrl+O, Enter, Ctrl+X. Leave `GEOCODER_URL` empty unless you want address search off (`off`). Never put this file in the project folder or in a message.
 
 Start it, now and after every restart:
 
@@ -370,6 +370,7 @@ Then delete the tunnel (Zero Trust, Networks) and the `api` DNS record in the Cl
 - **Open-Meteo** (weather, surf): free only while the app has no adverts and no subscriptions. Show the `source` text next to the data, with a link to https://open-meteo.com.
 - **BC Address Geocoder** (address search, https://www2.gov.bc.ca/gov/content/data/geographic-data-services/location-services/geocoder), run by the Province of British Columbia: show its source next to the results ("Address search: Province of British Columbia"). Used without a key; heavier use needs a free key from the province. The server asks at most once a second for everyone together, keeps answers in memory for a day and never on disk, and each visitor may search 10 times in 10 minutes. The app searches only when someone presses Save. To switch it off at once, set `GEOCODER_URL=off` and restart; the app needs no update. The privacy policy must say that typed addresses go through our server to the province, whose privacy statement applies.
 - **Ticketmaster** (events): no income from it, always link to the event's page, and remove an event within 24 hours when its owner asks (`HIDDEN_EVENTS` in the settings). The app needs a privacy policy.
+- **TMDB** (movies and series, https://www.themoviedb.org/api-terms-of-use): free only while the app earns nothing. Show their logo unchanged, less prominent than our own, with the sentence "This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB." Where to watch something comes from JustWatch, which must be named too, or they take the key away. Nothing may be kept longer than six months; the server keeps answers in memory for a day. Not for use with artificial intelligence. They allow about 40 requests a second, and the server has at most 8 on the way at once. To switch the search off, empty `TMDB_API_KEY` and restart; the app then shows its own guide and a link to JustWatch.
 
 ## Docker instead
 

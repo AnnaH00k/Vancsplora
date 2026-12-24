@@ -63,6 +63,21 @@ class LiveTest {
     }
 
     @Test
+    fun titlesAreAskedPageByPageAndNotKept() = runTest {
+        val settings = MemorySettings()
+        val asked = mutableListOf<String>()
+        val http = HttpClient(MockEngine { request ->
+            asked += request.url.toString()
+            respond("""{"total":1,"page":2,"pages":2,"items":[{"id":"series-77236","kind":"Series","name":"A Discovery of Witches","year":2018,"link":"https://example.org","offers":{"stream":[{"name":"Shudder","through":["Amazon"]}]}},{"id":"movie-1","kind":"Movie","name":"Witches","link":"https://example.org"}]}""")
+        })
+        val page = Live(http, settings, "http://test").titles(" discovery witches ", 2)
+        assertEquals("http://test/v1/titles?q=discovery+witches&page=2", asked.single())
+        assertEquals(listOf("Amazon"), page?.items?.first()?.offers?.stream?.single()?.through)
+        assertNull(page?.items?.last()?.offers)
+        assertEquals(0, settings.size)
+    }
+
+    @Test
     fun placesNearSendOnlyTheSnappedPoint() = runTest {
         val asked = mutableListOf<String>()
         val http = HttpClient(MockEngine { request ->

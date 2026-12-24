@@ -34,6 +34,7 @@ fun main(args: Array<String>) {
     val outbound = Outbound(hosts = Outbound.HOSTS + listOfNotNull(config.geocoder?.host))
     val feeds = Feeds(config, outbound).also { it.start(scope) }
     val geocoder = config.geocoder?.let { Geocoder(outbound, config) }
+    val titles = config.tmdbKey?.let { Titles(outbound, it) }
 
     val accounts = Accounts(database)
     val searches = Searches(database, feeds)
@@ -42,7 +43,7 @@ fun main(args: Array<String>) {
     scope.launch { Outbox(database, senders).run() }
     scope.launch { Backups(database, config.dataDir).run() }
 
-    val server = embeddedServer(Netty, configure = { small(config.host, config.port) }) { api(config, feeds, geocoder = geocoder, members = members) }
+    val server = embeddedServer(Netty, configure = { small(config.host, config.port) }) { api(config, feeds, geocoder = geocoder, titles = titles, members = members) }
 
     Runtime.getRuntime().addShutdownHook(Thread {
         server.stop(gracePeriodMillis = 500, timeoutMillis = 3_000)
