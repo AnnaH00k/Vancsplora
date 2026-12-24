@@ -36,10 +36,9 @@ android {
 
     buildTypes {
         release {
-            optimization {
-                enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
-            }
+            // Shrinking only these packages broke Kotlin's own text functions, and the app stopped at the start with an
+            // IllegalAccessError. It would save about 8 MB. Before turning it on again, start a release build on a phone.
+            optimization { enable = false }
         }
     }
     compileOptions {
@@ -59,4 +58,8 @@ dependencies {
     implementation(libs.androidx.work)
     // Only the messages. No analytics, and no plugin that would read a file of keys from the project.
     implementation(libs.firebase.messaging)
+    constraints {
+        // Firebase asks for a version from 2019, with which asking for permissions may fail. The app itself uses none of it.
+        implementation(libs.androidx.fragment)
+    }
 }
