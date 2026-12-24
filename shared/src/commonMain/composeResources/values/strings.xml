@@ -59,6 +59,10 @@
     <string name="profile_clear_ask">This deletes where you live, what you like, your saved trips, ideas and plans, your logbook, your wishes and your lists of places. It cannot be undone.</string>
     <string name="profile_clear_member">It is deleted from your other phones and our server too. Your account and the lists you share with your household stay. You can delete your account further up, under Your account.</string>
     <string name="profile_home">Where you live</string>
+    <string name="look_title">Appearance</string>
+    <string name="look_system">Like your device</string>
+    <string name="look_light">Light</string>
+    <string name="look_dark">Dark</string>
     <string name="profile_tour">Take the tour again</string>
     <string name="privacy">Privacy</string>
     <string name="today_stream_open">Find a service</string>

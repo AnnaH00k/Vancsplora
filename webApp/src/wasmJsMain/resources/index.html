@@ -11,9 +11,12 @@
   <meta name="theme-color" content="#EADBBE" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#240403" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="favicon.png" type="image/png">
+  <script src="look.js"></script>
   <style>
     :root { color-scheme: light dark; --paper: #EADBBE; --ink: #240403; }
-    @media (prefers-color-scheme: dark) { :root { --paper: #240403; --ink: #F1E6CE; } }
+    @media (prefers-color-scheme: dark) { :root:not([data-look="Light"]) { --paper: #240403; --ink: #F1E6CE; } }
+    :root[data-look="Light"] { color-scheme: light; }
+    :root[data-look="Dark"] { color-scheme: dark; --paper: #240403; --ink: #F1E6CE; }
     html, body, #app { margin: 0; width: 100%; height: 100%; overflow: hidden; }
     body { background: var(--paper); color: var(--ink); font: 1rem/1.5 system-ui, sans-serif; }
     noscript { display: block; padding: 2rem; }

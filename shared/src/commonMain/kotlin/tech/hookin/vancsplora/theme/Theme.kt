@@ -1,6 +1,5 @@
 package tech.hookin.vancsplora.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
@@ -136,7 +135,7 @@ private fun cozyTypography(text: FontFamily, pen: FontFamily): Typography {
 }
 
 @Composable
-fun CozyTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+fun CozyTheme(dark: Boolean, content: @Composable () -> Unit) {
     val p = if (dark) DarkPalette else LightPalette
     val base = if (dark) darkColorScheme() else lightColorScheme()
     val scheme = base.copy(

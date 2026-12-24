@@ -59,6 +59,8 @@ import tech.hookin.vancsplora.resources.*
 import tech.hookin.vancsplora.screens.*
 import tech.hookin.vancsplora.theme.Cozy
 import tech.hookin.vancsplora.theme.CozyTheme
+import tech.hookin.vancsplora.theme.SystemFollows
+import tech.hookin.vancsplora.theme.isDark
 import tech.hookin.vancsplora.ui.Chip
 import tech.hookin.vancsplora.ui.CozyIcons
 import tech.hookin.vancsplora.ui.LocalReduceMotion
@@ -111,11 +113,18 @@ private const val PERSON = "crew/person"
  * the web version tie navigation to the address bar and back button.
  */
 @Composable
-fun App(phone: Phone? = null, onNavigationReady: suspend (NavController) -> Unit = {}) = CozyTheme {
+fun App(phone: Phone? = null, onNavigationReady: suspend (NavController) -> Unit = {}) {
+    val saved = remember { Saved() }
+    val dark = saved.look.isDark()
+    SystemFollows(saved.look, dark)
+    CozyTheme(dark) { Pages(phone, saved, onNavigationReady) }
+}
+
+@Composable
+private fun Pages(phone: Phone?, saved: Saved, onNavigationReady: suspend (NavController) -> Unit) {
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
     val current = Tab.entries.firstOrNull { entry?.destination?.route?.substringBefore('/') == it.route } ?: Tab.Today
-    val saved = remember { Saved() }
     val live = remember { Live() }
     val atlas = remember { Atlas(live) }
     LaunchedEffect(atlas) { atlas.refresh() }

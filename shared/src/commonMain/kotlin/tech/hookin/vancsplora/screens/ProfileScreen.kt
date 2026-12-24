@@ -1,6 +1,8 @@
 package tech.hookin.vancsplora.screens
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -25,6 +27,7 @@ import tech.hookin.vancsplora.data.isMember
 import tech.hookin.vancsplora.model.*
 import tech.hookin.vancsplora.resources.*
 import tech.hookin.vancsplora.theme.Cozy
+import tech.hookin.vancsplora.theme.Look
 import tech.hookin.vancsplora.ui.*
 import tech.hookin.vancsplora.ui.map.GeoBounds
 import tech.hookin.vancsplora.ui.map.GeoMap
@@ -96,6 +99,7 @@ fun ProfileScreen(saved: Saved, onTrip: (String) -> Unit, onTrips: () -> Unit, o
                 }
                 DataRow(lead = null, title = stringResource(Res.string.where_title), sub = stringResource(shown), trail = stringResource(Res.string.crew_change), onClick = onWhere)
             }
+            LookRow(saved)
             DataRow(lead = null, title = stringResource(Res.string.today_how_it_works), sub = stringResource(Res.string.profile_tour), onClick = onIntro)
             members?.let {
                 BellRow(it)
@@ -113,6 +117,23 @@ fun ProfileScreen(saved: Saved, onTrip: (String) -> Unit, onTrips: () -> Unit, o
             ) { saved.clear(); Reply.Yes(Unit) }
         }
     }
+}
+
+private val Look.label: StringResource
+    get() = when (this) {
+        Look.System -> Res.string.look_system
+        Look.Light -> Res.string.look_light
+        Look.Dark -> Res.string.look_dark
+    }
+
+/** Looks like the rows around it, with the choices right there instead of behind a tap. */
+@Composable
+private fun LookRow(saved: Saved) = Column {
+    Text(stringResource(Res.string.look_title), Modifier.padding(top = 10.dp), style = MaterialTheme.typography.titleSmall)
+    Box(Modifier.selectableGroup()) {
+        ChipRow { Look.entries.forEach { look -> Chip(stringResource(look.label), look == saved.look, single = true) { saved.chooseLook(look) } } }
+    }
+    HorizontalDivider(color = Cozy.colors.line)
 }
 
 /** What was done so far, in figures, on a map and as a list. */

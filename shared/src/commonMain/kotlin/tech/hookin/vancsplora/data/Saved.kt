@@ -10,6 +10,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.jsonArray
 import tech.hookin.vancsplora.model.*
 import tech.hookin.vancsplora.screens.MapKind
+import tech.hookin.vancsplora.theme.Look
 
 /**
  * What the reader keeps, where they live, and whether they have seen the intro. The screens know only this, with or
@@ -72,6 +73,10 @@ class Saved(private val settings: Settings = Settings()) {
     /** What the map shows. It belongs to this screen, so it is not kept in step with other phones. */
     var onMap by mutableStateOf(settings.getStringOrNull(ON_MAP)?.split(' ')?.let { names -> MapKind.entries.filter { it.name in names }.toSet() } ?: MapKind.FIRST); private set
     fun showOnMap(kinds: Set<MapKind>) { onMap = kinds; put(ON_MAP, kinds.joinToString(" ") { it.name }) }
+
+    /** Light or dark. Each phone has its own, and it stays when everything is deleted: it says nothing about anyone. */
+    var look by mutableStateOf(Look.entries.find { it.name == settings.getStringOrNull(LOOK) } ?: Look.System); private set
+    fun chooseLook(value: Look) { look = value; put(LOOK, value.name) }
 
     /** What the reader likes doing. The day planner leans towards it. */
     var likes by mutableStateOf(loadAll(LIKES, Activity.serializer()).toSet()); private set
@@ -212,5 +217,7 @@ class Saved(private val settings: Settings = Settings()) {
         const val LOG = "logbook"
         const val LISTS = "places.lists"
         const val ON_MAP = "map.kinds"
+        /** look.js of the web version reads it too. */
+        const val LOOK = "look"
     }
 }

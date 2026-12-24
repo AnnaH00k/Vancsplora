@@ -6,6 +6,7 @@ import kotlinx.datetime.atTime
 import tech.hookin.vancsplora.data.Saved
 import tech.hookin.vancsplora.model.*
 import tech.hookin.vancsplora.screens.MapKind
+import tech.hookin.vancsplora.theme.Look
 
 class SavedTest {
     private val day = LocalDate(2027, 1, 13)
@@ -48,6 +49,22 @@ class SavedTest {
             assertTrue(it.introSeen)
         }
         assertTrue(settings.keys.none { "Kitsilano" in settings.getStringOrNull(it).orEmpty() || "museum" in settings.getStringOrNull(it).orEmpty() })
+    }
+
+    @Test
+    fun theLookFollowsTheDeviceUntilSomeoneChooses() {
+        val settings = MemorySettings()
+        val saved = Saved(settings)
+        assertEquals(Look.System, saved.look)
+        saved.chooseLook(Look.Dark)
+        assertEquals(Look.Dark, saved.look)
+        assertEquals(Look.Dark, Saved(settings).look)
+        // It is this phone's own business, and nothing about the person.
+        assertEquals(emptyMap(), saved.kept())
+        saved.clear()
+        assertEquals(Look.Dark, Saved(settings).look)
+        settings.putString("look", "Sepia")
+        assertEquals(Look.System, Saved(settings).look)
     }
 
     @Test
