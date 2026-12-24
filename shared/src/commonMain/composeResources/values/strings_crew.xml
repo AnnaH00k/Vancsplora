@@ -35,7 +35,7 @@
     <string name="crew_sign_out_other">Sign out %1$s? What is saved on it stays there, but it no longer keeps in step. The lists of your household leave it, and it no longer shows where you are.</string>
     <string name="crew_download">Download my data</string>
     <string name="crew_delete">Delete my account and data</string>
-    <string name="crew_delete_ask">This deletes from our server, for good: your name, your devices, your last position, your saved trips, ideas, plans, lists of places, likes and logbook, your wishes with the rough area they count from, your feature requests and the address for notifications. Shopping and to-do lists stay for the people you live with, and are deleted with the last of you. All your phones are signed out. Our nightly safety copies are gone after a week.</string>
+    <string name="crew_delete_ask">This deletes from our server, for good: your name, your devices, your last position, your saved trips, ideas, plans, events, movies and series with their ratings, lists of places, likes and logbook, your wishes with the rough area they count from, your feature requests and the address for notifications. Shopping and to-do lists stay for the people you live with, and are deleted with the last of you. All your phones are signed out. Our nightly safety copies are gone after a week.</string>
     <string name="crew_delete_stays">What you saved on this phone stays on this phone.</string>
     <string name="crew_delete_yes">Delete it all</string>
     <string name="crew_busy">One moment</string>

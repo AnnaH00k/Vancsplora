@@ -12,6 +12,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
@@ -85,6 +87,7 @@ private enum class Explore(val label: StringResource) {
     Trips(Res.string.tab_trips),
     Events(Res.string.tab_events),
     Streaming(Res.string.tab_streaming),
+    Store(Res.string.tab_store),
 }
 
 /** How long a page takes to leave and the next one to arrive, in milliseconds. */
@@ -199,7 +202,8 @@ private fun Pages(phone: Phone?, saved: Saved, onNavigationReady: suspend (NavCo
                                         Explore.Search -> SearchScreen(saved, live, searched, ::openTrip)
                                         Explore.Trips -> TripsScreen(saved, ::openTrip)
                                         Explore.Events -> EventsScreen(live, saved)
-                                        Explore.Streaming -> StreamingScreen(live)
+                                        Explore.Streaming -> StreamingScreen(live, saved, onStore = { explorePage = Explore.Store })
+                                        Explore.Store -> VideoStoreScreen(live, saved, onSearch = { explorePage = Explore.Streaming })
                                     }
                                 }
                             }
@@ -211,6 +215,7 @@ private fun Pages(phone: Phone?, saved: Saved, onNavigationReady: suspend (NavCo
                                 ProfileScreen(
                                     saved, ::openTrip, onTrips = { explore(Explore.Trips) }, onHome = { nav.navigate(HOME) }, onIntro = { saved.replayIntro() },
                                     onCrew = { open(Tab.Crew) }, onAlien = { nav.navigate(ALIEN) },
+                                    onStore = { explore(Explore.Store) }, onMap = { open(Tab.Map) },
                                     onWhere = { nav.navigate(WHERE) { launchSingleTop = true } },
                                 )
                             }
@@ -291,7 +296,12 @@ private fun ExplorePages(current: Explore, onOpen: (Explore) -> Unit, content: @
             .windowInsetsPadding(WindowInsets.statusBars).horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(24.dp),
     ) {
-        Explore.entries.forEach { page -> Chip(stringResource(page.label), page == current, single = true) { onOpen(page) } }
+        Explore.entries.forEach { page ->
+            val sight = remember { BringIntoViewRequester() }
+            // On a small phone the last ones are out of sight, also when something else on the page led there.
+            if (page == current) LaunchedEffect(Unit) { sight.bringIntoView() }
+            Box(Modifier.bringIntoViewRequester(sight)) { Chip(stringResource(page.label), page == current, single = true) { onOpen(page) } }
+        }
     }
     HorizontalDivider(color = Cozy.colors.line)
     Box(Modifier.weight(1f).consumeWindowInsets(WindowInsets.statusBars)) {

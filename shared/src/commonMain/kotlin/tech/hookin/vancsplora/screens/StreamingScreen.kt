@@ -6,7 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -25,8 +24,10 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
+import tech.hookin.vancsplora.VancouverTime
 import tech.hookin.vancsplora.data.Bundled
 import tech.hookin.vancsplora.data.Live
+import tech.hookin.vancsplora.data.Saved
 import tech.hookin.vancsplora.data.isKnownFor
 import tech.hookin.vancsplora.data.servicesFor
 import tech.hookin.vancsplora.data.wantsTitles
@@ -70,7 +71,7 @@ private class TitleSearch(val text: String) {
 
 /** "Streaming in Canada": where to watch a movie or series, and what each service costs and how to sign up. */
 @Composable
-fun StreamingScreen(live: Live) {
+fun StreamingScreen(live: Live, saved: Saved, onStore: () -> Unit) {
     val streaming = Bundled.streaming.current()
     val field = rememberTextFieldState()
     val text = field.text.trim().toString()
@@ -92,6 +93,7 @@ fun StreamingScreen(live: Live) {
             Text(stringResource(Res.string.stream_intro), style = MaterialTheme.typography.bodyLarge, color = Cozy.colors.inkSoft)
             Spacer(Modifier.height(18.dp))
             SearchField(field, stringResource(Res.string.stream_search))
+            if (saved.films.isNotEmpty()) TextAction(stringResource(Res.string.store_open), onClick = onStore)
             if (nothing) Text(
                 stringResource(Res.string.stream_none),
                 Modifier.padding(top = 14.dp).semantics { liveRegion = LiveRegionMode.Polite },
@@ -101,7 +103,7 @@ fun StreamingScreen(live: Live) {
         // Whoever types "HBO" wants to know that it is on Crave, not which forty titles have it in their name.
         val (known, others) = services.partition { !search.wanted || it.isKnownFor(text) }
         guide(Res.string.stream_guide, known)
-        if (search.wanted && !nothing) titles(search)
+        if (search.wanted && !nothing) titles(search, saved)
         guide(if (known.isEmpty()) Res.string.stream_guide else Res.string.stream_guide_more, others)
     }
 }
@@ -115,7 +117,7 @@ private fun LazyListScope.guide(title: StringResource, services: List<StreamingS
     services.forEach { service -> block(key = "service ${service.id}") { ServiceRow(service) } }
 }
 
-private fun LazyListScope.titles(search: TitleSearch) {
+private fun LazyListScope.titles(search: TitleSearch, saved: Saved) {
     block(top = 24, key = "titles") {
         SectionTitle(stringResource(Res.string.stream_titles))
         val message = when {
@@ -127,7 +129,7 @@ private fun LazyListScope.titles(search: TitleSearch) {
         Text(message, Modifier.padding(top = 10.dp).semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodyMedium, color = Cozy.colors.inkSoft)
         if (search.items.isEmpty() && search.asking == TitleProgress.Away) Away(search)
     }
-    search.items.forEach { title -> block(key = title.id) { TitleRow(title) } }
+    search.items.forEach { title -> block(key = title.id) { TitleRow(title, saved) } }
     if (search.items.isEmpty()) return
     block(top = 6, key = "titles end") {
         when {
@@ -151,18 +153,20 @@ private fun Away(search: TitleSearch) {
 
 /** TMDB asks for its logo, unchanged, and for these words. JustWatch asks to be named. */
 @Composable
-private fun Credits() = Column(Modifier.padding(top = 14.dp)) {
+internal fun Credits() = Column(Modifier.padding(top = 14.dp)) {
     Image(TmdbLogo, stringResource(Res.string.stream_tmdb), Modifier.width(92.dp).height(12.dp))
     Quiet(stringResource(Res.string.stream_credit), Modifier.padding(top = 6.dp))
     LinkAction(stringResource(Res.string.stream_credit_justwatch), "https://www.justwatch.com/ca")
 }
 
-/** One movie or series and where it is in Canada. A tap opens its page at TMDB. */
+/** One movie or series and where it is in Canada. A tap opens its page at TMDB, and Save puts it into the reader's video store. */
 @Composable
-private fun TitleRow(title: Title) {
+private fun TitleRow(title: Title, saved: Saved) {
     val c = Cozy.colors
     val open = rememberBrowser()
-    val kind = stringResource(if (title.kind == TitleKind.Movie) Res.string.stream_movie else Res.string.stream_series)
+    val kind = stringResource(title.kind.label)
+    val film = saved.films.find { it.id == title.id }
+    val drop = rememberTakeOff(saved)
     val name: @Composable () -> Unit = {
         Text(title.name, style = MaterialTheme.typography.titleMedium)
         Text(listOfNotNull(kind, title.year?.toString()).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = c.inkSoft)
@@ -177,14 +181,14 @@ private fun TitleRow(title: Title) {
                 Spacer(Modifier.height(4.dp))
                 Where(title.offers)
             }
-            Icon(CozyIcons.External, null, Modifier.padding(top = 2.dp).size(18.dp), tint = c.leather)
+            SaveToggle(title.name, film != null, Modifier.width(52.dp)) { if (film == null) saved.keepFilm(title.asFilm(VancouverTime.now().date)) else drop(film) }
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(c.line))
     }
 }
 
 @Composable
-private fun Where(offers: Offers?) {
+internal fun Where(offers: Offers?) {
     if (offers == null || offers.none) {
         Text(stringResource(if (offers == null) Res.string.stream_unchecked else Res.string.stream_nowhere), style = MaterialTheme.typography.bodyMedium, color = Cozy.colors.inkSoft)
         return

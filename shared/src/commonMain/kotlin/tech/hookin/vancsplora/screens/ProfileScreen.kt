@@ -35,7 +35,7 @@ import tech.hookin.vancsplora.ui.map.cross
 
 /** The logbook, what the reader keeps and likes, and the settings under it. */
 @Composable
-fun ProfileScreen(saved: Saved, onTrip: (String) -> Unit, onTrips: () -> Unit, onHome: () -> Unit, onIntro: () -> Unit, onCrew: () -> Unit, onAlien: () -> Unit, onWhere: () -> Unit) {
+fun ProfileScreen(saved: Saved, onTrip: (String) -> Unit, onTrips: () -> Unit, onHome: () -> Unit, onIntro: () -> Unit, onCrew: () -> Unit, onAlien: () -> Unit, onWhere: () -> Unit, onStore: () -> Unit, onMap: () -> Unit) {
     val members = LocalMembers.current
     val catalogue = LocalAtlas.current.current()
     val trips = catalogue?.trips?.filter { it.id in saved.trips }
@@ -77,6 +77,29 @@ fun ProfileScreen(saved: Saved, onTrip: (String) -> Unit, onTrips: () -> Unit, o
         if (ideas.isNotEmpty()) block(top = 36, key = "ideas") {
             SectionTitle(stringResource(Res.string.profile_saved_ideas))
             ideas.forEach { idea -> SavedIdea(idea, origin) { saved.toggleIdea(idea.id) } }
+        }
+        if (saved.events.isNotEmpty()) block(top = 36, key = "events") {
+            SectionTitle(stringResource(Res.string.profile_saved_events))
+            // What is over stands at the end, so that nobody plans with it.
+            saved.events.sortedWith(compareBy<CityEvent> { it.isOver(today) }.thenBy(nullsLast()) { it.start ?: it.end }).forEach { event -> SavedEvent(event, today) { saved.toggleEvent(event) } }
+        }
+        saved.lists.first().places.takeIf { it.isNotEmpty() }?.let { places ->
+            block(top = 36, key = "places") {
+                SectionTitle(stringResource(Res.string.profile_saved_places)) { TextAction(stringResource(Res.string.profile_see_map), onClick = onMap) }
+                var all by rememberSaveable { mutableStateOf(false) }
+                places.take(if (all) places.size else 5).forEach { place -> DataRow(null, place.name, listOfNotNull(place.category, place.area ?: place.city).joinToString(" · ")) }
+                if (!all && places.size > 5) TextAction(stringResource(Res.string.log_show_all), CozyIcons.Down) { all = true }
+            }
+        }
+        block(top = 36, key = "store") {
+            SectionTitle(stringResource(Res.string.tab_store)) { TextAction(stringResource(Res.string.store_open), onClick = onStore) }
+            val watching = saved.films.filter { it.state == Film.State.Watching }
+            Spacer(Modifier.height(12.dp))
+            Text(
+                if (saved.films.isEmpty()) stringResource(Res.string.store_profile_empty) else pluralStringResource(Res.plurals.store_count, saved.films.size, saved.films.size),
+                style = MaterialTheme.typography.bodyLarge, color = Cozy.colors.inkSoft,
+            )
+            watching.forEach { film -> DataRow(null, film.name, progressText(film) ?: stringResource(Res.string.store_watching), onClick = onStore) }
         }
         if (saved.plans.isNotEmpty()) block(top = 36, key = "plans") {
             SectionTitle(stringResource(Res.string.profile_saved_plans))
@@ -236,6 +259,20 @@ private fun SavedIdea(idea: Idea, origin: GeoPoint, onDrop: () -> Unit) {
         Text(idea.summary, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium)
         idea.tip?.let { Text(it, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyMedium, color = Cozy.colors.inkSoft) }
         idea.links.firstOrNull()?.let { link -> webAddress(link.url)?.let { LinkAction(link.label, it) } }
+        TextAction(stringResource(Res.string.saved_drop), CozyIcons.Clear, onDrop)
+    }
+}
+
+/** One event kept for later. A tap shows what it is, where to read more, and the way to let go of it. */
+@Composable
+private fun SavedEvent(event: CityEvent, today: LocalDate, onDrop: () -> Unit) {
+    var open by rememberSaveable(event.id) { mutableStateOf(false) }
+    val over = stringResource(Res.string.profile_event_over).takeIf { event.isOver(today) }
+    DataRow(leadLines(event).firstOrNull().orEmpty(), event.name, listOfNotNull(over, event.venue ?: event.area, event.startTime).joinToString(" · "), leadWidth = 104) { open = !open }
+    if (open) {
+        Text(event.summary, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium)
+        event.whenText?.let { Text(it, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyMedium, color = Cozy.colors.inkSoft) }
+        webAddress(event.url)?.let { LinkAction(stringResource(Res.string.official_page), it) }
         TextAction(stringResource(Res.string.saved_drop), CozyIcons.Clear, onDrop)
     }
 }

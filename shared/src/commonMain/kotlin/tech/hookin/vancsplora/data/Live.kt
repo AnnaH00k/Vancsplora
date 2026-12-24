@@ -5,6 +5,8 @@ import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsBytes
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.isSuccess
 import kotlin.coroutines.cancellation.CancellationException
@@ -58,6 +60,9 @@ class Live(
     suspend fun titles(q: String, page: Int = 1): TitlePage? =
         fetch(Api.TITLES, "q" to q.trim().take(Api.MAX_QUERY), "page" to "$page")?.let { decode(TitlePage.serializer(), it) }
 
+    /** The picture on the front of a movie or series, a JPEG. */
+    suspend fun poster(name: String): ByteArray? = if (!Api.POSTER_NAME.matches(name)) null else ask("${Api.POSTER}/$name") { it.bodyAsBytes() }
+
     private suspend fun <T> keep(path: String, type: KSerializer<T>, vararg query: Pair<String, String?>): Answer<T>? {
         val text = fetch(path, *query)
         val fresh = text?.let { decode(type, it) }
@@ -76,9 +81,11 @@ class Live(
         return Answer(old, at, saved = true)
     }
 
-    private suspend fun fetch(path: String, vararg query: Pair<String, String?>): String? = try {
+    private suspend fun fetch(path: String, vararg query: Pair<String, String?>): String? = ask(path, *query) { it.bodyAsText() }
+
+    private suspend fun <T> ask(path: String, vararg query: Pair<String, String?>, read: suspend (HttpResponse) -> T): T? = try {
         val response = http.get(base + path) { query.forEach { (key, value) -> if (!value.isNullOrEmpty()) parameter(key, value) } }
-        if (response.status.isSuccess()) response.bodyAsText() else null
+        if (response.status.isSuccess()) read(response) else null
     } catch (e: CancellationException) {
         throw e
     } catch (_: Throwable) {

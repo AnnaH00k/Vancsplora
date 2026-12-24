@@ -7,6 +7,7 @@
     <string name="tab_crew">Vancouverites</string>
     <string name="tab_profile">Profile</string>
     <string name="tab_streaming">Streaming</string>
+    <string name="tab_store">Video store</string>
     <string name="tab_trips">Trips</string>
     <string name="tab_events">Events</string>
     <string name="greeting_morning">Good morning, Vancouver</string>
@@ -56,7 +57,7 @@
     <string name="profile_me">About you</string>
     <string name="profile_kind">You are a</string>
     <string name="profile_clear">Delete everything I saved</string>
-    <string name="profile_clear_ask">This deletes where you live, what you like, your saved trips, ideas and plans, your logbook, your wishes and your lists of places. It cannot be undone.</string>
+    <string name="profile_clear_ask">This deletes where you live, what you like, your saved trips, ideas and plans, your saved events, your video store with its ratings, your logbook, your wishes and your lists of places. It cannot be undone.</string>
     <string name="profile_clear_member">It is deleted from your other phones and our server too. Your account and the lists you share with your household stay. You can delete your account further up, under Your account.</string>
     <string name="profile_home">Where you live</string>
     <string name="look_title">Appearance</string>
@@ -241,6 +242,10 @@
     <string name="profile_likes_note">The plans of the day lean towards it, and still surprise you.</string>
     <string name="profile_saved_ideas">Saved ideas</string>
     <string name="profile_saved_plans">Saved plans</string>
+    <string name="profile_saved_events">Saved events</string>
+    <string name="profile_saved_places">Favourite places</string>
+    <string name="profile_see_map">See the map</string>
+    <string name="profile_event_over">Over</string>
     <string name="saved_keep">Keep for later</string>
     <string name="saved_kept">Kept for later</string>
     <string name="saved_drop">Remove</string>

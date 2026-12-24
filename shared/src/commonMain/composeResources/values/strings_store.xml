@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_eyebrow">Your own shelves</string>
+    <string name="store_title">Video store</string>
+    <string name="store_intro">Everything you want to watch, and everything you have seen. Pull out a case to rate it or to remember your episode.</string>
+    <string name="store_open">Go to your video store</string>
+    <string name="store_find">Find movies and series</string>
+    <string name="store_empty">The shelves are still empty. Search for a movie or series and choose Save, and it stands here.</string>
+    <string name="store_profile_empty">Your shelves are still empty. Save a movie or series under Streaming.</string>
+    <plurals name="store_count">
+        <item quantity="one">%1$d movie or series on your shelves</item>
+        <item quantity="other">%1$d movies and series on your shelves</item>
+    </plurals>
+    <string name="store_surprise">Surprise me</string>
+    <string name="store_filter_all">All</string>
+    <string name="store_to_watch">To watch</string>
+    <string name="store_watching">Watching</string>
+    <string name="store_seen">Seen</string>
+    <string name="store_none">Nothing here yet.</string>
+    <string name="store_progress">Season %1$d, episode %2$d</string>
+    <string name="store_stars">%1$d of 5 stars</string>
+    <string name="store_rating">Your rating</string>
+    <string name="store_state">Where you are with it</string>
+    <string name="store_next_is">Next to watch</string>
+    <string name="store_season">Season</string>
+    <string name="store_episode">Episode</string>
+    <string name="store_less">%1$s back by one</string>
+    <string name="store_more">%1$s on by one</string>
+    <string name="store_start_series">Start with episode 1</string>
+    <string name="store_next_episode">Seen, next episode</string>
+    <string name="store_next_season">Next season</string>
+    <string name="store_where">Where to watch in Canada</string>
+    <string name="store_asking">Looking…</string>
+    <string name="store_details">More about it at TMDB</string>
+    <string name="store_back">Put it back</string>
+    <string name="store_case">Case of %1$s</string>
+    <string name="store_case_open">Open the case</string>
+    <string name="store_case_shut">Close the case</string>
+    <string name="store_turn">Turn it over</string>
+    <string name="store_hint">Drag to turn it, tap to open it.</string>
+    <string name="store_drop">Take off the shelf</string>
+    <string name="store_drop_ask">Your rating and your episode go with it.</string>
+    <string name="genre_comedy">Comedy</string>
+    <string name="genre_romance">Romance</string>
+    <string name="genre_drama">Drama</string>
+    <string name="genre_action">Action and adventure</string>
+    <string name="genre_fantasy">Science fiction and fantasy</string>
+    <string name="genre_crime">Crime and mystery</string>
+    <string name="genre_thriller">Thrillers</string>
+    <string name="genre_horror">Horror</string>
+    <string name="genre_animation">Animation and family</string>
+    <string name="genre_documentary">Documentaries</string>
+    <string name="genre_music">Music</string>
+    <string name="genre_history">History and war</string>
+    <string name="genre_other">Everything else</string>
+</resources>
