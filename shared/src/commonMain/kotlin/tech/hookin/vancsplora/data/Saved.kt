@@ -70,8 +70,27 @@ class Saved(private val settings: Settings = Settings()) {
         storeAll(PLANS, DayPlan.serializer(), plans)
     }
 
+    /** The reader's own video store, in the order things were put there. */
+    var films by mutableStateOf(loadAll(FILMS, Film.serializer())); private set
+    /** Puts [film] on the shelf, or takes over what changed on it. */
+    fun keepFilm(film: Film) {
+        films = if (films.any { it.id == film.id }) films.map { if (it.id == film.id) film else it } else films + film
+        storeAll(FILMS, Film.serializer(), films)
+    }
+    fun dropFilm(id: String) { films = films.filter { it.id != id }; storeAll(FILMS, Film.serializer(), films) }
+
+    /** Events kept for later, whole, because listings disappear. */
+    var events by mutableStateOf(loadAll(EVENTS, CityEvent.serializer())); private set
+    fun keeps(event: CityEvent): Boolean = events.any { it.id == event.id }
+    fun toggleEvent(event: CityEvent) {
+        events = if (keeps(event)) events.filter { it.id != event.id } else events + event
+        storeAll(EVENTS, CityEvent.serializer(), events)
+    }
+
     /** What the map shows. It belongs to this screen, so it is not kept in step with other phones. */
-    var onMap by mutableStateOf(settings.getStringOrNull(ON_MAP)?.split(' ')?.let { names -> MapKind.entries.filter { it.name in names }.toSet() } ?: MapKind.FIRST); private set
+    var onMap by mutableStateOf(
+        settings.getStringOrNull(ON_MAP)?.let { MapKind.chosen(it.split(' '), old = false) } ?: settings.getStringOrNull(ON_OLD_MAP)?.let { MapKind.chosen(it.split(' '), old = true) } ?: MapKind.FIRST,
+    ); private set
     fun showOnMap(kinds: Set<MapKind>) { onMap = kinds; put(ON_MAP, kinds.joinToString(" ") { it.name }) }
 
     /** Light or dark. Each phone has its own, and it stays when everything is deleted: it says nothing about anyone. */
@@ -103,9 +122,11 @@ class Saved(private val settings: Settings = Settings()) {
         likes = emptySet(); storeAll(LIKES, Activity.serializer(), emptyList())
         log = emptyList(); storeAll(LOG, Done.serializer(), log)
         wishes = emptyList(); storeAll(WISHES, Wish.serializer(), wishes)
+        films = emptyList(); storeAll(FILMS, Film.serializer(), films)
+        events = emptyList(); storeAll(EVENTS, CityEvent.serializer(), events)
         keepLists(emptyList<PlaceList>().complete())
         day = null; settings.remove(DAY)
-        onMap = MapKind.FIRST; settings.remove(ON_MAP)
+        onMap = MapKind.FIRST; settings.remove(ON_MAP); settings.remove(ON_OLD_MAP)
         // Unreadable entries that were put aside are someone's too.
         settings.keys.filter { it.endsWith(UNREAD) }.forEach(settings::remove)
     }
@@ -124,6 +145,8 @@ class Saved(private val settings: Settings = Settings()) {
         // The favourites are always there. Only when something is in them is there anything to tell.
         putAll(written(KeptKind.List, lists.filter { it.id != PlaceList.FAVOURITES || it.places.isNotEmpty() }) { it.id to it.asKept() })
         putAll(written(KeptKind.Wish, wishes) { it.id to it.asKept() })
+        putAll(written(KeptKind.Film, films) { it.id to it.asKept() })
+        putAll(written(KeptKind.Event, events) { it.id to it.asKept() })
     }
 
     private class Written { var of: Collection<Any?>? = null; var map: Map<KeptKey, JsonElement> = emptyMap() }
@@ -145,6 +168,8 @@ class Saved(private val settings: Settings = Settings()) {
         of[KeptKind.Plan]?.let { plans = plans.with(it, DayPlan.serializer(), { plan -> plan.key }); storeAll(PLANS, DayPlan.serializer(), plans) }
         of[KeptKind.Done]?.let { log = log.with(it, Done.serializer(), { done -> done.id }).sortedByDescending { done -> done.date }; storeAll(LOG, Done.serializer(), log) }
         of[KeptKind.List]?.let { lists = lists.with(it, PlaceList.serializer(), { list -> list.id }).complete(); storeAll(LISTS, PlaceList.serializer(), lists) }
+        of[KeptKind.Film]?.let { films = films.with(it, Film.serializer(), { film -> film.id }); storeAll(FILMS, Film.serializer(), films) }
+        of[KeptKind.Event]?.let { events = events.with(it, CityEvent.serializer(), { event -> event.id }); storeAll(EVENTS, CityEvent.serializer(), events) }
         of[KeptKind.Wish]?.let {
             // What was already shown for a wish is this phone's own business.
             wishes = wishes.with(it, Wish.serializer(), { wish -> wish.id }) { mine, theirs -> if (mine?.query == theirs.query) theirs.copy(seen = mine.seen) else theirs }
@@ -216,7 +241,11 @@ class Saved(private val settings: Settings = Settings()) {
         const val LIKES = "activities.liked"
         const val LOG = "logbook"
         const val LISTS = "places.lists"
-        const val ON_MAP = "map.kinds"
+        const val FILMS = "films"
+        const val EVENTS = "events.saved"
+        const val ON_MAP = "map.kinds.2"
+        /** From before thrift shops, furniture, hardware and Irish pubs were kinds of their own. */
+        const val ON_OLD_MAP = "map.kinds"
         /** look.js of the web version reads it too. */
         const val LOOK = "look"
     }

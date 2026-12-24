@@ -120,6 +120,8 @@ class Keeping(private val accounts: Accounts, private val clock: Clock = Clock.S
                 KeptKind.Done -> Api.json.decodeFromJsonElement(Done.serializer(), value).let { true }
                 KeptKind.List -> Api.json.decodeFromJsonElement(PlaceList.serializer(), value).let { true }
                 KeptKind.Wish -> Api.json.decodeFromJsonElement(Wish.serializer(), value).let { true }
+                KeptKind.Film -> Api.json.decodeFromJsonElement(Film.serializer(), value).isSound
+                KeptKind.Event -> Api.json.decodeFromJsonElement(CityEvent.serializer(), value).let { true }
             }
         }.getOrDefault(false)
     }

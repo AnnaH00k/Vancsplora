@@ -33,11 +33,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import tech.hookin.vancsplora.resources.*
 import tech.hookin.vancsplora.theme.Cozy
 import kotlin.math.PI
 import kotlin.math.cos
@@ -193,6 +196,8 @@ fun DataRow(
     trailColor: Color = Cozy.colors.ink,
     seal: Seal? = null,
     leadWidth: Int = 64,
+    /** What else can be done with it, at the very end. */
+    end: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
 ) {
     val c = Cozy.colors
@@ -215,6 +220,7 @@ fun DataRow(
                 if (below) status()
             }
             if (!below && trail != null) { Spacer(Modifier.width(12.dp)); status() }
+            end?.let { Spacer(Modifier.width(4.dp)); it() }
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(c.line))
     }
@@ -294,5 +300,41 @@ fun rememberBrowser(): (String) -> Unit {
             } catch (_: Exception) {
             }
         }
+    }
+}
+
+/** The same diamond as on the map of trips: hollow until saved, then filled. */
+@Composable
+internal fun SaveMark(saved: Boolean, modifier: Modifier = Modifier) {
+    val c = Cozy.colors
+    Canvas(modifier.size(14.dp)) {
+        val r = size.minDimension / 2 - 1.5f * density
+        val path = Path().apply {
+            moveTo(center.x, center.y - r); lineTo(center.x + r, center.y); lineTo(center.x, center.y + r); lineTo(center.x - r, center.y); close()
+        }
+        if (saved) drawPath(path, c.ink)
+        drawPath(path, c.ink, style = Stroke(1.8f * density))
+    }
+}
+
+/**
+ * Keeps something for later, wherever it is listed: a diamond with "Save" or "Saved" under it, so the state is never
+ * colour alone. [small] leaves the word out where a line has no room for it.
+ */
+@Composable
+internal fun SaveToggle(name: String, saved: Boolean, modifier: Modifier = Modifier, small: Boolean = false, onToggle: () -> Unit) {
+    val spoken = stringResource(Res.string.trip_save_spoken, name)
+    Column(
+        modifier.clip(MaterialTheme.shapes.small).toggleable(saved, role = Role.Checkbox, onValueChange = { onToggle() })
+            .semantics(mergeDescendants = true) { contentDescription = spoken }.heightIn(min = 48.dp).widthIn(min = 44.dp).padding(vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp, if (small) Alignment.CenterVertically else Alignment.Top),
+    ) {
+        SaveMark(saved)
+        if (!small) Text(
+            stringResource(if (saved) Res.string.trip_saved else Res.string.trip_save),
+            style = MaterialTheme.typography.labelSmall.copy(fontWeight = if (saved) FontWeight.Bold else FontWeight.Medium),
+            color = if (saved) Cozy.colors.ink else Cozy.colors.inkSoft,
+        )
     }
 }

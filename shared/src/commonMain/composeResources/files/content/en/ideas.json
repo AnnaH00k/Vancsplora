@@ -2434,5 +2434,153 @@
       }
     ],
     "checked": "2026-12-23"
+  },
+  {
+    "id": "main-street-vintage-walk",
+    "name": "Main Street vintage walk",
+    "summary": "Three vintage and thrift shops close together near Main and Broadway. Start at Thrift World, then F as in Frank, then go up the stairs to the Mintage Mall.",
+    "activities": [
+      "Market",
+      "Cosy"
+    ],
+    "shelter": "Indoor",
+    "minutes": 120,
+    "hours": "Mo-Su 11:00-18:00",
+    "closed": [
+      "2026-12-25",
+      "2027-01-01"
+    ],
+    "area": "Mount Pleasant",
+    "point": {
+      "lat": 49.26328,
+      "lon": -123.10119
+    },
+    "low": 0,
+    "high": 0,
+    "tip": "Looking is free. For low prices, spend most of your time at Thrift World.",
+    "links": [
+      {
+        "label": "Thrift World",
+        "url": "https://www.thriftworld.ca/"
+      },
+      {
+        "label": "F as in Frank",
+        "url": "https://www.fasinfrankvintage.com/pages/contact-us"
+      },
+      {
+        "label": "The Mintage Mall",
+        "url": "https://mintagevintage.com/pages/the-mintage-mall"
+      }
+    ],
+    "checked": "2026-12-24"
+  },
+  {
+    "id": "main-street-thrift-and-records",
+    "name": "Thrift and records on upper Main",
+    "summary": "A slow walk up Main Street from 22nd to 28th Avenue. Look at second-hand clothes, a charity shop and boxes of used records.",
+    "activities": [
+      "Market",
+      "Music",
+      "Cosy"
+    ],
+    "shelter": "Indoor",
+    "minutes": 120,
+    "hours": "Mo-Su 11:30-17:00",
+    "closed": [
+      "2026-12-25",
+      "2027-01-01"
+    ],
+    "area": "Riley Park",
+    "point": {
+      "lat": 49.24657,
+      "lon": -123.10146
+    },
+    "low": 0,
+    "high": 0,
+    "tip": "Looking is free. Go to Still Fabulous first, as it closes at 5.",
+    "links": [
+      {
+        "label": "Still Fabulous",
+        "url": "https://stillfabulousshop.ca/contact-shop/"
+      },
+      {
+        "label": "Red Cat Records",
+        "url": "https://redcat.ca/"
+      },
+      {
+        "label": "Front & Company",
+        "url": "https://frontandcompany.com/pages/contact-us"
+      }
+    ],
+    "checked": "2026-12-24"
+  },
+  {
+    "id": "flea-market-morning",
+    "name": "Flea market morning",
+    "summary": "Walk between tables of antiques, records, collectibles and odd things in the big red hall on Terminal Avenue.",
+    "activities": [
+      "Market"
+    ],
+    "shelter": "Indoor",
+    "minutes": 90,
+    "hours": "Sa,Su 09:00-17:00",
+    "area": "Strathcona",
+    "point": {
+      "lat": 49.27141,
+      "lon": -123.0894
+    },
+    "low": 2,
+    "high": 5,
+    "tip": "Entry is $2, or $5 for special shows. Bring cash. Some weekends are left out, so check the website first.",
+    "links": [
+      {
+        "label": "Vancouver Flea Market",
+        "url": "https://www.vancouverfleamarket.com/"
+      },
+      {
+        "label": "Special shows",
+        "url": "https://www.vancouverfleamarket.com/events/"
+      }
+    ],
+    "checked": "2026-12-24"
+  },
+  {
+    "id": "retro-furniture-commercial-drive",
+    "name": "Retro furniture hunt on the Drive",
+    "summary": "See teak tables, old lamps and small treasures at Attic Treasures. Then walk south along Commercial Drive to the vintage clothes shops.",
+    "activities": [
+      "Market",
+      "Cosy"
+    ],
+    "shelter": "Indoor",
+    "minutes": 105,
+    "hours": "Tu,Th-Sa 11:00-18:00; Su 12:00-17:00; Mo,We off",
+    "closed": [
+      "2026-12-25",
+      "2027-01-01"
+    ],
+    "area": "Grandview-Woodland",
+    "point": {
+      "lat": 49.27606,
+      "lon": -123.06912
+    },
+    "low": 0,
+    "high": 0,
+    "tip": "Looking is free. Measure your space at home first if you want to buy furniture.",
+    "links": [
+      {
+        "label": "Attic Treasures",
+        "url": "https://attictreasuresvancouver.com/"
+      },
+      {
+        "label": "The Only Vintage",
+        "url": "https://theonlyvintage.com/pages/stores-location/stores-location-8h3ktvyh"
+      },
+      {
+        "label": "Mintage",
+        "url": "https://mintagevintage.com/pages/mintage-commercial-drive"
+      }
+    ],
+    "checked": "2026-12-24"
   }
 ]

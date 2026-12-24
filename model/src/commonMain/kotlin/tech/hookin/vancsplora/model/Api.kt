@@ -16,6 +16,7 @@ import kotlinx.serialization.json.Json
  * - [PLACES] also takes `near=49.268,-123.155`: then results are sorted nearest first. The app snaps it to [NEAR_STEP] before sending,
  *   and the server snaps it again, so a home address never leaves the device.
  * - [TITLES] `?q=cinderella&page=1` → [TitlePage]: movies and series, and where they can be watched in Canada
+ * - [POSTER]`/abc123.jpg` → the picture on the front of a movie or series, a JPEG. The name is [Title.poster].
  * - [CATALOGUE] `?have=3` → [Catalogue], without its lists when the app already has that version or a newer one
  * - [HEALTH] → [Health]
  *
@@ -29,6 +30,7 @@ object Api {
     const val SURF = "/v1/surf"
     const val GEOCODE = "/v1/geocode"
     const val TITLES = "/v1/titles"
+    const val POSTER = "/v1/poster"
     const val CATALOGUE = "/v1/catalogue"
 
     /** Degrees. A grid of about 550 m north to south and 360 m east to west: fine for sorting, too coarse to find a house. */
@@ -42,6 +44,9 @@ object Api {
     const val MAX_QUERY = 80
     /** Fewer letters than this are not a search for a movie or series yet. */
     const val MIN_TITLE = 2
+
+    /** What a [Title.poster] looks like. Anything else is never asked for. */
+    val POSTER_NAME = Regex("[A-Za-z0-9]{8,64}\\.jpg")
 
     val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
 }

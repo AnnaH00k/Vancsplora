@@ -293,28 +293,9 @@ private fun TripRow(trip: Trip, minutes: Int, saved: Boolean, wide: Boolean, onS
                     Text(season, Modifier.width(SEASON_WIDTH).padding(top = 3.dp), style = Cozy.data, color = c.ink)
                 }
             }
-            SaveToggle(trip.name, saved, onSave, Modifier.width(SAVE_WIDTH).padding(top = 4.dp))
+            SaveToggle(trip.name, saved, Modifier.width(SAVE_WIDTH).padding(top = 4.dp), onToggle = onSave)
         }
         if (wide) Box(Modifier.fillMaxWidth().height(1.dp).background(c.line))
-    }
-}
-
-/** A diamond, like the saved pins on the map, with "Save" or "Saved" under it, so the state is never colour alone. */
-@Composable
-private fun SaveToggle(name: String, saved: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
-    val spoken = stringResource(Res.string.trip_save_spoken, name)
-    Column(
-        modifier.clip(MaterialTheme.shapes.small).toggleable(saved, role = Role.Checkbox, onValueChange = { onToggle() })
-            .semantics(mergeDescendants = true) { contentDescription = spoken }.heightIn(min = 48.dp).padding(vertical = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        SaveMark(saved)
-        Text(
-            stringResource(if (saved) Res.string.trip_saved else Res.string.trip_save),
-            style = MaterialTheme.typography.labelSmall.copy(fontWeight = if (saved) FontWeight.Bold else FontWeight.Medium),
-            color = if (saved) Cozy.colors.ink else Cozy.colors.inkSoft,
-        )
     }
 }
 

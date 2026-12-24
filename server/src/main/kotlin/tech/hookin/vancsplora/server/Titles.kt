@@ -117,6 +117,8 @@ internal class TmdbTitle(
     @SerialName("first_air_date") val aired: String? = null,
     val popularity: Double = 0.0,
     val adult: Boolean = false,
+    @SerialName("genre_ids") val genres: List<Int> = emptyList(),
+    @SerialName("poster_path") val poster: String? = null,
 )
 
 @Serializable internal class TmdbOffers(val results: Map<String, TmdbCountry> = emptyMap())
@@ -145,6 +147,19 @@ internal fun title(from: TmdbTitle, kind: TitleKind): Title? = Title(
     name = clean(from.title ?: from.name, 200) ?: return null,
     year = (from.released ?: from.aired)?.take(4)?.toIntOrNull(),
     link = "https://www.themoviedb.org/${kind.path}/${from.id}/watch?locale=CA",
+    genres = from.genres.mapNotNull(GENRES::get).distinct().map { it.name },
+    poster = from.poster?.removePrefix("/")?.takeIf(Api.POSTER_NAME::matches),
+)
+
+/** TMDB numbers its genres, some only for movies and some only for series. */
+private val GENRES = mapOf(
+    28 to Genre.Action, 12 to Genre.Action, 10759 to Genre.Action, 37 to Genre.Action,
+    16 to Genre.Animation, 10751 to Genre.Animation, 10762 to Genre.Animation,
+    35 to Genre.Comedy, 18 to Genre.Drama, 10766 to Genre.Drama, 10749 to Genre.Romance,
+    80 to Genre.Crime, 9648 to Genre.Crime, 53 to Genre.Thriller, 27 to Genre.Horror,
+    14 to Genre.Fantasy, 878 to Genre.Fantasy, 10765 to Genre.Fantasy,
+    99 to Genre.Documentary, 10402 to Genre.Music, 36 to Genre.History, 10752 to Genre.History, 10768 to Genre.History,
+    10770 to Genre.Other, 10763 to Genre.Other, 10764 to Genre.Other, 10767 to Genre.Other,
 )
 
 /** 0 for exactly these words, 1 when all of them are in the name, 2 when TMDB knows the title by another name. */

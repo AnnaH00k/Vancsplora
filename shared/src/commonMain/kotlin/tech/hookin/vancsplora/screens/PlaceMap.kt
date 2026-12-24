@@ -104,6 +104,11 @@ private val MapKind.drawing
         MapKind.Cafes -> "M5 9.5 H16 V14 Q16 18.5 10.5 18.5 Q5 18.5 5 14 Z M16 11 Q20 11 20 13 Q20 15 16 15 M8.5 6.5 V4 M12.5 6.5 V4"
         MapKind.Takeaway -> "M5 10.5 Q5 5.5 12 5.5 Q19 5.5 19 10.5 Z M4.5 14.2 H19.5 M6 18.3 H18"
         MapKind.Bars -> "M5.5 5 H18.5 L12 12.5 Z M12 12.5 V19 M8.5 19 H15.5"
+        // A three-leaved clover, a price tag, an armchair, a hammer.
+        MapKind.IrishPubs -> "M9.2 8 a2.8 2.8 0 1 1 5.6 0 Q14.8 9.5 12 12 Q9.2 9.5 9.2 8 M12 12 Q9.5 14.8 8 14.8 a2.8 2.8 0 1 1 0 -5.6 Q9.5 9.2 12 12 M12 12 Q14.5 9.2 16 9.2 a2.8 2.8 0 1 1 0 5.6 Q14.5 14.8 12 12 Q12 17 14.5 20"
+        MapKind.SecondHand -> "M4.5 4.5 H11.5 L19.5 12.5 L12.5 19.5 L4.5 11.5 Z M8.5 8.5 h0.01"
+        MapKind.Furniture -> "M7 11 V7 Q7 5 9 5 H15 Q17 5 17 7 V11 M4.5 11 H7.5 V14 H16.5 V11 H19.5 V17.5 H4.5 Z M6.5 17.5 V19.5 M17.5 17.5 V19.5"
+        MapKind.Hardware -> "M6 5 H15 Q18 5 19 8.5 H15 V10 H6 Z M10.5 10 V20"
         MapKind.Pharmacies -> "M12 5 V19 M5 12 H19"
         MapKind.Shops -> "M6 9 H18 L17 20 H7 Z M9 9 V7 Q9 4 12 4 Q15 4 15 7 V9"
         MapKind.Pools -> "M4 9 Q6 6.5 8 9 Q10 11.5 12 9 Q14 6.5 16 9 Q18 11.5 20 9 M4 15 Q6 12.5 8 15 Q10 17.5 12 15 Q14 12.5 16 15 Q18 17.5 20 15"
@@ -116,7 +121,7 @@ private val drawings = MapKind.entries.associateWith { addPathNodes(it.drawing).
 
 /** Where to eat and drink stands out from everything else. */
 private fun MapKind.ink(c: Palette) = when (this) {
-    MapKind.Restaurants, MapKind.Cafes, MapKind.Takeaway, MapKind.Bars -> c.leather
+    MapKind.Restaurants, MapKind.Cafes, MapKind.Takeaway, MapKind.Bars, MapKind.IrishPubs -> c.leather
     else -> c.ink
 }
 

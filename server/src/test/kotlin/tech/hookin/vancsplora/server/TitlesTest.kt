@@ -34,10 +34,10 @@ private const val MOVIES = """{"page":1,"total_pages":18,"total_results":360,"re
     {"id":921,"title":"Cinderella Man","release_date":"2005-06-02","popularity":30.6},
     {"id":8703,"title":"Three Wishes for Aschenbrödel","release_date":"1973-11-16","popularity":44.3},
     {"id":11224,"title":"Cinderella","release_date":"1950-02-22","popularity":11.3},
-    {"id":150689,"title":"Cinderella","release_date":"2015-03-06","popularity":14.7},
+    {"id":150689,"title":"Cinderella","release_date":"2015-03-06","popularity":14.7,"genre_ids":[18,14,10749,878,424242],"poster_path":"/j91LJmcWo16CArFOoapsz84bwxb.jpg"},
     {"id":5,"title":"Cinderella","release_date":"","popularity":0.1},
     {"id":6,"title":"Cinderella After Dark","adult":true,"popularity":99.0}]}"""
-private const val SERIES = """{"page":1,"total_pages":4,"total_results":61,"results":[{"id":81732,"name":"Cinderella","first_air_date":"2011-10-30","popularity":2.3}]}"""
+private const val SERIES = """{"page":1,"total_pages":4,"total_results":61,"results":[{"id":81732,"name":"Cinderella","first_air_date":"2011-10-30","popularity":2.3,"genre_ids":[10765],"poster_path":"/../x.jpg"}]}"""
 
 class TitlesTest {
     /** Stands in for TMDB. [offers] answers for one title, by its path. */
@@ -76,6 +76,16 @@ class TitlesTest {
         assertEquals("https://www.themoviedb.org/tv/81732/watch?locale=CA", page.items[2].link)
         val query = tmdb.asked.first().url.parameters
         assertEquals(listOf("Cinderella", "en-CA", "false", "1"), listOf("query", "language", "include_adult", "page").map { query[it] })
+    }
+
+    @Test
+    fun titlesKnowTheirShelfAndTheirPoster() = runBlocking<Unit> {
+        val items = titles(Tmdb()).find("cinderella", 1).items.associateBy { it.id }
+        assertEquals(listOf("Drama", "Fantasy", "Romance"), items.getValue("movie-150689").genres)
+        assertEquals("j91LJmcWo16CArFOoapsz84bwxb.jpg", items.getValue("movie-150689").poster)
+        assertEquals(listOf("Fantasy"), items.getValue("series-81732").genres)
+        assertNull(items.getValue("series-81732").poster)
+        assertEquals(emptyList(), items.getValue("movie-5").genres)
     }
 
     @Test

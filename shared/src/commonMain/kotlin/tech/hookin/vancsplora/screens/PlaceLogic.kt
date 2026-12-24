@@ -37,7 +37,7 @@ private fun Place.searchable() = words(listOfNotNull(name, kind.name, category, 
  * dinner has no use for tyre shops.
  */
 enum class MapKind {
-    Groceries, Restaurants, Cafes, Takeaway, Bars, Pharmacies, Shops, Pools, Rinks, Libraries, Community;
+    Groceries, Restaurants, Cafes, Takeaway, Bars, IrishPubs, SecondHand, Furniture, Hardware, Pharmacies, Shops, Pools, Rinks, Libraries, Community;
 
     companion object {
         /** Until someone chooses: food for the fridge and the evening, and what our own notes are about. */
@@ -47,6 +47,20 @@ enum class MapKind {
         private val CAFES = setOf("Café", "Bakery", "Pastry shop", "Coffee shop", "Tea shop", "Ice cream shop")
         private val BARS = setOf("Pub", "Bar", "Beer garden", "Nightclub")
         private val PHARMACIES = setOf("Pharmacy", "Drugstore")
+        private val SECOND_HAND = setOf("Thrift store", "Second-hand shop", "Antique shop", "Flea market")
+        private val FURNITURE = setOf("Furniture shop", "Mattress shop", "Home decor shop", "Housewares shop", "Kitchen shop")
+        private val HARDWARE = setOf("Hardware store", "Hardware and building store", "Paint shop")
+        private val FLEA = Regex("\\bflea market\\b", RegexOption.IGNORE_CASE)
+        private val IRISH = Regex("\\birish\\b", RegexOption.IGNORE_CASE)
+
+        /** What used to be shown as one kind and is now several. */
+        private val SPLIT = mapOf(Shops to setOf(SecondHand, Furniture, Hardware), Bars to setOf(IrishPubs))
+
+        /** The kinds someone chose, by [names]. [old] are from before some were split: then the parts are chosen too, so nothing vanishes from their map. */
+        fun chosen(names: Collection<String>, old: Boolean): Set<MapKind> {
+            val kinds = entries.filter { it.name in names }.toSet()
+            return if (old) kinds + kinds.flatMap { SPLIT[it].orEmpty() } else kinds
+        }
 
         /** By the plain words of our server, see OsmPlaces. */
         fun of(place: Place): MapKind = when (place.kind) {
@@ -57,9 +71,12 @@ enum class MapKind {
             else -> when (val what = place.category) {
                 in GROCERIES -> Groceries
                 in CAFES -> Cafes
-                in BARS -> Bars
+                in BARS -> if (IRISH.containsMatchIn(place.name)) IrishPubs else Bars
                 in PHARMACIES -> Pharmacies
-                else -> if (place.kind == PlaceKind.Shop) Shops else if (what != null && "takeaway" in what.lowercase()) Takeaway else Restaurants
+                in SECOND_HAND -> SecondHand
+                in FURNITURE -> Furniture
+                in HARDWARE -> Hardware
+                else -> if (place.kind == PlaceKind.Shop) (if (FLEA.containsMatchIn(place.name)) SecondHand else Shops) else if (what != null && "takeaway" in what.lowercase()) Takeaway else Restaurants
             }
         }
     }
@@ -68,14 +85,23 @@ enum class MapKind {
 /** So close to one of our own notes, a place of the same kind is that place under another name. */
 private const val SAME_KM = 0.15
 
-/** Our own notes come first. The same place from elsewhere is left out, but not another branch of the same shop. */
+/**
+ * Our own notes come first. The same place from elsewhere is left out, but not another branch of the same shop. Shops
+ * and restaurants stand wall to wall, so there only one of the same name nearby is the same.
+ */
 fun mergePlaces(own: List<Place>, others: List<Place>): List<Place> {
-    fun key(place: Place) = words(place.name).joinToString(" ") to place.city.lowercase()
-    val known = own.map(::key).toSet()
-    val points = own.groupBy { it.kind }.mapValues { (_, places) -> places.mapNotNull { it.point } }
+    fun name(place: Place) = words(place.name).joinToString(" ")
+    fun key(place: Place) = name(place) to place.city.lowercase()
+    val (rows, single) = own.partition { it.kind == PlaceKind.Shop || it.kind == PlaceKind.Food }
+    val known = single.map(::key).toSet()
+    val points = single.groupBy { it.kind }.mapValues { (_, places) -> places.mapNotNull { it.point } }
+    val named = rows.groupBy(::name)
     return (own + others.filter { other ->
         val at = other.point
-        key(other) !in known && (at == null || points[other.kind].orEmpty().none { Geo.km(it, at) < SAME_KM })
+        if (other.kind == PlaceKind.Shop || other.kind == PlaceKind.Food) named.isEmpty() || named[name(other)].orEmpty().none { ours ->
+            ours.point.let { if (it == null || at == null) ours.city.equals(other.city, ignoreCase = true) else Geo.km(it, at) < SAME_KM }
+        }
+        else key(other) !in known && (at == null || points[other.kind].orEmpty().none { Geo.km(it, at) < SAME_KM })
     }).distinctBy { it.id }
 }
 

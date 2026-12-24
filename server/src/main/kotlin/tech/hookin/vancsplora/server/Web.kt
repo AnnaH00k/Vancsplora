@@ -26,6 +26,7 @@ import io.ktor.server.request.httpMethod
 import io.ktor.server.request.path
 import io.ktor.server.response.header
 import io.ktor.server.response.respond
+import io.ktor.server.response.respondBytes
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.RoutingContext
 import io.ktor.server.routing.method
@@ -33,6 +34,7 @@ import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
 import kotlin.time.Clock
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.datetime.DatePeriod
@@ -84,6 +86,8 @@ fun Application.api(
     geocoder: Geocoder? = null,
     /** Null when the search for movies and series is off. */
     titles: Titles? = null,
+    /** Null when there are no pictures for them. */
+    posters: Posters? = null,
     /** Null leaves only the public API. */
     members: Members? = null,
     /** The address of whoever is at the other end of the connection. Tests replace it. */
@@ -207,6 +211,16 @@ fun Application.api(
                     call.send(TitlePage.serializer(), found, Duration.ZERO)
                 }
             }
+            read("${Api.POSTER}/{name}") {
+                val name = call.parameters["name"]?.takeIf(Api.POSTER_NAME::matches) ?: return@read call.problem(HttpStatusCode.NotFound, "There is nothing here.")
+                val posters = posters ?: return@read call.problem(HttpStatusCode.ServiceUnavailable, "Posters are switched off.")
+                val picture = try {
+                    posters.get(name)
+                } catch (_: FetchProblem) {
+                    return@read call.problem(HttpStatusCode.BadGateway, "The poster could not be fetched. Try again later.")
+                } ?: return@read call.problem(HttpStatusCode.NotFound, "There is no such poster.")
+                call.picture(picture)
+            }
             read(Api.CATALOGUE) {
                 val have = number("have", 0..1_000_000) ?: 0
                 val all = data.catalogue()
@@ -307,6 +321,17 @@ internal suspend fun <T> ApplicationCall.send(type: KSerializer<T>, value: T, ke
     val who = if (shared) "public" else "private"
     response.header(HttpHeaders.CacheControl, if (keep > Duration.ZERO) "$who, max-age=${keep.inWholeSeconds}" else "no-store")
     body(Api.json.encodeToString(type, value), HttpStatusCode.OK)
+}
+
+/** The same name is always the same picture, so whoever has it need not ask again. */
+private suspend fun ApplicationCall.picture(jpeg: ByteArray) {
+    response.header(HttpHeaders.CacheControl, "public, max-age=${30.days.inWholeSeconds}, immutable")
+    if (request.httpMethod != HttpMethod.Head) return respondBytes(jpeg, ContentType.Image.JPEG)
+    respond(object : OutgoingContent.NoContent() {
+        override val contentType = ContentType.Image.JPEG
+        override val status = HttpStatusCode.OK
+        override val contentLength = jpeg.size.toLong()
+    })
 }
 
 private suspend fun ApplicationCall.notYet() {

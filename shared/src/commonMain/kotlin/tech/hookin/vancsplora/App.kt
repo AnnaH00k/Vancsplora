@@ -198,7 +198,7 @@ private fun Pages(phone: Phone?, saved: Saved, onNavigationReady: suspend (NavCo
                                     when (page) {
                                         Explore.Search -> SearchScreen(saved, live, searched, ::openTrip)
                                         Explore.Trips -> TripsScreen(saved, ::openTrip)
-                                        Explore.Events -> EventsScreen(live, saved.home)
+                                        Explore.Events -> EventsScreen(live, saved)
                                         Explore.Streaming -> StreamingScreen(live)
                                     }
                                 }

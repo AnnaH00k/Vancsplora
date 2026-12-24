@@ -88,9 +88,10 @@ class Outbound(engine: HttpClientEngine? = null, private val hosts: Set<String> 
         const val TICKETMASTER = "app.ticketmaster.com"
         /** The Movie Database. */
         const val TMDB = "api.themoviedb.org"
+        const val TMDB_IMAGES = "image.tmdb.org"
         /** The Province of British Columbia's address service. */
         const val BC_GEOCODER = "geocoder.api.gov.bc.ca"
-        val HOSTS = setOf(OVERPASS, OPEN_METEO, OPEN_METEO_MARINE, TICKETMASTER, BC_GEOCODER, TMDB) + SITES.map { it.host }
+        val HOSTS = setOf(OVERPASS, OPEN_METEO, OPEN_METEO_MARINE, TICKETMASTER, BC_GEOCODER, TMDB, TMDB_IMAGES) + SITES.map { it.host }
         const val USER_AGENT = "VancsploraServer/1.0 (+https://vancsplora.fyi)"
     }
 }

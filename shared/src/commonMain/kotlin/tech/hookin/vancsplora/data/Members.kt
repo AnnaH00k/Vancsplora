@@ -56,7 +56,7 @@ fun KeepInStep(members: Members) {
         bell.settle()
         if (!crew.joined) return@LaunchedEffect
         // While something is being sent, further changes wait together for the next round.
-        snapshotFlow { listOf(saved.trips, saved.ideas, saved.plans, saved.likes, saved.log, saved.lists, saved.wishes, saved.home) }.drop(1).conflate().collect {
+        snapshotFlow { saved.kept() to saved.home }.drop(1).conflate().collect {
             keeper.note()
             if (!keeper.due) return@collect
             delay(4.seconds)

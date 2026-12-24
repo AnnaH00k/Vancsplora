@@ -6,6 +6,11 @@ import kotlin.time.Instant
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atTime
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import tech.hookin.vancsplora.data.Reply
 import tech.hookin.vancsplora.data.wishId
 import tech.hookin.vancsplora.model.*
@@ -30,6 +35,49 @@ class KeeperTest {
         assertEquals(a.saved.log.toSet(), b.saved.log.toSet())
         assertEquals(a.saved.lists.toSet(), b.saved.lists.toSet())
         assertEquals(a.saved.wishes.map { it.query }.toSet(), b.saved.wishes.map { it.query }.toSet())
+        assertEquals(a.saved.films.toSet(), b.saved.films.toSet())
+        assertEquals(a.saved.events.toSet(), b.saved.events.toSet())
+    }
+
+    private fun film(id: String) = Film(id, TitleKind.Series, id, link = "https://example.com", added = day)
+    private fun event(id: String) = CityEvent(id, id, "", setOf(Topic.Music, Topic.Arts), url = "https://example.com", source = "Test", months = setOf(3, 1))
+
+    @Test
+    fun filmsAndEventsReachTheOtherPhone() = runTest {
+        val (a, b) = phone().joinAndSync() to phone().joinAndSync()
+        a.saved.keepFilm(film("dark")); a.saved.keepFilm(film("alf")); a.saved.toggleEvent(event("jazz"))
+        a.keeper.sync(); b.keeper.sync()
+        assertSame(a, b)
+        assertEquals(2, b.saved.films.size)
+        b.saved.keepFilm(b.saved.films.first { it.id == "dark" }.nextEpisode().rated(5)); b.saved.dropFilm("alf"); b.saved.toggleEvent(event("jazz"))
+        b.keeper.sync(); a.keeper.sync()
+        assertSame(a, b)
+        assertEquals(listOf(1), a.saved.films.map { it.episode })
+        assertEquals(emptyList(), a.saved.events)
+        assertEquals(a.saved.films, TestPhone(server, clock::now, a.settings).saved.films)
+        assertEquals(0, a.keeper.waiting)
+    }
+
+    @Test
+    fun anUpdatedPhoneFetchesWhatItsOldVersionSkipped() = runTest {
+        val (old, new) = phone().joinAndSync() to phone().joinAndSync()
+        old.saved.toggleTrip("tofino"); old.keeper.sync()
+        new.saved.keepFilm(film("dark")); new.saved.toggleTrip("whistler"); new.keeper.sync(); old.keeper.sync()
+        // As the first version left it: it saw the number of the film go by, but not the film, and did not write down what it knows.
+        old.saved.dropFilm("dark")
+        val text = Api.json.parseToJsonElement(old.settings.getString("sync", "")).jsonObject
+        val base = JsonArray(text.getValue("base").jsonArray.filter { it.jsonObject["kind"] != JsonPrimitive("Film") })
+        old.settings.putString("sync", JsonObject(text - "kinds" + ("base" to base)).toString())
+        old.restart()
+        old.saved.toggleTrip("tofino")
+        old.keeper.sync(); new.keeper.sync()
+        assertSame(old, new)
+        assertEquals(listOf("dark"), old.saved.films.map { it.id })
+        assertEquals(setOf("whistler"), new.saved.trips)
+        // Only once.
+        val asked = server.syncs.size
+        old.restart(); old.keeper.sync()
+        assertEquals(asked + 1, server.syncs.size)
     }
 
     @Test

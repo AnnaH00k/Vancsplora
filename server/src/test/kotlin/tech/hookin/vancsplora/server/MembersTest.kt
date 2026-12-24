@@ -445,6 +445,8 @@ class MembersTest {
             item("a", value = JsonPrimitive("true")), item("b", value = JsonPrimitive(false)), item("c", value = list("x")),
             item("d", kind = KeptKind.Plan), item("e", kind = KeptKind.Wish, value = list("x")), item("f", kind = KeptKind.Done),
             item("g", kind = KeptKind.List, value = list("x".repeat(MemberApi.MAX_VALUE))), item(""), item("x".repeat(1001)), item("a\u0007"),
+            item("i", kind = KeptKind.Film), item("j", kind = KeptKind.Event, value = list("x")),
+            item("k", kind = KeptKind.Film, value = Api.json.parseToJsonElement("""{"id":"k","kind":"Movie","name":"K","link":"x","added":"2026-12-24","rating":9}""")),
             item("h", kind = KeptKind.Plan, value = Api.json.parseToJsonElement("""{"id":"h","theme":"Food","stops":[]}""")),
         )
         val answer = sync(phone, 0, *(bad + good).toTypedArray())

@@ -37,7 +37,9 @@ class SavedTest {
         val settings = MemorySettings()
         fun Saved.fill() {
             chooseHome(Home(Home.Kind.Area, "Kitsilano", Geo.DOWNTOWN)); toggleTrip("tofino"); toggleIdea("museum"); togglePlan(plan); toggleLike(Activity.Surf)
-            enter(logged(plan, Geo.DOWNTOWN)!!); keepWish(Wish("wish-1", SearchQuery(maxPrice = 100))); keepLists(lists.added("l1", "Coffee")); showOnMap(setOf(MapKind.Bars))
+            enter(logged(plan, Geo.DOWNTOWN)!!); keepWish(Wish("wish-1", SearchQuery(maxPrice = 100))); keepLists(lists.added("l1", "Coffee"))
+            keepFilm(Film("movie-1", TitleKind.Movie, "Dark", link = "https://example.com", added = LocalDate(2026, 12, 24)))
+            toggleEvent(CityEvent("jazz", "Jazz", "", setOf(Topic.Music), url = "https://example.com", source = "Test")); showOnMap(setOf(MapKind.Bars))
         }
         val saved = Saved(settings).apply { finishIntro(); fill() }
         assertEquals(setOf(MapKind.Bars), Saved(settings).onMap)
@@ -49,6 +51,16 @@ class SavedTest {
             assertTrue(it.introSeen)
         }
         assertTrue(settings.keys.none { "Kitsilano" in settings.getStringOrNull(it).orEmpty() || "museum" in settings.getStringOrNull(it).orEmpty() })
+    }
+
+    @Test
+    fun nothingVanishesFromAMapSomeoneChoseBefore() {
+        val settings = MemorySettings()
+        settings.putString("map.kinds", "Shops Pools")
+        val saved = Saved(settings)
+        assertEquals(setOf(MapKind.Shops, MapKind.SecondHand, MapKind.Furniture, MapKind.Hardware, MapKind.Pools), saved.onMap)
+        saved.showOnMap(setOf(MapKind.Shops))
+        assertEquals(setOf(MapKind.Shops), Saved(settings).onMap)
     }
 
     @Test

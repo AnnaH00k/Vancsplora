@@ -219,6 +219,10 @@ data class Title(
     val link: String,
     /** Null when it could not be checked, which is not the same as [Offers.none]. */
     val offers: Offers? = null,
+    /** Names of [Genre], the most fitting first. */
+    val genres: List<String> = emptyList(),
+    /** The file name of its poster, for [Api.POSTER]. */
+    val poster: String? = null,
 )
 
 /** Where a title can be watched in Canada. */

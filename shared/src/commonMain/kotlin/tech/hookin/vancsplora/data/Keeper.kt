@@ -10,10 +10,12 @@ import kotlin.time.Instant
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
@@ -260,6 +262,7 @@ class Keeper(
         count()
         val text = buildJsonObject {
             put("session", JsonPrimitive(state.session))
+            put("kinds", JsonArray(KeptKind.entries.map { JsonPrimitive(it.name) }))
             put("begun", JsonPrimitive(state.begun))
             put("after", JsonPrimitive(state.after))
             put("base", write(state.base))
@@ -274,13 +277,22 @@ class Keeper(
     private fun load(session: String): State? = try {
         settings.getStringOrNull(KEY)?.let { Api.json.parseToJsonElement(it).jsonObject }?.takeIf { it["session"]?.jsonPrimitive?.content == session }?.let { all ->
             State(
-                session, all.getValue("begun").jsonPrimitive.content == "true", all.getValue("after").jsonPrimitive.long,
+                session, all.getValue("begun").jsonPrimitive.content == "true" && knewAll(all["kinds"]), all.getValue("after").jsonPrimitive.long,
                 read(all.getValue("base")), read(all.getValue("waiting")), read(all.getValue("unread")),
                 all["start"]?.takeIf { it != JsonNull }?.let { Api.json.decodeFromJsonElement(GeoPoint.serializer(), it) },
             ).also(::reread)
         }
     } catch (_: Exception) {
         null
+    }
+
+    /**
+     * Whether the version of the app that wrote this knew every kind that this one knows. If not, it has skipped some
+     * of what the server sent, and the server does not send it twice: then everything is read once more.
+     */
+    private fun knewAll(kinds: JsonElement?): Boolean {
+        val then = kinds?.jsonArray?.map { it.jsonPrimitive.content } ?: FIRST_KINDS
+        return KeptKind.entries.all { it.name in then }
     }
 
     /**
@@ -308,6 +320,8 @@ class Keeper(
 
     private companion object {
         const val KEY = "sync"
+        /** What there was before the kinds were written down. */
+        val FIRST_KINDS = listOf("Trip", "Idea", "Plan", "Like", "Done", "List", "Wish")
         /** Characters. Long lists of places should not make one request too heavy for a phone on the road. */
         const val BLOCK = 250_000
     }

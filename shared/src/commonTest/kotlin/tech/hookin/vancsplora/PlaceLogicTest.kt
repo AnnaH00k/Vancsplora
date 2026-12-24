@@ -73,6 +73,13 @@ class PlaceLogicTest {
         assertEquals(MapKind.Restaurants, MapKind.of(spot("a", PlaceKind.Food, null)))
         assertEquals(MapKind.Takeaway, MapKind.of(spot("a", PlaceKind.Food, "Chinese takeaway")))
         assertEquals(MapKind.Cafes, MapKind.of(spot("a", PlaceKind.Shop, "Bakery")))
+        assertEquals(MapKind.SecondHand, MapKind.of(spot("a", PlaceKind.Shop, "Thrift store")))
+        assertEquals(MapKind.SecondHand, MapKind.of(spot("a", PlaceKind.Shop, "Market").copy(name = "Vancouver Flea Market")))
+        assertEquals(MapKind.Shops, MapKind.of(spot("a", PlaceKind.Shop, "Market")))
+        assertEquals(MapKind.Furniture, MapKind.of(spot("a", PlaceKind.Shop, "Furniture shop")))
+        assertEquals(MapKind.Hardware, MapKind.of(spot("a", PlaceKind.Shop, "Hardware store")))
+        assertEquals(MapKind.IrishPubs, MapKind.of(spot("a", PlaceKind.Food, "Pub").copy(name = "Smith's Irish Pub")))
+        assertEquals(MapKind.Restaurants, MapKind.of(spot("a", PlaceKind.Food, "Irish restaurant").copy(name = "Irish Kitchen")))
         assertEquals(MapKind.Rinks, MapKind.of(spot("a", PlaceKind.Rink, "Ice rink")))
     }
 
@@ -117,6 +124,16 @@ class PlaceLogicTest {
         val now = town.freshened(fresh).map { it.place }
         assertEquals(listOf("Kits Pool", "Cafe", "New"), now.map { it.id })
         assertEquals("24/7", now[1].openingHours)
+    }
+
+    @Test
+    fun aNoteOnOneShopDoesNotHideItsNeighbours() {
+        val ours = spot("ours", PlaceKind.Shop, "Thrift store", 1.0, source = "Us").copy(name = "Value Village")
+        val others = listOf(
+            spot("same", PlaceKind.Shop, "Thrift store", 1.05).copy(name = "VALUE VILLAGE"), spot("branch", PlaceKind.Shop, "Thrift store", 4.0).copy(name = "Value Village"),
+            spot("neighbour", PlaceKind.Shop, "Second-hand shop", 1.05), spot("pharmacy", PlaceKind.Shop, "Pharmacy", 1.02),
+        )
+        assertEquals(listOf("ours", "branch", "neighbour", "pharmacy"), mergePlaces(listOf(ours), others).map { it.id })
     }
 
     @Test

@@ -19,6 +19,8 @@ private fun SearchQuery.inOrder() = copy(areas = areas.inOrder(), activities = a
 
 internal fun DayPlan.asKept() = json(DayPlan.serializer(), copy(stops = stops.map { it.copy(activities = it.activities.inOrder()) }))
 internal fun Done.asKept() = json(Done.serializer(), copy(stops = stops.map { it.copy(activities = it.activities.inOrder()) }))
+internal fun Film.asKept() = json(Film.serializer(), this)
+internal fun CityEvent.asKept() = json(CityEvent.serializer(), copy(topics = topics.inOrder(), months = months.inOrder()))
 internal fun PlaceList.asKept() = json(PlaceList.serializer(), this)
 /** Without what this phone has shown already. It differs from phone to phone, and nobody else needs to know. */
 internal fun Wish.asKept() = json(Wish.serializer(), Wish(id, query.inOrder()))
@@ -41,6 +43,8 @@ internal fun readKept(kind: KeptKind, id: String, value: JsonElement): JsonEleme
         KeptKind.Done -> read(Done.serializer()).takeIf { it.stops.isNotEmpty() && it.id == id }?.asKept()
         KeptKind.List -> read(PlaceList.serializer()).takeIf { it.id == id }?.asKept()
         KeptKind.Wish -> read(Wish.serializer()).takeIf { it.id == id }?.asKept()
+        KeptKind.Film -> read(Film.serializer()).takeIf { it.id == id && it.isSound }?.asKept()
+        KeptKind.Event -> read(CityEvent.serializer()).takeIf { it.id == id }?.asKept()
     }
 } catch (_: Exception) {
     null

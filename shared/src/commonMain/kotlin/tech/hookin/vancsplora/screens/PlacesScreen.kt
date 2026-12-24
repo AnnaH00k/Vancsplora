@@ -71,6 +71,10 @@ val MapKind.label: StringResource
         MapKind.Cafes -> Res.string.map_cafes
         MapKind.Takeaway -> Res.string.map_takeaway
         MapKind.Bars -> Res.string.map_bars
+        MapKind.IrishPubs -> Res.string.map_irish_pubs
+        MapKind.SecondHand -> Res.string.map_second_hand
+        MapKind.Furniture -> Res.string.map_furniture
+        MapKind.Hardware -> Res.string.map_hardware
         MapKind.Pharmacies -> Res.string.map_pharmacies
         MapKind.Shops -> Res.string.map_shops
         MapKind.Pools -> Res.string.kind_pool
@@ -339,7 +343,7 @@ private fun Results(
                     // The picked row is tinted a little past its text, like a highlighter.
                     .drawBehind { if (on) drawRect(tint, Offset(-12.dp.toPx(), 0f), Size(size.width + 24.dp.toPx(), size.height)) },
             ) {
-                ResultRow(r, now, sayUnknown = mine != null) { onRow(r) }
+                ResultRow(r, now, saved, sayUnknown = mine != null) { onRow(r) }
                 if (on) PlaceDetails(r.place, r.status, now, later, saved)
             }
         }
@@ -506,7 +510,7 @@ private fun KindTab(label: String, selected: Boolean, kind: MapKind?, onClick: (
 }
 
 @Composable
-private fun ResultRow(r: Result, now: LocalDateTime, sayUnknown: Boolean, onClick: () -> Unit) {
+private fun ResultRow(r: Result, now: LocalDateTime, saved: Saved, sayUnknown: Boolean, onClick: () -> Unit) {
     val place = r.place
     val where = place.area ?: place.city
     val category = place.category
@@ -532,6 +536,7 @@ private fun ResultRow(r: Result, now: LocalDateTime, sayUnknown: Boolean, onClic
         trailColor = if (r.status?.open == true) c.ink else c.inkSoft,
         seal = seal,
         leadWidth = 68,
+        end = { SaveToggle(place.name, place in saved.lists.first(), small = true) { saved.keepLists(saved.lists.toggled(PlaceList.FAVOURITES, place)) } },
         onClick = onClick,
     )
 }

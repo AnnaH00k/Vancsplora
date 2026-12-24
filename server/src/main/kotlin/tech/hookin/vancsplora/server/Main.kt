@@ -4,6 +4,9 @@ import io.ktor.server.engine.connector
 import io.ktor.server.engine.embeddedServer
 import io.ktor.server.netty.Netty
 import io.ktor.server.netty.NettyApplicationEngine
+import java.io.FileDescriptor
+import java.io.FileOutputStream
+import java.io.PrintStream
 import kotlin.system.exitProcess
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -15,7 +18,8 @@ import org.slf4j.LoggerFactory
 
 /** Without arguments this is the server, otherwise one of the commands in [command]. */
 fun main(args: Array<String>) {
-    if (args.isNotEmpty()) exitProcess(runBlocking { command(args.toList(), System.getenv(), System.out) })
+    // Over ssh and sudo there is often no language set, and then Java would turn every umlaut into a question mark.
+    if (args.isNotEmpty()) exitProcess(runBlocking { command(args.toList(), System.getenv(), PrintStream(FileOutputStream(FileDescriptor.out), true, Charsets.UTF_8)) })
     val log = LoggerFactory.getLogger("vancsplora")
     val (config, senders) = try {
         Config.from(System.getenv()).let { it to senders(it) }
@@ -35,6 +39,7 @@ fun main(args: Array<String>) {
     val feeds = Feeds(config, outbound).also { it.start(scope) }
     val geocoder = config.geocoder?.let { Geocoder(outbound, config) }
     val titles = config.tmdbKey?.let { Titles(outbound, it) }
+    val posters = titles?.let { Posters(outbound, config.dataDir.resolve("posters")) }
 
     val accounts = Accounts(database)
     val searches = Searches(database, feeds)
@@ -43,7 +48,7 @@ fun main(args: Array<String>) {
     scope.launch { Outbox(database, senders).run() }
     scope.launch { Backups(database, config.dataDir).run() }
 
-    val server = embeddedServer(Netty, configure = { small(config.host, config.port) }) { api(config, feeds, geocoder = geocoder, titles = titles, members = members) }
+    val server = embeddedServer(Netty, configure = { small(config.host, config.port) }) { api(config, feeds, geocoder = geocoder, titles = titles, posters = posters, members = members) }
 
     Runtime.getRuntime().addShutdownHook(Thread {
         server.stop(gracePeriodMillis = 500, timeoutMillis = 3_000)

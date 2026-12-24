@@ -181,11 +181,14 @@ data class Hunt(
 
 // ---- Keeping phones the same ----
 
-/** What is kept in step. The ids are those of the things themselves, or [Activity.name] for [KeptKind.Like]. */
-@Serializable enum class KeptKind { Trip, Idea, Plan, Like, Done, List, Wish }
+/**
+ * What is kept in step. The ids are those of the things themselves, or [Activity.name] for [KeptKind.Like]. A server or
+ * phone that is older than a kind skips it without a word, so a server always learns a new one before the apps do.
+ */
+@Serializable enum class KeptKind { Trip, Idea, Plan, Like, Done, List, Wish, Film, Event }
 
 /**
- * One saved thing. [value] is the [DayPlan], [Done], [PlaceList] or [Wish] as JSON, and `true` for what is only an id.
+ * One saved thing. [value] is the [DayPlan], [Done], [PlaceList], [Wish], [Film] or [CityEvent] as JSON, and `true` for what is only an id.
  * Null means that it was removed: that has to travel too, or another phone would bring it back.
  */
 @Serializable data class Kept(val kind: KeptKind, val id: String, val value: JsonElement? = null, val changed: Instant)

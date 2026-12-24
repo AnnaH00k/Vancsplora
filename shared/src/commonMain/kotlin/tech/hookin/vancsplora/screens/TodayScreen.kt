@@ -50,7 +50,8 @@ fun TodayScreen(
     val catalogue = atlas.current()
     val places = Bundled.places.current().orEmpty()
     val origin = saved.origin
-    val near = remember(places, origin, now) { openNear(places, origin, now) }
+    // Shops have the map. Here it is about where to swim, skate and read.
+    val near = remember(places, origin, now) { openNear(places.filter { it.kind != PlaceKind.Shop }, origin, now) }
     val bundled = Bundled.events.current()
     val known = rememberEvents(live, now.date)
     // Null until the live listings are in as well: the day is planned with them.

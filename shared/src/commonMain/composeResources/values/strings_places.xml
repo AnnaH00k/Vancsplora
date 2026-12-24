@@ -25,6 +25,10 @@
     <string name="map_cafes">Cafés and bakeries</string>
     <string name="map_takeaway">Takeaway</string>
     <string name="map_bars">Bars</string>
+    <string name="map_irish_pubs">Irish pubs</string>
+    <string name="map_second_hand">Thrift and flea</string>
+    <string name="map_furniture">Furniture</string>
+    <string name="map_hardware">Hardware</string>
     <string name="map_pharmacies">Pharmacies</string>
     <string name="map_shops">Other shops</string>
     <string name="kind_library">Libraries</string>

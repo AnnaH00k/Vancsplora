@@ -292,6 +292,18 @@ private fun HitRow(saved: Saved, hit: Hit, new: Boolean, idea: Idea?, budget: In
         ) {
             Column(Modifier.width(76.dp.withText()).padding(top = 2.dp)) {
                 hit.event?.let { event -> leadLines(event).forEach { Text(it, style = Cozy.data) } } ?: hit.minutes?.let { Text(durationText(it), style = Cozy.data) }
+                val kept = when (hit.kind) {
+                    Stop.Kind.Trip -> hit.id in saved.trips
+                    Stop.Kind.Idea -> hit.id in saved.ideas
+                    Stop.Kind.Event -> hit.event?.let(saved::keeps) == true
+                }
+                SaveToggle(hit.name, kept, Modifier.padding(top = 2.dp)) {
+                    when (hit.kind) {
+                        Stop.Kind.Trip -> saved.toggleTrip(hit.id)
+                        Stop.Kind.Idea -> saved.toggleIdea(hit.id)
+                        Stop.Kind.Event -> hit.event?.let(saved::toggleEvent)
+                    }
+                }
             }
             Column(Modifier.weight(1f)) {
                 Text(hit.name, style = MaterialTheme.typography.titleMedium)
@@ -321,7 +333,6 @@ private fun HitRow(saved: Saved, hit: Hit, new: Boolean, idea: Idea?, budget: In
         }
         if (open) {
             val link = idea?.links?.firstOrNull()?.let { it.label to it.url } ?: hit.event?.let { stringResource(Res.string.official_page) to it.url }
-            idea?.let { Box(Modifier.padding(start = 88.dp.withText())) { KeepIdea(it.id, saved) } }
             link?.let { (words, url) -> webAddress(url)?.let { Box(Modifier.padding(start = 88.dp.withText())) { LinkAction(words, it) } } }
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(c.line))

@@ -61,3 +61,8 @@ kotlin {
 compose.resources {
     packageOfResClass = "tech.hookin.vancsplora.resources"
 }
+
+// Some tests read the shipped files straight from the source folder. Without this, Gradle reuses an old result after those change.
+tasks.withType<Test>().configureEach {
+    inputs.dir(layout.projectDirectory.dir("src/commonMain/composeResources/files")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("shippedFiles")
+}

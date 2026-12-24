@@ -54,9 +54,10 @@ private val DateFilter.label: StringResource
         DateFilter.Month -> Res.string.events_month
     }
 
-/** [home] gives events in a known neighbourhood a rough distance. Without it, none is shown. */
+/** With a home, events in a known neighbourhood get a rough distance. */
 @Composable
-fun EventsScreen(live: Live, home: Home? = null) {
+fun EventsScreen(live: Live, saved: Saved) {
+    val home = saved.home
     var topic by rememberSaveable { mutableStateOf<Topic?>(null) }
     var dates by rememberSaveable { mutableStateOf(DateFilter.Any) }
     val today = remember { VancouverTime.now().date }
@@ -106,7 +107,7 @@ fun EventsScreen(live: Live, home: Home? = null) {
             moving(top = 30, key = "found") { SectionTitle(stringResource(Res.string.hunt_section)) }
             found.forEach { event ->
                 moving(key = "found ${event.id}") {
-                    EventLine(event, distance(event))
+                    EventLine(event, distance(event), saved = saved)
                     Box(Modifier.fillMaxWidth().height(1.dp).background(Cozy.colors.line))
                 }
             }
@@ -115,7 +116,7 @@ fun EventsScreen(live: Live, home: Home? = null) {
             moving(top = 30, key = "section $section") { SectionTitle(title(section, today)) }
             events.forEach { event ->
                 moving(key = "event ${event.id}") {
-                    EventLine(event, distance(event), more[event.id] ?: 0)
+                    EventLine(event, distance(event), more[event.id] ?: 0, saved)
                     Box(Modifier.fillMaxWidth().height(1.dp).background(Cozy.colors.line))
                 }
             }
@@ -182,13 +183,16 @@ internal fun moreDatesText(count: Int): String =
 /**
  * One event as a timetable row: the date in mono at the left, then what it is, then where and what it costs.
  * On wide screens where and price get a column of their own. Also used on Today. [km] is a rough distance from home.
+ * With [saved] it can be kept for later.
  */
 @Composable
-fun EventLine(event: CityEvent, km: Int? = null, more: Int = 0) {
+fun EventLine(event: CityEvent, km: Int? = null, more: Int = 0, saved: Saved? = null) {
     val lead = leadLines(event) + if (more > 0) listOf(moreDatesText(more)) else emptyList()
     val leadColumn: @Composable (Modifier) -> Unit = { m ->
-        Column(m.semantics(mergeDescendants = true) {}) {
-            lead.forEach { Text(it, style = Cozy.data, color = Cozy.colors.ink) }
+        Column(m) {
+            Column(Modifier.semantics(mergeDescendants = true) {}) { lead.forEach { Text(it, style = Cozy.data, color = Cozy.colors.ink) } }
+            // Under the date there is always room, also on a narrow phone.
+            saved?.let { SaveToggle(event.name, it.keeps(event), Modifier.padding(top = 2.dp)) { it.toggleEvent(event) } }
         }
     }
     if (LocalWide.current) {

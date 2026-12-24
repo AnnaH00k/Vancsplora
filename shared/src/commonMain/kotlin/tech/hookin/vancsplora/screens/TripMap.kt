@@ -226,20 +226,6 @@ private fun DrawScope.homePin(at: Offset, ink: Color, paper: Color, r: Float = 7
 
 // ---- Save mark ----
 
-/** The same diamond as on the map: hollow until saved, then filled. */
-@Composable
-internal fun SaveMark(saved: Boolean, modifier: Modifier = Modifier) {
-    val c = Cozy.colors
-    Canvas(modifier.size(14.dp)) {
-        val r = size.minDimension / 2 - 1.5f * density
-        val path = Path().apply {
-            moveTo(center.x, center.y - r); lineTo(center.x + r, center.y); lineTo(center.x, center.y + r); lineTo(center.x - r, center.y); close()
-        }
-        if (saved) drawPath(path, c.ink)
-        drawPath(path, c.ink, style = Stroke(1.8f * density))
-    }
-}
-
 // ---- Journey diagram ----
 
 /** One stop of the vertical transit diagram. [mode] null is the rough ride downtown; [last] is the destination. */
