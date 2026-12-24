@@ -13,6 +13,7 @@
     <string name="greeting_afternoon">Good afternoon, Vancouver</string>
     <string name="greeting_evening">Good evening, Vancouver</string>
     <string name="date_line">%1$s, %2$s %3$d</string>
+    <string name="today_clocks">Vancouver\u00A0%1$s\u00A0· Germany\u00A0%2$s</string>
     <string name="today_season">In season</string>
     <string name="today_trip_open">Plan this trip</string>
     <string name="today_price_person">≈ $%1$s per person</string>

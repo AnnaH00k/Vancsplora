@@ -3,8 +3,8 @@ package tech.hookin.vancsplora
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.FixedOffsetTimeZone
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.UtcOffset
 import kotlinx.datetime.asTimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -18,7 +18,7 @@ enum class PartOfDay { Morning, Afternoon, Evening }
  * The offset is fixed here because older devices and browsers still ship the previous rules.
  */
 object VancouverTime {
-    val zone: TimeZone = UtcOffset(hours = -7).asTimeZone()
+    val zone: FixedOffsetTimeZone = UtcOffset(hours = -7).asTimeZone()
 
     fun now(instant: Instant = Clock.System.now()): LocalDateTime = instant.toLocalDateTime(zone)
 

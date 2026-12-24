@@ -69,7 +69,7 @@ private val PlanTheme.label: StringResource
         PlanTheme.Sunrise -> Res.string.theme_sunrise
     }
 
-private fun clock(at: LocalDateTime) = at.time.toString().take(5)
+internal fun clock(at: LocalDateTime) = at.time.toString().take(5)
 
 /** "≈ $25 per person", "Free", or "From ≈ $25" when a stop does not say. */
 @Composable

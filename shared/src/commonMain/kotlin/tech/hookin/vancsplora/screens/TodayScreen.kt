@@ -23,8 +23,10 @@ import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.number
+import kotlinx.datetime.toInstant
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
+import tech.hookin.vancsplora.GermanyTime
 import tech.hookin.vancsplora.VancouverTime
 import tech.hookin.vancsplora.data.*
 import tech.hookin.vancsplora.model.*
@@ -137,7 +139,7 @@ fun TodayScreen(
 /** How much of the view the adventure of the day takes at most. */
 private const val ADVENTURE_SHARE = 0.6f
 
-/** Date at the left and the weather now at the right, both in the timetable voice. */
+/** The time here and in Germany, the date and the weather now, all in the timetable voice. The dice are at the right. */
 @Composable
 private fun Header(now: LocalDateTime, weather: Weather?, onRoll: () -> Unit) {
     val days = stringArrayResource(Res.array.weekdays)
@@ -152,6 +154,8 @@ private fun Header(now: LocalDateTime, weather: Weather?, onRoll: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f).padding(end = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            val germany = GermanyTime.now(now.toInstant(VancouverTime.zone.offset))
+            Text(stringResource(Res.string.today_clocks, clock(now), clock(germany)).uppercase(), style = Cozy.data, color = Cozy.colors.inkSoft)
             Text(date.uppercase(), style = Cozy.data, color = Cozy.colors.inkSoft)
             weather?.let {
                 Text(stringResource(Res.string.weather_now, it.temperature.roundToInt(), stringResource(it.sky.label)).uppercase(), style = Cozy.data, color = Cozy.colors.inkSoft)
