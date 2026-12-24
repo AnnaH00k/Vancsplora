@@ -11,6 +11,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.yearMonth
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import tech.hookin.vancsplora.AppConfig
@@ -139,30 +140,38 @@ private fun Logbook(saved: Saved, today: LocalDate) {
         "${stats.km} km" to stringResource(Res.string.log_travelled),
         (if (stats.estimated) "≈ $money" else money) to stringResource(Res.string.log_spent),
     )
-    figures.chunked(if (LocalWide.current) 4 else 2).forEach { row ->
-        Row(Modifier.padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            row.forEach { (figure, words) ->
-                Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
-                    Text(figure, style = MaterialTheme.typography.headlineMedium)
-                    Text(words, style = MaterialTheme.typography.bodySmall, color = Cozy.colors.inkSoft)
-                }
-            }
-        }
-    }
+    LogFigureRow(figures)
     if (stats.unpriced > 0) {
         Text(pluralStringResource(Res.plurals.log_unpriced, stats.unpriced, stats.unpriced), style = MaterialTheme.typography.bodySmall, color = Cozy.colors.inkSoft)
         Spacer(Modifier.height(8.dp))
     }
-    if (stats.activities.isNotEmpty()) {
-        val most = mutableListOf<String>()
-        for ((activity, count) in stats.activities.take(3)) most += stringResource(Res.string.log_activity, stringResource(activity.label), count)
-        Text(stringResource(Res.string.log_most, most.joinToString(", ")), style = MaterialTheme.typography.bodyMedium)
-        Spacer(Modifier.height(14.dp))
-    }
+    MostOften(stats.activities)
     DiscoveredMap(log.flatMap { it.stops }.mapNotNull { it.point }.distinct())
     Spacer(Modifier.height(10.dp))
     log.take(if (all) log.size else 5).forEach { done -> LogRow(done) { saved.strike(done.id) } }
     if (!all && log.size > 5) TextAction(stringResource(Res.string.log_show_all), CozyIcons.Down) { all = true }
+}
+
+/** Each a figure and what it counts. */
+@Composable
+internal fun LogFigureRow(figures: List<Pair<String, String>>) = figures.chunked(if (LocalWide.current) 4 else 2).forEach { row ->
+    Row(Modifier.padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        row.forEach { (figure, words) ->
+            Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
+                Text(figure, style = MaterialTheme.typography.headlineMedium)
+                Text(words, style = MaterialTheme.typography.bodySmall, color = Cozy.colors.inkSoft)
+            }
+        }
+    }
+}
+
+@Composable
+internal fun MostOften(activities: List<Pair<Activity, Int>>, words: StringResource = Res.string.log_most) {
+    if (activities.isEmpty()) return
+    val most = mutableListOf<String>()
+    for ((activity, count) in activities.take(3)) most += stringResource(Res.string.log_activity, stringResource(activity.label), count)
+    Text(stringResource(words, most.joinToString(", ")), style = MaterialTheme.typography.bodyMedium)
+    Spacer(Modifier.height(14.dp))
 }
 
 /** An X for every place someone has been to. The map grows as the world does. */

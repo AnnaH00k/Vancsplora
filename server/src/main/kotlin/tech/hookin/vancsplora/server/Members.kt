@@ -263,6 +263,12 @@ internal fun Route.memberRoutes(members: Members, limits: Limits, clock: Clock, 
     }
     member(HttpMethod.Get, MemberApi.CREW) { answer(ListSerializer(Seen.serializer()), members.crew.seen(it)) }
 
+    member(HttpMethod.Get, "${MemberApi.CREW}/{id}") { caller ->
+        val page = heavy.withLock { members.crew.page(caller, id()) } ?: throw missing()
+        answer(MemberPage.serializer(), page)
+    }
+    member(HttpMethod.Put, MemberApi.PAGE) { answer(Account.serializer(), accounts.choosePage(it, read(PageChoice.serializer()))) }
+
     member(HttpMethod.Post, MemberApi.LISTS) { caller ->
         val text = text(SYNC_BODY)
         val json = heavy.withLock {

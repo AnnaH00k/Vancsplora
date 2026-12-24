@@ -102,4 +102,22 @@
     <string name="bell_turn_on">Turn on</string>
     <string name="bell_turn_off">Turn off</string>
     <string name="bell_settings">Open settings</string>
+    <!-- The page of one of the others, and what they see on mine. -->
+    <string name="person_open">Open</string>
+    <string name="person_household">You live together</string>
+    <string name="person_likes">Likes</string>
+    <string name="person_no_likes">Nothing chosen yet.</string>
+    <string name="person_logbook">Logbook</string>
+    <string name="person_no_adventures">No adventures yet. Time to plan one together.</string>
+    <string name="person_most">Most often: %1$s</string>
+    <string name="person_saved">Saved trips and ideas</string>
+    <string name="person_no_saved">Nothing saved yet.</string>
+    <string name="person_private">%1$s keeps this page private.</string>
+    <string name="person_again">Try again</string>
+    <string name="page_title">What the others see</string>
+    <string name="page_body">Your name is always on your page. What things cost, when you did them and with whom is never shown.</string>
+    <string name="page_figures">What I like and my logbook in figures</string>
+    <string name="page_saved">My saved trips and ideas</string>
+    <string name="page_all">What you like, your logbook in figures, and what you saved</string>
+    <string name="page_nothing">Only your name</string>
 </resources>

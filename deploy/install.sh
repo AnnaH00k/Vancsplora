@@ -1,6 +1,6 @@
 #!/bin/bash
 # Installs the server that lies next to this file, and goes back to the one before if it does not answer.
-# Then makes the accounts in people.json. Run with: sudo bash ~/vancsplora-install/install.sh
+# Then lets those in again.txt start over, one name per line, and makes the accounts in people.json. Run with: sudo bash ~/vancsplora-install/install.sh
 set -euo pipefail
 [ "$(id -u)" = 0 ] || { echo "Run this with sudo."; exit 2; }
 HERE=$(cd "$(dirname "$0")" && pwd); ME=$(stat -c %U "$HERE"); ROOT=/opt/vancsplora; UNIT=/etc/systemd/system/vancsplora.service
@@ -21,10 +21,17 @@ ln -sfn "$NEW" $ROOT/current
 systemctl daemon-reload; systemctl restart vancsplora
 answers
 echo "The new server runs."
+vancsplora() { (cd /; sudo -u vancsplora env DATA_DIR=/var/lib/vancsplora JAVA_OPTS=-Xmx64m $ROOT/current/bin/server "$@"); }
+if [ -f "$HERE/again.txt" ]; then
+  AGAIN=$HERE/pins-again-$(date +%H%M%S).txt; (umask 077; : > "$AGAIN"); chown "$ME" "$AGAIN"
+  while IFS= read -r NAME <&3 || [ -n "$NAME" ]; do [ -z "$NAME" ] || vancsplora again "$NAME" >> "$AGAIN" < /dev/null || echo "Nobody is called $NAME."; done 3< "$HERE/again.txt"
+  rm -f "$HERE/again.txt"
+  echo "The new PINs are in $AGAIN, readable for you only."
+fi
 if [ -f "$HERE/people.json" ]; then
   LIST=/var/lib/vancsplora/people.json; OUT=$HERE/pins-$(date +%H%M%S).txt
   install -o vancsplora -g vancsplora -m 600 "$HERE/people.json" $LIST
-  (umask 077; cd /; sudo -u vancsplora env DATA_DIR=/var/lib/vancsplora JAVA_OPTS=-Xmx64m $ROOT/current/bin/server people $LIST > "$OUT") || { rm -f $LIST; back; }
+  (umask 077; vancsplora people $LIST > "$OUT") || { rm -f $LIST; back; }
   rm -f $LIST; chown "$ME" "$OUT"
   CODE=$(grep -oE '[A-Z2-9]{4}(-[A-Z2-9]{4}){4}' "$OUT" | head -1 || true)
   if [ -n "$CODE" ]; then
@@ -32,7 +39,7 @@ if [ -f "$HERE/people.json" ]; then
     echo "The server knows $COUNT people."
   fi
   rm -f "$HERE/people.json"
-  echo "The PINs and the code are in $OUT, readable for you only."
+  if [ -n "$CODE" ]; then echo "The PINs and the code are in $OUT, readable for you only."; else rm -f "$OUT"; echo "Everyone in people.json is known. The family code stays the same."; fi
 fi
 trap - ERR
 echo "Done."

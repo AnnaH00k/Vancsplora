@@ -224,6 +224,37 @@ class CrewTest : MemberApiTest() {
     }
 
     @Test
+    fun aPageShowsWhatItsOwnerWants() = api {
+        val ada = owner()
+        val ben = ada.invites("Ben")
+        val eve = stranger("Eve", ada)
+        val yes = kotlinx.serialization.json.JsonPrimitive(true)
+        val done = Done(
+            "d1", kotlinx.datetime.LocalDate(2027, 1, 10), listOf(DoneStop(Stop.Kind.Idea, "lighthouse", "Point Atkinson", point = GeoPoint(49.33, -123.26), activities = setOf(Activity.Hiking))),
+            km = 24, low = 10, high = 20, cost = 777, with = "Secret Person",
+        )
+        ask("POST", MemberApi.SYNC, ben.token, json(SyncRequest(0, listOf(
+            Kept(KeptKind.Like, "Hiking", yes, clock.now()), Kept(KeptKind.Trip, "tofino", yes, clock.now()), Kept(KeptKind.Idea, "gone", null, clock.now()),
+            Kept(KeptKind.Done, "d1", Api.json.encodeToJsonElement(Done.serializer(), done), clock.now()),
+        )))).read<SyncAnswer>()
+        val path = "${MemberApi.CREW}/${ben.account.me.id}"
+        suspend fun page() = ask("GET", path, ada.token)
+        assertEquals(MemberPage(ben.account.me, listOf("Hiking"), LogFigures(1, 1, 24, mapOf("Hiking" to 1))), page().read<MemberPage>())
+        val text = page().bodyAsText()
+        for (secret in listOf("777", "Secret", "Atkinson", "tofino", "2027", "49.33")) assertTrue(secret !in text, secret)
+
+        assertEquals(PageChoice(figures = false, saved = true), ask("PUT", MemberApi.PAGE, ben.token, json(PageChoice(figures = false, saved = true))).read<Account>().page)
+        assertEquals(MemberPage(ben.account.me, trips = listOf("tofino"), ideas = emptyList()), page().read<MemberPage>())
+        ask("PUT", MemberApi.PAGE, ben.token, json(PageChoice(figures = false, saved = false))).read<Account>()
+        assertEquals(MemberPage(ben.account.me), page().read<MemberPage>())
+        // Only for those who know each other.
+        val answers = listOf(path, "${MemberApi.CREW}/aaaaaaaaaaaaaaaa").map { ask("GET", it, eve.token) }
+        assertEquals(listOf(HttpStatusCode.NotFound, HttpStatusCode.NotFound), answers.map { it.status })
+        assertEquals(answers[0].bodyAsText(), answers[1].bodyAsText())
+        assertEquals(HttpStatusCode.NotFound, ask("GET", "${MemberApi.CREW}/${eve.account.me.id}", ada.token).status)
+    }
+
+    @Test
     fun offDeletesItAtOnce() = api {
         val ada = owner()
         val ben = ada.invites("Ben")

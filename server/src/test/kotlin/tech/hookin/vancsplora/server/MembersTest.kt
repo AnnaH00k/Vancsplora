@@ -182,7 +182,7 @@ class MembersTest {
 
     private val everything = listOf(
         "GET" to MemberApi.ME, "PUT" to MemberApi.ME, "DELETE" to MemberApi.ME, "GET" to MemberApi.EXPORT, "POST" to MemberApi.INVITES,
-        "DELETE" to "${MemberApi.DEVICES}/aaaaaaaaaaaaaaaa", "PUT" to MemberApi.PUSH, "DELETE" to MemberApi.PUSH, "POST" to MemberApi.SYNC,
+        "DELETE" to "${MemberApi.DEVICES}/aaaaaaaaaaaaaaaa", "PUT" to MemberApi.PUSH, "DELETE" to MemberApi.PUSH, "POST" to MemberApi.SYNC, "GET" to "${MemberApi.CREW}/aaaaaaaaaaaaaaaa", "PUT" to MemberApi.PAGE,
         "GET" to MemberApi.REQUESTS, "POST" to MemberApi.REQUESTS, "PUT" to "${MemberApi.REQUESTS}/aaaaaaaaaaaaaaaa",
     )
 

@@ -24,6 +24,7 @@ private val USAGE = """
     server device "Name"           makes a code that signs another phone in as that member
     server people FILE             makes the accounts written down in FILE, and one code with which they say who they are
     server pin "Name"              another PIN for someone who has not come yet
+    server again "Name"            lets someone start over: signs their phones out, deletes what they saved, and makes a new PIN
     server family                  makes a new code for those who have not come yet
     server requests                lists the feature requests
     server request <id> <status>   changes one: ${RequestStatus.entries.joinToString()}
@@ -35,7 +36,7 @@ private val USAGE = """
  */
 internal suspend fun command(args: List<String>, env: Map<String, String>, out: PrintStream, clock: Clock = Clock.System): Int {
     val known = when (args.firstOrNull()) {
-        "owner", "device", "people", "pin" -> args.size == 2
+        "owner", "device", "people", "pin", "again" -> args.size == 2
         "requests", "family" -> args.size == 1
         "request" -> args.size == 3
         else -> false
@@ -89,6 +90,11 @@ private suspend fun run(args: List<String>, accounts: Accounts, out: PrintStream
             if (people.any { it.home != null }) out.println("The file holds addresses. Delete it once everybody has joined.")
         }
         "pin" -> out.println("PIN for ${args[1].trim()}: ${accounts.newPin(args[1].trim()) ?: return 1.also { out.println("Nobody who is still to come is called that in the file.") }}")
+        "again" -> {
+            val name = args[1].trim()
+            val pin = accounts.again(name) ?: return 1.also { out.println("Nobody is called that in the file.") }
+            out.println("$name can come again. PIN for $name: $pin")
+        }
         "family" -> {
             val (names, code, until) = accounts.newFamilyCode() ?: return 1.also { out.println("Nobody is missing.") }
             out.println("Not here yet: ${names.joinToString()}")

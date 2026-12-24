@@ -103,6 +103,9 @@ private const val JOIN = "crew/join"
 private const val WHERE = "crew/where"
 private const val LIST = "crew/list"
 
+/** The page of one of the others. */
+private const val PERSON = "crew/person"
+
 /**
  * [phone] is what the app runs on. Without one, as on the web, nothing about accounts shows. [onNavigationReady] lets
  * the web version tie navigation to the address bar and back button.
@@ -204,7 +207,7 @@ fun App(phone: Phone? = null, onNavigationReady: suspend (NavController) -> Unit
                             }
                             if (members != null) {
                                 composable(Tab.Crew.route) {
-                                    CrewScreen(members, onJoin = { invited = ""; nav.navigate(JOIN) }, onWhere = { nav.navigate(WHERE) { launchSingleTop = true } }, onList = { nav.navigate("$LIST/$it") })
+                                    CrewScreen(members, onJoin = { invited = ""; nav.navigate(JOIN) }, onWhere = { nav.navigate(WHERE) { launchSingleTop = true } }, onList = { nav.navigate("$LIST/$it") }, onPerson = { nav.navigate("$PERSON/$it") { launchSingleTop = true } })
                                 }
                                 composable(JOIN) {
                                     JoinScreen(
@@ -222,6 +225,7 @@ fun App(phone: Phone? = null, onNavigationReady: suspend (NavController) -> Unit
                                 }
                                 composable(WHERE) { WhereScreen(members, onDone = { if (!nav.popBackStack(WHERE, inclusive = true)) open(Tab.Crew) }) }
                                 composable("$LIST/{id}") { stop -> ListScreen(members, stop.savedStateHandle.get<String>("id").orEmpty(), onBack = { if (!nav.popBackStack()) open(Tab.Crew) }) }
+                                composable("$PERSON/{id}") { stop -> PersonScreen(members, stop.savedStateHandle.get<String>("id").orEmpty(), onBack = { if (!nav.popBackStack()) open(Tab.Crew) }, onTrip = ::openTrip) }
                                 composable(ALIEN) { AlienScreen(members, onBack = { if (!nav.popBackStack()) open(Tab.Profile) }, onJoin = { invited = ""; nav.navigate(JOIN) }) }
                             }
                             composable(HOME) { HomeScreen(saved, live, onBack = { if (!nav.popBackStack()) open(Tab.Profile) }) }

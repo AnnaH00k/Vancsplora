@@ -51,6 +51,22 @@ class CrewTest {
     }
 
     @Test
+    fun aPageOfSomeoneElseIsReadAndMyOwnChoiceIsKept() = runTest {
+        val phone = phone()
+        assertEquals(Reply.SignedOut, phone.crew.page("m2"))
+        phone.join()
+        // From a newer server: a kind of thing to like, and a field, that this app does not know.
+        server.pages = mapOf("m2" to """{"member":{"id":"m2","name":"Ben","kind":"Alien"},"likes":["Hiking","Juggling"],"figures":{"adventures":2,"places":3,"km":40,"activities":{"Juggling":2,"Hiking":1}},"new":1}""")
+        val page = assertIs<Reply.Yes<MemberPage>>(phone.crew.page("m2")).value
+        assertEquals(LogFigures(2, 3, 40, mapOf("Juggling" to 2, "Hiking" to 1)), page.figures)
+        assertNull(page.trips)
+        assertIs<Reply.Refused>(phone.crew.page("m3"))
+        assertEquals(PageChoice(), phone.crew.account?.page)
+        assertIs<Reply.Yes<Account>>(phone.crew.choosePage(PageChoice(figures = false, saved = true)))
+        assertEquals(PageChoice(figures = false, saved = true), phone.crew.account?.page)
+    }
+
+    @Test
     fun aLostAnswerDoesNotLockAnyoneOut() = runTest {
         val ben = Member("b", "Ben", MemberKind.Vancouverite)
         server.expected = listOf(ben)

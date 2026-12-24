@@ -254,6 +254,13 @@ class Crew(
         return ask(HttpMethod.Get, MemberApi.CREW) { decode(ListSerializer(Seen.serializer()), it) }.also { if (it is Reply.Yes && session == mine) seen = it.value }
     }
 
+    /** What [id], one of the others, shows on their page. It is asked for each time and never kept on the phone. */
+    suspend fun page(id: String): Reply<MemberPage> = ask(HttpMethod.Get, "${MemberApi.CREW}/${id.encodeURLPathPart()}") { decode(MemberPage.serializer(), it) }
+
+    suspend fun choosePage(choice: PageChoice): Reply<Account> = learning {
+        ask(HttpMethod.Put, MemberApi.PAGE, Api.json.encodeToString(PageChoice.serializer(), choice)) { decode(Account.serializer(), it) }
+    }
+
     // ---- What a household shares ----
 
     suspend fun lists(request: ChecklistRequest): Reply<ChecklistAnswer> =

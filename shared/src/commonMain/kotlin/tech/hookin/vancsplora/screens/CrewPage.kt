@@ -33,7 +33,7 @@ import tech.hookin.vancsplora.ui.map.*
 
 /** The tab of the crew: where everyone is, the lists of the household, and who belongs to it. */
 @Composable
-internal fun CrewScreen(members: Members, onJoin: () -> Unit, onWhere: () -> Unit, onList: (String) -> Unit) {
+internal fun CrewScreen(members: Members, onJoin: () -> Unit, onWhere: () -> Unit, onList: (String) -> Unit, onPerson: (String) -> Unit) {
     val crew = members.crew
     val title = stringResource(Res.string.crew_title)
     if (!crew.joined) {
@@ -61,7 +61,7 @@ internal fun CrewScreen(members: Members, onJoin: () -> Unit, onWhere: () -> Uni
         block(top = 28, key = "seen") {
             SectionTitle(stringResource(Res.string.where_everyone))
             if (people.isEmpty()) Quiet(stringResource(Res.string.where_none), Modifier.padding(top = 12.dp))
-            people.forEach { PersonRow(it) }
+            people.forEach { one -> PersonRow(one, { onPerson(one.seen.member.id) }.takeIf { members.others.any { it.id == one.seen.member.id } }) }
             if (far.isNotEmpty()) {
                 Spacer(Modifier.height(16.dp))
                 FarMap(far, Modifier.widthIn(max = 640.dp).align(Alignment.CenterHorizontally))
@@ -70,11 +70,11 @@ internal fun CrewScreen(members: Members, onJoin: () -> Unit, onWhere: () -> Uni
         block(top = 36, key = "lists") { ListsSection(members, onList) }
         block(top = 36, key = "household") {
             SectionTitle(stringResource(Res.string.crew_household))
-            People(crew.account?.household, Res.string.crew_household_none)
+            People(crew.account?.household, Res.string.crew_household_none, onPerson)
         }
         block(top = 28, key = "friends") {
             SectionTitle(stringResource(Res.string.crew_friends))
-            People(crew.account?.friends, Res.string.crew_friends_none)
+            People(crew.account?.friends, Res.string.crew_friends_none, onPerson)
             if (crew.account?.owner == true) { Spacer(Modifier.height(14.dp)); SecondaryButton(stringResource(Res.string.invite_someone)) { inviting = true } }
         }
     }
@@ -84,16 +84,16 @@ internal fun CrewScreen(members: Members, onJoin: () -> Unit, onWhere: () -> Uni
 private fun onRegion(p: GeoPoint) = p.lat in DRAWN.south + 0.1..DRAWN.north - 0.1 && p.lon in DRAWN.west + 0.1..DRAWN.east - 0.1
 
 @Composable
-private fun PersonRow(one: Whereabouts) = Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+private fun PersonRow(one: Whereabouts, onClick: (() -> Unit)?) = Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
     PersonMark(one.seen.member.kind)
-    Column(Modifier.weight(1f)) { DataRow(null, one.name, one.place, one.ago) }
+    Column(Modifier.weight(1f)) { DataRow(null, one.name, one.place, one.ago, onClick = onClick) }
 }
 
 @Composable
-private fun People(people: List<Member>?, none: StringResource) {
+private fun People(people: List<Member>?, none: StringResource, onPerson: (String) -> Unit) {
     if (people == null) return Quiet(stringResource(Res.string.crew_loading), Modifier.padding(top = 12.dp))
     if (people.isEmpty()) return Quiet(stringResource(none), Modifier.padding(top = 12.dp))
-    people.forEach { DataRow(null, it.name, stringResource(it.kind.label)) }
+    people.forEach { DataRow(null, it.name, stringResource(it.kind.label), stringResource(Res.string.person_open)) { onPerson(it.id) } }
 }
 
 @Composable

@@ -124,6 +124,45 @@ class FamilyTest : MemberApiTest() {
     }
 
     @Test
+    fun someoneCanStartOver() = api {
+        val code = code(made(family).second)
+        val (ada, ben, cleo) = names(code).map { it.id }
+        val first = come(code, ben).read<Session>()
+        ask("PUT", MemberApi.ME, first.token, json(MyDetails("Benny", MemberKind.Vancouverite))).read<Account>()
+        val kept = SyncRequest(0, listOf(Kept(KeptKind.Trip, "tofino", kotlinx.serialization.json.JsonPrimitive(true), clock.now())))
+        ask("POST", MemberApi.SYNC, first.token, json(kept)).read<SyncAnswer>()
+        share(first, Showing.Exact)
+        move(first, house.point)
+        ask("PUT", MemberApi.PAGE, first.token, json(PageChoice(figures = false, saved = true))).read<Account>()
+        ask("POST", MemberApi.REQUESTS, first.token, json(NewFeatureRequest("Dark mode"))).read<FeatureRequest>()
+        val owner = come(code, ada).read<Session>()
+
+        val (status, text) = run("again", "Ben")
+        assertEquals(0, status, text)
+        val pin = Regex("[0-9]{6}").find(text)!!.value
+        assertEquals(HttpStatusCode.Unauthorized, ask("GET", MemberApi.ME, first.token).status)
+        assertEquals(listOf("Ben", "Cleo", "Dora"), names(code).map { it.name })
+        assertEquals(emptyList(), crew(owner))
+        // The file brings the home back, and nobody gets a second account.
+        val (_, words) = made(family)
+        assertTrue("already" in words, words)
+        val second = come(code, ben, pin = pin).read<Session>()
+        assertEquals(house, second.home)
+        assertEquals(first.account.me.id to "Ben", second.account.me.id to second.account.me.name)
+        assertEquals(PageChoice(), second.account.page)
+        assertEquals(listOf(cleo), second.account.household.map { it.id })
+        assertEquals(emptyList(), ask("POST", MemberApi.SYNC, second.token, json(SyncRequest())).read<SyncAnswer>().items)
+        // What they asked for is still there for the owner.
+        assertEquals(listOf("Dark mode"), ask("GET", MemberApi.REQUESTS, owner.token).read<List<FeatureRequest>>().map { it.text })
+        assertEquals(HttpStatusCode.OK, ask("GET", MemberApi.ME, owner.token).status)
+        // Those who are here do not get their home back into the database.
+        ask("GET", MemberApi.ME, second.token).read<Account>()
+        made(listOf(family[0], family[1]))
+        assertEquals(0, database.read { one("SELECT COUNT(*) FROM prepared WHERE home IS NOT NULL AND member = ?", ben) { it.int(0) } })
+        assertEquals(1, run("again", "Nobody").first)
+    }
+
+    @Test
     fun strangersWhoGuessDoNotKeepTheFamilyOut() = api {
         val code = code(made(family).second)
         val answers = (1..20).flatMap { address -> (1..5).map { ask("POST", MemberApi.FAMILY, body = json(FamilyCode("ABCD-EFGH-JKLM-NPQR-STUV")), from = "203.0.113.$address").status } }

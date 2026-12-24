@@ -91,6 +91,10 @@ class Accounts(private val database: Database, private val clock: Clock = Clock.
         // Someone may have changed their name since they were in the file.
         fun there(name: String) = one("SELECT member FROM prepared WHERE name = ?", name) { it.text(0) } ?: one("SELECT id FROM member WHERE name = ?", name) { it.text(0) }
         val wanted = people.filter { there(it.name) == null }
+        // For whoever starts [again]: their first phone took the home along.
+        people.forEach { person ->
+            person.home?.let { run("UPDATE prepared SET home = ? WHERE name = ? AND came = 0 AND home IS NULL", Api.json.encodeToString(Home.serializer(), it), person.name) }
+        }
         if (wanted.any { it.owner } && one("SELECT 1 FROM member WHERE owner = 1") { } != null) return@write null
         // Someone who is added later moves in with those who are there already.
         val homes = people.filter { it.household != null }.mapNotNull { person ->
@@ -117,6 +121,23 @@ class Accounts(private val database: Database, private val clock: Clock = Clock.
         val member = one("SELECT p.member FROM prepared p JOIN member m ON m.id = p.member WHERE p.came = 0 AND (p.name = ?1 OR m.id = ?1)", name) { it.text(0) } ?: return@write null
         Secrets.pin().also { run("UPDATE prepared SET pin = ?, wrong = 0, again = 0 WHERE member = ?", Secrets.hashPin(member, it), member) }
     }
+
+    /**
+     * As if they had never come, with a new PIN: their phones are signed out, and what they saved and told is gone. What
+     * they asked for stays, and so do the lists of their household while someone else there has a phone. Null when nobody
+     * in the owner's file is called that.
+     */
+    suspend fun again(name: String): String? = database.write {
+        val member = one("SELECT member FROM prepared WHERE name = ?1 OR member = ?1", name) { it.text(0) } ?: return@write null
+        listOf(
+            "DELETE FROM device WHERE member = ?", "DELETE FROM invite WHERE existing = ?", "DELETE FROM kept WHERE member = ?", "DELETE FROM search_wish WHERE member = ?",
+            "DELETE FROM position WHERE member = ?", "DELETE FROM sharing WHERE member = ?", "DELETE FROM hidden WHERE member = ?", "DELETE FROM landing WHERE member = ?",
+            "UPDATE member SET name = (SELECT name FROM prepared WHERE member = member.id), start_lat = NULL, start_lon = NULL, page_figures = 1, page_saved = 0 WHERE id = ?",
+            """DELETE FROM entry WHERE household = (SELECT household FROM member WHERE id = ?)
+                AND NOT EXISTS (SELECT 1 FROM device d JOIN member m ON m.id = d.member WHERE m.household = entry.household)""",
+        ).forEach { run(it, member) }
+        Secrets.pin().also { run("UPDATE prepared SET came = 0, device = NULL, attempt = NULL, pin = ?, wrong = 0, again = 0 WHERE member = ?", Secrets.hashPin(member, it), member) }
+    }.also { database.forget() }
 
     /** A new code for those who have not come yet. The old one ends. Null when everyone is there. */
     suspend fun newFamilyCode(): Triple<List<String>, String, Instant>? = database.write {
@@ -246,7 +267,7 @@ class Accounts(private val database: Database, private val clock: Clock = Clock.
     internal fun Tx.account(member: String, device: String): Account {
         val connected = "SELECT CASE a WHEN ?1 THEN b ELSE a END FROM connection WHERE a = ?1 OR b = ?1"
         val home = "(SELECT household FROM member WHERE id = ?1)"
-        return one("SELECT id, name, kind, owner, start_lat, start_lon FROM member WHERE id = ?", member) { row ->
+        return one("SELECT id, name, kind, owner, start_lat, start_lon, page_figures, page_saved FROM member WHERE id = ?", member) { row ->
             Account(
                 me = member(row), owner = row.flag(3),
                 household = all("SELECT id, name, kind FROM member WHERE household = $home AND id <> ?1 ORDER BY name, id", member, read = ::member),
@@ -256,6 +277,7 @@ class Accounts(private val database: Database, private val clock: Clock = Clock.
                 },
                 start = row.doubleOrNull(4)?.let { lat -> row.doubleOrNull(5)?.let { lon -> GeoPoint(lat, lon) } },
                 sharing = sharing(member, device),
+                page = PageChoice(row.flag(6), row.flag(7)),
             )
         }!!
     }
@@ -272,6 +294,11 @@ class Accounts(private val database: Database, private val clock: Clock = Clock.
             "UPDATE member SET name = ?, kind = ?, start_lat = ?, start_lon = ? WHERE id = ?",
             details.name, details.kind, details.start?.lat, details.start?.lon, caller.member,
         )
+        account(caller.member, caller.device)
+    }
+
+    suspend fun choosePage(caller: Caller, choice: PageChoice): Account = write(caller) {
+        run("UPDATE member SET page_figures = ?, page_saved = ? WHERE id = ?", choice.figures, choice.saved, caller.member)
         account(caller.member, caller.device)
     }
 

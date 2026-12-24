@@ -277,4 +277,9 @@ internal val MIGRATIONS: List<List<String>> = listOf(
         "ALTER TABLE prepared ADD COLUMN wrong INTEGER NOT NULL DEFAULT 0",
         "ALTER TABLE prepared ADD COLUMN again INTEGER NOT NULL DEFAULT 0",
     ),
+    listOf(
+        // What the others see on this member's page, see [PageChoice].
+        "ALTER TABLE member ADD COLUMN page_figures INTEGER NOT NULL DEFAULT 1",
+        "ALTER TABLE member ADD COLUMN page_saved INTEGER NOT NULL DEFAULT 0",
+    ),
 )

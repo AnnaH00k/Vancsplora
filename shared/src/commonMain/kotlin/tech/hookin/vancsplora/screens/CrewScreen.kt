@@ -101,6 +101,13 @@ internal fun ColumnScope.AccountSection(members: Members, onCrew: () -> Unit) {
     if (account == null) Quiet(stringResource(Res.string.crew_loading), Modifier.padding(top = 12.dp))
     else {
         DataRow(null, account.me.name, stringResource(account.me.kind.label), stringResource(Res.string.crew_change)) { sheet = Sheet.Me }
+        val shows = when {
+            account.page.figures && account.page.saved -> Res.string.page_all
+            account.page.figures -> Res.string.page_figures
+            account.page.saved -> Res.string.page_saved
+            else -> Res.string.page_nothing
+        }
+        DataRow(null, stringResource(Res.string.page_title), stringResource(shows), stringResource(Res.string.crew_change)) { sheet = Sheet.Page }
         Heading(stringResource(Res.string.crew_devices))
         InStep(members)
         account.devices.sortedByDescending { it.current }.forEach { device ->
@@ -125,6 +132,7 @@ internal fun ColumnScope.AccountSection(members: Members, onCrew: () -> Unit) {
     when (val open = sheet) {
         null -> {}
         Sheet.Me -> account?.let { MeDialog(members, it, close) }
+        Sheet.Page -> account?.let { PageDialog(members, it, close) }
         is Sheet.SignOut -> {
             val device = open.device?.takeIf { !it.current }
             val words = if (device == null) stringResource(Res.string.crew_sign_out_ask) else stringResource(Res.string.crew_sign_out_other, device.name)
@@ -139,6 +147,7 @@ internal fun ColumnScope.AccountSection(members: Members, onCrew: () -> Unit) {
 
 private sealed interface Sheet {
     data object Me : Sheet
+    data object Page : Sheet
     data object Delete : Sheet
     /** Null for this phone. */
     class SignOut(val device: Device?) : Sheet

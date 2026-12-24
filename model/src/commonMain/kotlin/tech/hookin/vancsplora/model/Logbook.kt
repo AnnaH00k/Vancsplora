@@ -105,6 +105,9 @@ fun statsOf(done: List<Done>, month: YearMonth? = null): LogStats {
     )
 }
 
+/** What others may know of it. */
+fun LogStats.figures() = LogFigures(adventures, places, km, activities.associate { (activity, count) -> activity.name to count })
+
 /** What the day planner leaves out for a while: stops for three weeks, trips for two months. */
 fun doneLately(done: List<Done>, today: LocalDate): Set<String> = done.flatMap { d ->
     d.stops.filter { d.date >= today.minus(if (it.kind == Stop.Kind.Trip) 60 else 21, DateTimeUnit.DAY) }.map { it.id }

@@ -42,7 +42,9 @@ object MemberApi {
     const val REQUESTS = "/v1/me/requests"
     const val SHARING = "/v1/me/sharing"
     const val POSITION = "/v1/me/position"
+    /** With "/id" behind it: the page of one of them, a [MemberPage]. */
     const val CREW = "/v1/me/crew"
+    const val PAGE = "/v1/me/page"
     const val LISTS = "/v1/me/lists"
     const val LIVE = "/v1/me/live"
 
@@ -97,7 +99,25 @@ data class Account(
     val devices: List<Device> = emptyList(),
     val start: GeoPoint? = null,
     val sharing: Sharing = Sharing(),
+    val page: PageChoice = PageChoice(),
 )
+
+/** What the others see on someone's page beside the name: [figures] are likes and the logbook in numbers, [saved] the saved trips and ideas. */
+@Serializable data class PageChoice(val figures: Boolean = true, val saved: Boolean = false)
+
+/**
+ * Someone's page as the others see it. Null is what they keep to themselves. Money, dates and company are never in it.
+ * Activities go by [Activity.name], so that an older app only misses those it does not know.
+ */
+@Serializable
+data class MemberPage(
+    val member: Member, val likes: List<String>? = null, val figures: LogFigures? = null,
+    /** Ids in the catalogue. */
+    val trips: List<String>? = null, val ideas: List<String>? = null,
+)
+
+/** [activities] says in how many adventures there was each, most first. */
+@Serializable data class LogFigures(val adventures: Int, val places: Int, val km: Int, val activities: Map<String, Int> = emptyMap())
 
 @Serializable
 data class Device(val id: String, val name: String, val platform: Platform, val current: Boolean, /** To the day. */ val seen: Instant? = null)

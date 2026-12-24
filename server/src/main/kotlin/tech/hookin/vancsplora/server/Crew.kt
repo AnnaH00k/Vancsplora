@@ -31,6 +31,23 @@ class Crew(private val accounts: Accounts, private val clock: Clock = Clock.Syst
         )
     }
 
+    /** Null for someone the caller does not know, which is the same as nobody. */
+    suspend fun page(caller: Caller, id: String): MemberPage? = accounts.read(caller) {
+        val (member, choice) = one("SELECT id, name, kind, page_figures, page_saved FROM member WHERE id = ?2 AND id IN ($PEOPLE)", caller.member, id) {
+            accounts.member(it) to PageChoice(it.flag(3), it.flag(4))
+        } ?: return@read null
+        fun ids(kind: KeptKind) = all("SELECT id FROM kept WHERE member = ? AND kind = ? AND value IS NOT NULL ORDER BY id", id, kind) { it.text(0) }
+        MemberPage(
+            member, if (choice.figures) ids(KeptKind.Like) else null, if (choice.figures) statsOf(log(id)).figures() else null,
+            if (choice.saved) ids(KeptKind.Trip) else null, if (choice.saved) ids(KeptKind.Idea) else null,
+        )
+    }
+
+    /** Only what the figures need, because a logbook can be long. */
+    private fun Tx.log(member: String): List<Done> = all("SELECT value FROM kept WHERE member = ? AND kind = ? AND value IS NOT NULL", member, KeptKind.Done) { row ->
+        runCatching { Api.json.decodeFromString(Done.serializer(), row.text(0)) }.getOrNull()?.let { done -> done.copy(stops = done.stops.map { it.copy(name = "", point = null) }, with = "") }
+    }.filterNotNull()
+
     /** The caller's own place, for "download my data". */
     suspend fun own(caller: Caller): Seen? = accounts.read(caller) { one("$SEEN AND m.id = ?1", caller.member, since(), read = ::seen) }
 
