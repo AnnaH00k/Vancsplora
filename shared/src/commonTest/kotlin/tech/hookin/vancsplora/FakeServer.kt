@@ -80,6 +80,9 @@ internal class FakeServer(var page: Int = MemberApi.SYNC_ITEMS) {
     var start: GeoPoint? = null
     var push: String? = null
     var choice = PageChoice()
+    /** What the server says about a search, one after the other. The last one stays. */
+    var hunts = mutableListOf(Hunt(false, total = 3))
+    var huntsAsked = 0
     /** What others show, as text. */
     var pages = mapOf<String, String>()
     /** Whom someone prepared an account for. */
@@ -150,6 +153,7 @@ internal class FakeServer(var page: Int = MemberApi.SYNC_ITEMS) {
                 respond("", HttpStatusCode.NoContent).also { meanwhile?.let { meanwhile = null; it() } }
             }
             path == MemberApi.CREW -> json(ListSerializer(Seen.serializer()), positions.takeLast(1).map { Seen(account(token!!).me, it, sharing.showing!!, Instant.parse("2027-01-13T20:00:00Z"), true) })
+            path == MemberApi.HUNT -> { if (asked.method == HttpMethod.Post) huntsAsked++; json(Hunt.serializer(), if (hunts.size > 1) hunts.removeAt(0) else hunts.first()) }
             path == MemberApi.PAGE -> { choice = read(PageChoice.serializer()); json(Account.serializer(), account(token!!)) }
             path.startsWith("${MemberApi.CREW}/") -> pages[path.substringAfterLast('/')]?.let { respond(it, HttpStatusCode.OK) } ?: respond("""{"message":"Not here"}""", HttpStatusCode.NotFound)
             path == MemberApi.SYNC -> json(SyncAnswer.serializer(), sync(token!!, read(SyncRequest.serializer()))).also { meanwhile?.let { meanwhile = null; it() } }

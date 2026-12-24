@@ -238,6 +238,7 @@ fun SearchScreen(saved: Saved, live: Live, memory: SearchMemory, onTrip: (String
                     Text(stringResource(if (isMember) Res.string.wish_note_member else Res.string.wish_note), style = MaterialTheme.typography.bodySmall, color = Cozy.colors.inkSoft)
                 } else TextAction(stringResource(Res.string.wish_forget), CozyIcons.Clear) { saved.dropWish(kept.id) }
             }
+            HuntCard(Modifier.padding(top = 14.dp))
         }
         hits(saved, "fits", if (budget == null) fitsAll else fitsBudget, found.fits, fresh, PAGE * more, ideas, null, onTrip)
         hits(saved, "unpriced", unpriced, found.unpriced, fresh, PAGE * more, ideas, null, onTrip)

@@ -40,7 +40,7 @@ import tech.hookin.vancsplora.model.*
 import tech.hookin.vancsplora.model.Kept as Item
 
 /** Everything behind the member routes. */
-class Members(val accounts: Accounts, val keeping: Keeping, val searches: Searches, val crew: Crew, val lists: HouseholdLists)
+class Members(val accounts: Accounts, val keeping: Keeping, val searches: Searches, val crew: Crew, val lists: HouseholdLists, /** Null when there are no sources to search. */ val hunting: Hunting? = null)
 
 /** An answer that is not the one asked for. [message] is shown to people and never holds anything they sent. */
 internal class Refusal(val status: HttpStatusCode, override val message: String, val wait: Duration? = null) : Exception(message)
@@ -268,6 +268,9 @@ internal fun Route.memberRoutes(members: Members, limits: Limits, clock: Clock, 
         answer(MemberPage.serializer(), page)
     }
     member(HttpMethod.Put, MemberApi.PAGE) { answer(Account.serializer(), accounts.choosePage(it, read(PageChoice.serializer()))) }
+
+    member(HttpMethod.Get, MemberApi.HUNT) { answer(Hunt.serializer(), (members.hunting ?: throw missing()).state()) }
+    member(HttpMethod.Post, MemberApi.HUNT) { answer(Hunt.serializer(), (members.hunting ?: throw missing()).start()) }
 
     member(HttpMethod.Post, MemberApi.LISTS) { caller ->
         val text = text(SYNC_BODY)

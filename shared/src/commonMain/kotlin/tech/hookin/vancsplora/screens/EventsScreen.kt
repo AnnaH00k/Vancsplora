@@ -64,10 +64,13 @@ fun EventsScreen(live: Live, home: Home? = null) {
     val known = rememberEvents(live, today)
     val all = known.events.orEmpty()
     val hidden = topic != Topic.Family && all.any { it.isForChildren }
-    val series = remember(all, topic, dates) {
+    val filtered = remember(all, topic, dates) {
         val days = dates.days(today)
-        onePerSeries(all.filter { (topic == null || topic in it.topics) && it.isWithin(days) && !it.isOver(today) && (topic == Topic.Family || !it.isForChildren) })
+        all.filter { (topic == null || topic in it.topics) && it.isWithin(days) && !it.isOver(today) && (topic == Topic.Family || !it.isForChildren) }
     }
+    val series = remember(filtered) { onePerSeries(filtered) }
+    val news = LocalMembers.current?.hunter?.fresh.orEmpty()
+    val found = remember(series, all, news) { if (news.isEmpty()) emptyList() else onePerSeries(filtered.filter { it.id in news }).map { it.first } }
     val sections = remember(series) { sectionEvents(series.map { it.first }, today) }
     val more = remember(series) { series.associate { it.first.id to it.second } }
     val distance: (CityEvent) -> Int? = { e -> home?.let { h -> areaPoint(e.area, hoods)?.let { kmTo(h.point, it) } } }
@@ -88,6 +91,7 @@ fun EventsScreen(live: Live, home: Home? = null) {
             }
         }
         block(key = "live") {
+            HuntCard(Modifier.padding(top = 18.dp))
             known.live?.let { LiveNote(it.value) }
             if (hidden) Text(
                 stringResource(Res.string.events_children), Modifier.padding(top = 14.dp),
@@ -97,6 +101,15 @@ fun EventsScreen(live: Live, home: Home? = null) {
         if (known.events != null && sections.isEmpty()) moving(top = 20, key = "empty") {
             Text(stringResource(Res.string.events_empty), style = MaterialTheme.typography.bodyLarge)
             TextAction(stringResource(Res.string.filter_clear), CozyIcons.Clear) { topic = null; dates = DateFilter.Any }
+        }
+        if (found.isNotEmpty()) {
+            moving(top = 30, key = "found") { SectionTitle(stringResource(Res.string.hunt_section)) }
+            found.forEach { event ->
+                moving(key = "found ${event.id}") {
+                    EventLine(event, distance(event))
+                    Box(Modifier.fillMaxWidth().height(1.dp).background(Cozy.colors.line))
+                }
+            }
         }
         sections.forEach { (section, events) ->
             moving(top = 30, key = "section $section") { SectionTitle(title(section, today)) }

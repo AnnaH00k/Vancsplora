@@ -34,4 +34,22 @@
     <string name="topic_free">Free</string>
     <string name="topic_seasonal">Seasonal</string>
     <string name="topic_sports">Sports</string>
+    <!-- A search for new events that someone asks for. -->
+    <string name="hunt_start">Search for new events now</string>
+    <string name="hunt_running">Our server is out looking for new events</string>
+    <string name="hunt_progress">%1$d of %2$d websites searched</string>
+    <string name="hunt_section">Just found</string>
+    <string name="hunt_nothing">Nothing new. The list is up to date.</string>
+    <plurals name="hunt_found">
+        <item quantity="one">%1$d new event found</item>
+        <item quantity="other">%1$d new events found</item>
+    </plurals>
+    <plurals name="hunt_failed">
+        <item quantity="one">%1$d website did not answer.</item>
+        <item quantity="other">%1$d websites did not answer.</item>
+    </plurals>
+    <plurals name="hunt_again">
+        <item quantity="one">The next search is possible in %1$d minute.</item>
+        <item quantity="other">The next search is possible in %1$d minutes.</item>
+    </plurals>
 </resources>

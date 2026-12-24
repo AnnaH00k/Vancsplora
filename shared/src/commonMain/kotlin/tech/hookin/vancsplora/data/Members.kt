@@ -27,6 +27,7 @@ class Members(val saved: Saved, val phone: Phone) {
     val bell = Bell(crew, phone)
     val board = Pinboard(crew)
     val line = Line(crew, board)
+    val hunter = Hunter(crew)
 
     /** Everyone in the crew but oneself. */
     val others: List<Member> get() = crew.account?.let { it.household + it.friends }.orEmpty()

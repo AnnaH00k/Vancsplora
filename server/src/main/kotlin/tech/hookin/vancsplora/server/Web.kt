@@ -147,7 +147,7 @@ fun Application.api(
                 if (to < from) throw BadInput("\"to\" must not be before \"from\".")
                 if (from.daysUntil(to) > MAX_DAYS) throw BadInput("Ask for at most $MAX_DAYS days at a time.")
                 val found = data.events().filter { event -> event.start?.let { it <= to && (event.end ?: it) >= from } == true }
-                call.send(ListSerializer(CityEvent.serializer()), found, 15.minutes)
+                call.send(ListSerializer(CityEvent.serializer()), found, 1.minutes)
             }
             read(Api.PLACES) {
                 val q = text("q", Api.MAX_QUERY)

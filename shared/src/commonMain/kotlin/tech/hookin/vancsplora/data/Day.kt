@@ -118,7 +118,8 @@ class EventNews(val events: List<CityEvent>?, val live: Asked<Answer<List<CityEv
 @Composable
 fun rememberEvents(live: Live, today: LocalDate): EventNews {
     val bundled = Bundled.events.current()
-    val listed by asked(live, today, every = 1.hours) { live.events(today, today.plus(LIVE_DAYS, DateTimeUnit.DAY)) }
+    val searched = LocalMembers.current?.hunter?.news
+    val listed by asked(live, today, searched, every = 1.hours) { live.events(today, today.plus(LIVE_DAYS, DateTimeUnit.DAY), searched) }
     // Off the drawing thread: a thousand names to compare take a while.
     val merged by produceState<EventNews?>(null, bundled, listed) {
         value = bundled?.let { ours -> EventNews(withContext(Dispatchers.Default) { mergeEvents(ours, listed?.value?.value.orEmpty()) }, listed) }

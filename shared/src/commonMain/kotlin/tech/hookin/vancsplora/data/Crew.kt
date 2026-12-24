@@ -261,6 +261,9 @@ class Crew(
         ask(HttpMethod.Put, MemberApi.PAGE, Api.json.encodeToString(PageChoice.serializer(), choice)) { decode(Account.serializer(), it) }
     }
 
+    /** How the last search for events went, or with [start] a new one. */
+    suspend fun hunt(start: Boolean): Reply<Hunt> = ask(if (start) HttpMethod.Post else HttpMethod.Get, MemberApi.HUNT) { decode(Hunt.serializer(), it) }
+
     // ---- What a household shares ----
 
     suspend fun lists(request: ChecklistRequest): Reply<ChecklistAnswer> =

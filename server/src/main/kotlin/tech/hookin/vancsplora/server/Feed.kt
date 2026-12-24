@@ -21,6 +21,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalTime
@@ -72,6 +74,9 @@ class Feed<T>(
     /** When the last attempt ended, good or bad. */
     @Volatile private var tried: Instant? = null
 
+    val isOn: Boolean get() = off == null
+    private val turn = Mutex()
+
     /** The last good result, unless it is too old to show. */
     fun current(): Kept<T>? = kept?.takeIf { age(it) <= keepFor }
 
@@ -113,7 +118,9 @@ class Feed<T>(
     }
 
     /** One attempt. When it fails, returns false and keeps what we had. */
-    suspend fun refresh(): Boolean = try {
+    suspend fun refresh(): Boolean = turn.withLock { attempt() }
+
+    private suspend fun attempt(): Boolean = try {
         val fresh = Kept(clock.now(), load(current()?.value))
         onChange(fresh.value)
         kept = fresh

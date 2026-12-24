@@ -37,7 +37,7 @@ fun main(args: Array<String>) {
 
     val accounts = Accounts(database)
     val searches = Searches(database, feeds)
-    val members = Members(accounts, Keeping(accounts), searches, Crew(accounts), HouseholdLists(accounts))
+    val members = Members(accounts, Keeping(accounts), searches, Crew(accounts), HouseholdLists(accounts), Hunting(feeds.eventSources(), { feeds.events().mapTo(HashSet()) { it.id } }, scope))
     scope.launch { searches.run(config.eventTimes, feeds::eventsSettled) }
     scope.launch { Outbox(database, senders).run() }
     scope.launch { Backups(database, config.dataDir).run() }

@@ -45,6 +45,8 @@ object MemberApi {
     /** With "/id" behind it: the page of one of them, a [MemberPage]. */
     const val CREW = "/v1/me/crew"
     const val PAGE = "/v1/me/page"
+    /** GET for how the last search for events went, POST for a new one. Both answer with a [Hunt]. */
+    const val HUNT = "/v1/me/hunt"
     const val LISTS = "/v1/me/lists"
     const val LIVE = "/v1/me/live"
 
@@ -165,6 +167,17 @@ data class Export(
     val account: Account, val kept: List<Kept>, val requests: List<FeatureRequest>, val made: Instant,
     val position: Seen? = null, val lists: List<Entry> = emptyList(),
 )
+
+/**
+ * A search for new events that some member asked for. [done] of [total] websites have answered or [failed]. [fresh] are the
+ * ids of what was not there before. For [wait] more seconds there will be no other search.
+ */
+@Serializable
+data class Hunt(
+    val running: Boolean, val done: Int = 0, val total: Int = 0, val failed: Int = 0, val finished: Instant? = null, val fresh: List<String> = emptyList(), val wait: Int = 0,
+) {
+    companion object { const val MAX_FRESH = 200 }
+}
 
 // ---- Keeping phones the same ----
 

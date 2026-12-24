@@ -53,7 +53,7 @@ abstract class MemberApiTest {
     protected val database = Database.open(folder)
     protected open val live = Live(pulse = 200.milliseconds, pause = 400.milliseconds)
     protected val accounts by lazy { Accounts(database, clock, live) }
-    protected val members by lazy {
+    protected open val members by lazy {
         Members(accounts, Keeping(accounts, clock), Searches(database, SomeEvents(), emptyList(), emptyList(), clock), Crew(accounts, clock), HouseholdLists(accounts, clock))
     }
 

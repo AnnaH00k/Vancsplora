@@ -29,8 +29,9 @@ class Live(
 ) {
     suspend fun weather(): Answer<Weather>? = keep(Api.WEATHER, Weather.serializer())
     suspend fun surf(): Answer<List<SurfReport>>? = keep(Api.SURF, ListSerializer(SurfReport.serializer()))
-    suspend fun events(from: LocalDate, to: LocalDate): Answer<List<CityEvent>>? =
-        keep(Api.EVENTS, ListSerializer(CityEvent.serializer()), "from" to "$from", "to" to "$to")
+    /** [after] is when a search found something: the phone then asks anew instead of using an answer from before it. */
+    suspend fun events(from: LocalDate, to: LocalDate, after: Instant? = null): Answer<List<CityEvent>>? =
+        keep(Api.EVENTS, ListSerializer(CityEvent.serializer()), "from" to "$from", "to" to "$to", "after" to after?.epochSeconds?.toString())
 
     /** The server's ideas and trips as text, or only their version when [have] is as new. [Atlas] keeps them. */
     suspend fun catalogue(have: Int): String? = fetch(Api.CATALOGUE, "have" to "$have")

@@ -66,6 +66,9 @@ class Feeds(config: Config, out: Outbound, clock: Clock = Clock.System) : Data {
     /** Whether every source of events has answered or failed since [moment]. */
     fun eventsSettled(moment: Instant): Boolean = (listOf(events) + sites).all { it.settled(moment) }
 
+    /** For [Hunting]: every source of events that is switched on. */
+    fun eventSources(): List<suspend () -> Boolean> = (listOf(events) + sites).filter { it.isOn }.map { feed -> { feed.refresh() } }
+
     override fun events(): List<CityEvent> = tidyEvents(combined((listOf(events) + sites).map { it.current()?.value.orEmpty() }, today()), hidden)
     override fun places(): Pair<PlaceIndex, Instant>? = places.current()?.let { kept -> index?.let { it to kept.at } }
     override fun weather(): Weather? = weather.current()?.value
