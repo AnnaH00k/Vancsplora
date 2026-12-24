@@ -45,6 +45,20 @@ phones from **production**. The server has to send to the matching one, or Apple
 whether the user is one of the people on that list. Give it on the command line only: the project is public, so the code
 must not be saved in it.
 
+## TestFlight
+
+The family gets the app through TestFlight, as internal testers: up to 100 people with a role in App Store Connect, and
+no review. **Each version works for 90 days**, so upload a new one before that. What people saved stays.
+
+1. Archive, with a build number that was never uploaded before. Put `VANCSPLORA_FAMILY = ABCD-EFGH-...` into a file outside
+   the project:
+   `xcodebuild -project iosApp.xcodeproj -scheme iosApp -configuration Release -destination generic/platform=iOS
+   -archivePath ~/Vancsplora.xcarchive -xcconfig ~/family.xcconfig -allowProvisioningUpdates archive CURRENT_PROJECT_VERSION=2`
+2. Open the archive in Xcode, then Distribute App > TestFlight Internal Only.
+
+`iosApp/PrivacyInfo.xcprivacy` tells Apple which system functions the app uses and what it collects. Change it together
+with `privacy.html`.
+
 ## Good to know
 
 - **Kotlin stays below 2.5 while this is built on an Intel Mac.** Kotlin 2.5.0 dropped Intel Macs as a host for

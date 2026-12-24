@@ -5,6 +5,9 @@
 	<!-- Compose Multiplatform requires this so ProMotion iPhones can draw at 120 Hz. Xcode adds everything else. -->
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<!-- Only what iOS itself brings, for HTTPS and the Keychain. Without this App Store Connect asks at every upload. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<!-- Invitations: vancsplora://join/CODE. -->
 	<key>CFBundleURLTypes</key>
 	<array>
