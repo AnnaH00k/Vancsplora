@@ -536,7 +536,7 @@ private fun ResultRow(r: Result, now: LocalDateTime, saved: Saved, sayUnknown: B
         trailColor = if (r.status?.open == true) c.ink else c.inkSoft,
         seal = seal,
         leadWidth = 68,
-        end = { SaveToggle(place.name, place in saved.lists.first(), small = true) { saved.keepLists(saved.lists.toggled(PlaceList.FAVOURITES, place)) } },
+        end = { PlaceStar(place, saved) },
         onClick = onClick,
     )
 }

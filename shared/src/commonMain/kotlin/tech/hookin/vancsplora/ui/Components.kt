@@ -198,11 +198,13 @@ fun DataRow(
     leadWidth: Int = 64,
     /** What else can be done with it, at the very end. */
     end: (@Composable () -> Unit)? = null,
+    /** Puts the status under the name, for a row that has no room for it beside. */
+    stacked: Boolean = false,
     onClick: (() -> Unit)? = null,
 ) {
     val c = Cozy.colors
     // With large text there is no room beside the name, and words would break in the middle.
-    val below = !LocalWide.current && LocalDensity.current.fontScale > 1.25f
+    val below = stacked || !LocalWide.current && LocalDensity.current.fontScale > 1.25f
     val status: @Composable () -> Unit = {
         trail?.let {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -303,38 +305,16 @@ fun rememberBrowser(): (String) -> Unit {
     }
 }
 
-/** The same diamond as on the map of trips: hollow until saved, then filled. */
-@Composable
-internal fun SaveMark(saved: Boolean, modifier: Modifier = Modifier) {
-    val c = Cozy.colors
-    Canvas(modifier.size(14.dp)) {
-        val r = size.minDimension / 2 - 1.5f * density
-        val path = Path().apply {
-            moveTo(center.x, center.y - r); lineTo(center.x + r, center.y); lineTo(center.x, center.y + r); lineTo(center.x - r, center.y); close()
-        }
-        if (saved) drawPath(path, c.ink)
-        drawPath(path, c.ink, style = Stroke(1.8f * density))
-    }
-}
-
 /**
- * Keeps something for later, wherever it is listed: a diamond with "Save" or "Saved" under it, so the state is never
- * colour alone. [small] leaves the word out where a line has no room for it.
+ * Keeps something for later, wherever it is shown: a star, hollow until saved, then full, so the state is never colour
+ * alone.
  */
 @Composable
-internal fun SaveToggle(name: String, saved: Boolean, modifier: Modifier = Modifier, small: Boolean = false, onToggle: () -> Unit) {
+internal fun SaveToggle(name: String, saved: Boolean, modifier: Modifier = Modifier, onToggle: () -> Unit) {
     val spoken = stringResource(Res.string.trip_save_spoken, name)
-    Column(
+    Box(
         modifier.clip(MaterialTheme.shapes.small).toggleable(saved, role = Role.Checkbox, onValueChange = { onToggle() })
-            .semantics(mergeDescendants = true) { contentDescription = spoken }.heightIn(min = 48.dp).widthIn(min = 44.dp).padding(vertical = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp, if (small) Alignment.CenterVertically else Alignment.Top),
-    ) {
-        SaveMark(saved)
-        if (!small) Text(
-            stringResource(if (saved) Res.string.trip_saved else Res.string.trip_save),
-            style = MaterialTheme.typography.labelSmall.copy(fontWeight = if (saved) FontWeight.Bold else FontWeight.Medium),
-            color = if (saved) Cozy.colors.ink else Cozy.colors.inkSoft,
-        )
-    }
+            .semantics(mergeDescendants = true) { contentDescription = spoken }.size(48.dp),
+        contentAlignment = Alignment.Center,
+    ) { Icon(if (saved) CozyIcons.StarFull else CozyIcons.Star, null, Modifier.size(24.dp), tint = Cozy.colors.leather) }
 }

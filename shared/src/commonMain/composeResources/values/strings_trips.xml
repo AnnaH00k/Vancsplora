@@ -5,14 +5,14 @@
     <string name="trips_eyebrow_home">Times from your home</string>
     <string name="trips_eyebrow_downtown">Times from downtown</string>
     <string name="trips_empty">No trip matches all of these. Remove a filter to see more.</string>
-    <string name="trips_none_saved">You have not saved a trip yet. Choose Save on a trip to keep it here.</string>
+    <string name="trips_none_saved">You have not saved a trip yet. Tap the star on a trip to keep it here.</string>
     <plurals name="trips_count">
         <item quantity="one">%1$d trip</item>
         <item quantity="other">%1$d trips</item>
     </plurals>
     <string name="trips_season_first">Trips that suit the season come first, then the nearest.</string>
 
-    <string name="trips_map_description">Map of trip destinations around Vancouver, with your starting point. %1$d trips match your filters and %2$d are saved. Saved trips are drawn as diamonds, the others as rings.</string>
+    <string name="trips_map_description">Map of trip destinations around Vancouver, with your starting point. %1$d trips match your filters and %2$d are saved. Saved trips are drawn as stars, the others as rings.</string>
     <string name="trips_legend_trip">Trip</string>
     <string name="trips_legend_saved">Saved</string>
     <string name="map_label_home">Home</string>
@@ -66,8 +66,6 @@
     <string name="trip_row_price_two">≈ $%1$s for two</string>
 
     <string name="trip_open">Open trip</string>
-    <string name="trip_save">Save</string>
-    <string name="trip_saved">Saved</string>
     <string name="trip_save_spoken">Save %1$s</string>
     <string name="trip_save_action">Save this trip</string>
     <string name="trip_saved_action">Saved. Tap to remove</string>

@@ -48,11 +48,12 @@ import tech.hookin.vancsplora.ui.map.Projection
 import tech.hookin.vancsplora.ui.map.cross
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.sin
 
 // ---- Overview map ----
 
 /**
- * Every destination as a small pin around the reader's starting point. Saved trips are diamonds, the rest rings, so
+ * Every destination as a small pin around the reader's starting point. Saved trips are stars, the rest rings, so
  * saving reads by shape. Trips the filters leave out fade back. Pins drop in one after another when the map first
  * shows; with reduce motion they are simply there. A tap near a pin opens that trip; the list below does the same
  * for everyone else.
@@ -136,7 +137,7 @@ private fun OverviewCanvas(
             val at = spot - Offset(0f, (1f - t) * 14f * density)
             val alpha = t * (0.35f + 0.65f * e)
             val r = (3.5f + 1.5f * e) * density
-            if (id in saved) diamond(at, r * 1.4f, c.ink.copy(alpha = alpha), c.paper.copy(alpha = alpha))
+            if (id in saved) star(at, r * 1.6f, c.ink.copy(alpha = alpha), c.paper.copy(alpha = alpha))
             else ring(at, r, c.ink.copy(alpha = alpha), c.paper.copy(alpha = alpha))
             if (named && id in shown) {
                 placeName(text, names[id].orEmpty(), at + Offset(8f * density, -8f * density), nameStyle.copy(color = c.ink.copy(alpha = t)), c.land.copy(alpha = t))
@@ -198,7 +199,7 @@ private fun Legend(originLabel: String, modifier: Modifier) {
         Canvas(Modifier.size(10.dp)) { ring(center, 4f * density, c.ink, c.paper) }
         Text(stringResource(Res.string.trips_legend_trip), style = style, color = c.ink)
         Spacer(Modifier.width(4.dp))
-        Canvas(Modifier.size(12.dp)) { diamond(center, 5.5f * density, c.ink, c.paper) }
+        Canvas(Modifier.size(12.dp)) { star(center, 6f * density, c.ink, c.paper) }
         Text(stringResource(Res.string.trips_legend_saved), style = style, color = c.ink)
         Spacer(Modifier.width(4.dp))
         Canvas(Modifier.size(12.dp)) { homePin(center, c.ink, c.paper, 5f) }
@@ -211,9 +212,17 @@ private fun DrawScope.ring(at: Offset, r: Float, ink: Color, fill: Color) {
     drawCircle(ink, r, at, style = Stroke(1.8f * density))
 }
 
-private fun DrawScope.diamond(at: Offset, r: Float, ink: Color, edge: Color) {
+/** A saved trip, the same five points as on its button. [r] reaches to the tips. */
+private fun DrawScope.star(at: Offset, r: Float, ink: Color, edge: Color) {
     val path = Path().apply {
-        moveTo(at.x, at.y - r); lineTo(at.x + r, at.y); lineTo(at.x, at.y + r); lineTo(at.x - r, at.y); close()
+        repeat(10) { i ->
+            val turn = PI * i / 5 - PI / 2
+            val far = if (i % 2 == 0) r else r * 0.48f
+            val x = at.x + far * cos(turn).toFloat()
+            val y = at.y + far * sin(turn).toFloat()
+            if (i == 0) moveTo(x, y) else lineTo(x, y)
+        }
+        close()
     }
     drawPath(path, edge, style = Stroke(2.5f * density))
     drawPath(path, ink)

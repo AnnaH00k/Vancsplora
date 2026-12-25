@@ -183,23 +183,21 @@ internal fun moreDatesText(count: Int): String =
 /**
  * One event as a timetable row: the date in mono at the left, then what it is, then where and what it costs.
  * On wide screens where and price get a column of their own. Also used on Today. [km] is a rough distance from home.
- * With [saved] it can be kept for later.
+ * The star keeps it in [saved].
  */
 @Composable
-fun EventLine(event: CityEvent, km: Int? = null, more: Int = 0, saved: Saved? = null) {
+fun EventLine(event: CityEvent, km: Int? = null, more: Int = 0, saved: Saved) {
     val lead = leadLines(event) + if (more > 0) listOf(moreDatesText(more)) else emptyList()
     val leadColumn: @Composable (Modifier) -> Unit = { m ->
-        Column(m) {
-            Column(Modifier.semantics(mergeDescendants = true) {}) { lead.forEach { Text(it, style = Cozy.data, color = Cozy.colors.ink) } }
-            // Under the date there is always room, also on a narrow phone.
-            saved?.let { SaveToggle(event.name, it.keeps(event), Modifier.padding(top = 2.dp)) { it.toggleEvent(event) } }
-        }
+        Column(m.semantics(mergeDescendants = true) {}) { lead.forEach { Text(it, style = Cozy.data, color = Cozy.colors.ink) } }
     }
+    val star: @Composable () -> Unit = { SaveToggle(event.name, saved.keeps(event)) { saved.toggleEvent(event) } }
     if (LocalWide.current) {
         Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             leadColumn(Modifier.width(150.dp).padding(top = 2.dp))
             Column(Modifier.weight(1.5f)) { EventWhat(event, summaryLines = 3) }
             Column(Modifier.weight(1f)) { EventWhere(event, km) }
+            star()
         }
     } else {
         Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -209,6 +207,7 @@ fun EventLine(event: CityEvent, km: Int? = null, more: Int = 0, saved: Saved? = 
                 Spacer(Modifier.height(4.dp))
                 EventWhere(event, km)
             }
+            star()
         }
     }
 }

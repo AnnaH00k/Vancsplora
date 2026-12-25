@@ -193,12 +193,18 @@ internal fun ShortAdventure(limit: Dp, map: @Composable () -> Unit, words: @Comp
 
 /** What the adventure is, when, what it costs, and how to begin. Everything else waits behind [onOpen]. */
 @Composable
-internal fun AdventureWords(plan: DayPlan, night: Boolean, begun: Boolean, open: Boolean, onOpen: () -> Unit, onBegin: () -> Unit, onDone: () -> Unit, modifier: Modifier) = Column(modifier) {
+internal fun AdventureWords(
+    plan: DayPlan, sources: DaySources, saved: Saved, night: Boolean, begun: Boolean, open: Boolean,
+    onOpen: () -> Unit, onBegin: () -> Unit, onDone: () -> Unit, modifier: Modifier,
+) = Column(modifier) {
     val first = plan.stops.first()
     val trip = first.kind == Stop.Kind.Trip
     Eyebrow(stringResource(if (night) Res.string.day_adventure_night else Res.string.day_adventure))
     Spacer(Modifier.height(4.dp))
-    Text(first.name, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(first.name, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.headlineMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        ActivityStar(first.kind, first.id, first.name, saved, sources.events[first.id])
+    }
     Spacer(Modifier.height(4.dp))
     Text(
         (if (trip) listOf(stringResource(Res.string.day_leave, clock(first.start)), stringResource(Res.string.day_back, clock(first.end)), priceText(plan))
@@ -263,21 +269,20 @@ private fun BeginOrStop(begun: Boolean, onBegin: () -> Unit, onStop: () -> Unit,
 @Composable
 private fun KeepPlan(plan: DayPlan, saved: Saved) {
     val kept = plan in saved
-    TextAction(stringResource(if (kept) Res.string.saved_plan_kept else Res.string.saved_plan_keep), if (kept) CozyIcons.Check else CozyIcons.Star) { saved.togglePlan(plan) }
-}
-
-@Composable
-internal fun KeepIdea(id: String, saved: Saved) {
-    val kept = id in saved.ideas
-    TextAction(stringResource(if (kept) Res.string.saved_kept else Res.string.saved_keep), if (kept) CozyIcons.Check else CozyIcons.Star) { saved.toggleIdea(id) }
+    TextAction(stringResource(if (kept) Res.string.saved_plan_kept else Res.string.saved_plan_keep), if (kept) CozyIcons.StarFull else CozyIcons.Star) { saved.togglePlan(plan) }
 }
 
 /** A plan that is over and was begun: did it happen? */
 @Composable
-internal fun HowWasIt(plan: DayPlan, onDone: () -> Unit, onNot: () -> Unit) = CozyCard {
+internal fun HowWasIt(plan: DayPlan, sources: DaySources, saved: Saved, onDone: () -> Unit, onNot: () -> Unit) = CozyCard {
     Eyebrow(stringResource(Res.string.log_ask))
     Spacer(Modifier.height(6.dp))
-    Text(plan.stops.joinToString(", ") { it.name }, style = MaterialTheme.typography.titleLarge)
+    plan.stops.forEach { stop ->
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stop.name, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+            ActivityStar(stop.kind, stop.id, stop.name, saved, sources.events[stop.id])
+        }
+    }
     Spacer(Modifier.height(4.dp))
     Text(stringResource(Res.string.log_ask_body), style = MaterialTheme.typography.bodyMedium, color = Cozy.colors.inkSoft)
     Spacer(Modifier.height(10.dp))
@@ -320,10 +325,10 @@ private fun StopRow(stop: Stop, sources: DaySources, saved: Saved, open: Boolean
                     event?.let { Text(stringResource(Res.string.event_listed_by, it.source), style = MaterialTheme.typography.bodySmall, color = soft) }
                 }
             }
+            ActivityStar(stop.kind, stop.id, stop.name, saved, event)
         }
         if (shown) {
             val link = idea?.links?.firstOrNull()?.let { it.label to it.url } ?: event?.let { stringResource(Res.string.official_page) to it.url }
-            idea?.let { Box(Modifier.padding(start = 60.dp.withText())) { KeepIdea(it.id, saved) } }
             link?.let { (label, url) -> webAddress(url)?.let { Box(Modifier.padding(start = 60.dp.withText())) { LinkAction(label, it) } } }
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(Cozy.colors.line))

@@ -257,7 +257,7 @@ private val TIME_WIDTH = 76.dp
 private val PHONE_TIME_WIDTH = 58.dp
 private val COST_WIDTH = 180.dp
 private val SEASON_WIDTH = 210.dp
-private val SAVE_WIDTH = 64.dp
+private val SAVE_WIDTH = 48.dp
 
 /**
  * One trip as a timetable line: time from the reader's origin in mono at the left, name and one line, then cost and
@@ -293,7 +293,7 @@ private fun TripRow(trip: Trip, minutes: Int, saved: Boolean, wide: Boolean, onS
                     Text(season, Modifier.width(SEASON_WIDTH).padding(top = 3.dp), style = Cozy.data, color = c.ink)
                 }
             }
-            SaveToggle(trip.name, saved, Modifier.width(SAVE_WIDTH).padding(top = 4.dp), onToggle = onSave)
+            SaveToggle(trip.name, saved, Modifier.padding(top = 4.dp), onToggle = onSave)
         }
         if (wide) Box(Modifier.fillMaxWidth().height(1.dp).background(c.line))
     }
@@ -371,7 +371,7 @@ private fun LazyListScope.tripDetail(trip: Trip, wide: Boolean, saved: Saved, li
                     Journey(trip, saved)
                 }
                 Column(Modifier.weight(1f)) {
-                    Heading(trip)
+                    Heading(trip, saved)
                     Spacer(Modifier.height(28.dp))
                     trip.price?.let { Costs(it); Spacer(Modifier.height(22.dp)) }
                     SaveButton(trip, saved)
@@ -388,7 +388,7 @@ private fun LazyListScope.tripDetail(trip: Trip, wide: Boolean, saved: Saved, li
                 BackButton(onBack, Modifier.align(Alignment.TopStart).windowInsetsPadding(WindowInsets.statusBars).padding(12.dp))
             }
         }
-        block(top = 22) { Heading(trip) }
+        block(top = 22) { Heading(trip, saved) }
         block(top = 26) { Journey(trip, saved) }
         trip.price?.let { price -> block(top = 22) { Costs(price) } }
         block(top = 22) { SaveButton(trip, saved) }
@@ -432,12 +432,15 @@ private fun BackButton(onBack: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun Heading(trip: Trip) {
+private fun Heading(trip: Trip, saved: Saved) {
     val parts = trip.tags.filter { it != TripTag.DayTrip }.take(2).map { stringResource(it.label) } +
         nightsWords(trip.nights) + seasonWords(trip.seasons)
     Eyebrow(parts.joinToString(" · ").uppercase())
     Spacer(Modifier.height(6.dp))
-    Text(trip.name, Modifier.semantics { heading() }, style = MaterialTheme.typography.displaySmall.copy(fontSize = 40.sp, lineHeight = 42.sp))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(trip.name, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.displaySmall.copy(fontSize = 40.sp, lineHeight = 42.sp))
+        SaveToggle(trip.name, trip.id in saved.trips) { saved.toggleTrip(trip.id) }
+    }
     Spacer(Modifier.height(10.dp))
     Text(trip.summary, style = MaterialTheme.typography.bodyLarge, color = Cozy.colors.inkSoft)
 }

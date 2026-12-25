@@ -84,8 +84,8 @@ internal fun PersonScreen(members: Members, id: String, onBack: () -> Unit, onTr
             val trips = catalogue?.trips.orEmpty().filter { it.id in shown.trips.orEmpty() }
             val ideas = catalogue?.ideas.orEmpty().filter { it.id in shown.ideas.orEmpty() }
             if (trips.isEmpty() && ideas.isEmpty()) Quiet(stringResource(Res.string.person_no_saved), Modifier.padding(top = 12.dp))
-            trips.forEach { trip -> DataRow(null, trip.name, trip.summary) { onTrip(trip.id) } }
-            ideas.forEach { idea -> DataRow(null, idea.name, idea.area) }
+            trips.forEach { trip -> DataRow(null, trip.name, trip.summary, end = { ActivityStar(Stop.Kind.Trip, trip.id, trip.name, members.saved, null) }) { onTrip(trip.id) } }
+            ideas.forEach { idea -> DataRow(null, idea.name, idea.area, end = { ActivityStar(Stop.Kind.Idea, idea.id, idea.name, members.saved, null) }) }
         }
         if (shown != null && shown.figures == null && shown.trips == null) block(top = 28, key = "private") { Quiet(stringResource(Res.string.person_private, person.name)) }
     }

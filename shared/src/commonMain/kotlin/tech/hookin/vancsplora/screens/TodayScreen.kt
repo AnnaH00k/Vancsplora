@@ -76,13 +76,13 @@ fun TodayScreen(
     // Another adventure starts out short again.
     var open by rememberSaveable(adventure?.key) { mutableStateOf(false) }
     val words: @Composable (Modifier) -> Unit = { m ->
-        if (adventure != null) AdventureWords(adventure, night, begun, open, { open = !open }, onBegin = { state.begin(adventure.id) }, onDone = { checking = adventure }, m)
+        if (adventure != null) AdventureWords(adventure, sources, saved, night, begun, open, { open = !open }, onBegin = { state.begin(adventure.id) }, onDone = { checking = adventure }, m)
         else Text(
             stringResource(if (day == null) Res.string.day_thinking else Res.string.day_nothing), m,
             style = MaterialTheme.typography.titleMedium, color = Cozy.colors.inkSoft,
         )
     }
-    val nearHome: @Composable () -> Unit = { NearHome(near, saved.home, now, onPlaces, onHome) }
+    val nearHome: @Composable () -> Unit = { NearHome(near, saved, now, onPlaces, onHome) }
     val card: @Composable (DayPlan, Modifier) -> Unit = { plan, m ->
         PlanCard(plan, sources, saved, plan.id in day!!.begun, onBegin = { state.begin(plan.id) }, onStop = { state.stop(plan.id) }, onDone = { checking = plan }, m)
     }
@@ -105,16 +105,16 @@ fun TodayScreen(
                 AdventureDetails(adventure, sources, saved, begun, onTrip, onStop = { state.stop(adventure.id) })
             }
             day?.waiting.orEmpty().forEach { plan ->
-                block(top = 24, key = "waiting ${plan.start} ${plan.id}") { HowWasIt(plan, onDone = { checking = plan }, onNot = { state.settle(plan, null) }) }
+                block(top = 24, key = "waiting ${plan.start} ${plan.id}") { HowWasIt(plan, sources, saved, onDone = { checking = plan }, onNot = { state.settle(plan, null) }) }
             }
             if (wide) block(top = 44, key = "more") {
                 Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
                     // Half a page is too narrow for the events page's two-column rows.
-                    CompositionLocalProvider(LocalWide provides false) { InSeason(season, onEvents, Modifier.weight(1.2f)) }
+                    CompositionLocalProvider(LocalWide provides false) { InSeason(season, saved, onEvents, Modifier.weight(1.2f)) }
                     Column(Modifier.weight(1f)) { nearHome() }
                 }
             } else {
-                block(top = 34, key = "season") { InSeason(season, onEvents, Modifier.fillMaxWidth()) }
+                block(top = 34, key = "season") { InSeason(season, saved, onEvents, Modifier.fillMaxWidth()) }
                 block(top = 34, key = "near") { nearHome() }
             }
             if (plans.isNotEmpty()) block(top = 40, key = "plans") {
@@ -168,7 +168,8 @@ private fun Header(now: LocalDateTime, weather: Weather?, onRoll: () -> Unit) {
 
 /** The nearest pools, rinks and places with known hours, as a timetable: distance, name, open or not. */
 @Composable
-private fun NearHome(near: List<NearPlace>, home: Home?, now: LocalDateTime, onPlaces: () -> Unit, onHome: () -> Unit) = Column {
+private fun NearHome(near: List<NearPlace>, saved: Saved, now: LocalDateTime, onPlaces: () -> Unit, onHome: () -> Unit) = Column {
+    val home = saved.home
     SectionTitle(stringResource(if (home != null) Res.string.today_near_home else Res.string.today_near_downtown)) {
         TextAction(stringResource(Res.string.today_near_map), onClick = onPlaces)
     }
@@ -182,6 +183,9 @@ private fun NearHome(near: List<NearPlace>, home: Home?, now: LocalDateTime, onP
             trailColor = if (item.status.open) Cozy.colors.ink else Cozy.colors.inkSoft,
             seal = seal,
             leadWidth = 72,
+            end = { PlaceStar(item.place, saved) },
+            // Half a wide page or a narrow phone: name, time and star do not fit side by side.
+            stacked = true,
             onClick = onPlaces,
         )
     }
@@ -235,11 +239,11 @@ private fun WatchAtHome(onStreaming: () -> Unit, modifier: Modifier) = CozyCard(
 }
 
 @Composable
-private fun InSeason(season: List<CityEvent>, onEvents: () -> Unit, modifier: Modifier) = Column(modifier) {
+private fun InSeason(season: List<CityEvent>, saved: Saved, onEvents: () -> Unit, modifier: Modifier) = Column(modifier) {
     SectionTitle(stringResource(Res.string.today_season)) { TextAction(stringResource(Res.string.see_events), onClick = onEvents) }
     season.forEachIndexed { i, event ->
         if (i > 0) HorizontalDivider(color = Cozy.colors.line)
-        EventLine(event)
+        EventLine(event, saved = saved)
     }
 }
 

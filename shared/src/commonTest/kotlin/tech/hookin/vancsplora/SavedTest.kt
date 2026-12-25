@@ -80,6 +80,37 @@ class SavedTest {
     }
 
     @Test
+    fun theStarKeepsAndLetsGoOfEveryKindOfThing() {
+        val settings = MemorySettings()
+        val saved = Saved(settings)
+        val jazz = CityEvent("jazz", "Jazz", "", setOf(Topic.Music), url = "https://example.com", source = "Test")
+        saved.toggle(Stop.Kind.Trip, "tofino"); saved.toggle(Stop.Kind.Idea, "museum"); saved.toggle(Stop.Kind.Event, "jazz", jazz)
+        for (it in listOf(saved, Saved(settings))) {
+            assertTrue(it.keeps(Stop.Kind.Trip, "tofino") && it.keeps(Stop.Kind.Idea, "museum") && it.keeps(Stop.Kind.Event, "jazz"))
+            assertEquals(listOf(jazz), it.events)
+        }
+        // The same id as something of another kind is something else.
+        assertFalse(saved.keeps(Stop.Kind.Idea, "tofino"))
+        // A kept event can be let go of also when its listing is gone.
+        saved.toggle(Stop.Kind.Trip, "tofino"); saved.toggle(Stop.Kind.Idea, "museum"); saved.toggle(Stop.Kind.Event, "jazz")
+        assertEquals(Triple(emptySet<String>(), emptySet<String>(), emptyList<CityEvent>()), Triple(saved.trips, saved.ideas, saved.events))
+        // Without a listing there is nothing to keep.
+        saved.toggle(Stop.Kind.Event, "jazz")
+        assertEquals(emptyList(), saved.events)
+    }
+
+    @Test
+    fun theStarOfAPlaceStandsForTheFavourites() {
+        val saved = Saved(MemorySettings())
+        val cafe = Place("p", "Cafe", PlaceKind.Food, city = "Vancouver", source = "Test")
+        saved.toggleFavourite(cafe)
+        assertTrue(saved.isFavourite(cafe))
+        assertEquals(PlaceList.FAVOURITES, saved.lists.single().id)
+        saved.toggleFavourite(cafe)
+        assertFalse(saved.isFavourite(cafe))
+    }
+
+    @Test
     fun aKeptPlanStaysKeptWhenItsTimesMove() {
         val saved = Saved(MemorySettings())
         saved.togglePlan(plan)

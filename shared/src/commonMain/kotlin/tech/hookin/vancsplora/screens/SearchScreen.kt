@@ -292,21 +292,12 @@ private fun HitRow(saved: Saved, hit: Hit, new: Boolean, idea: Idea?, budget: In
         ) {
             Column(Modifier.width(76.dp.withText()).padding(top = 2.dp)) {
                 hit.event?.let { event -> leadLines(event).forEach { Text(it, style = Cozy.data) } } ?: hit.minutes?.let { Text(durationText(it), style = Cozy.data) }
-                val kept = when (hit.kind) {
-                    Stop.Kind.Trip -> hit.id in saved.trips
-                    Stop.Kind.Idea -> hit.id in saved.ideas
-                    Stop.Kind.Event -> hit.event?.let(saved::keeps) == true
-                }
-                SaveToggle(hit.name, kept, Modifier.padding(top = 2.dp)) {
-                    when (hit.kind) {
-                        Stop.Kind.Trip -> saved.toggleTrip(hit.id)
-                        Stop.Kind.Idea -> saved.toggleIdea(hit.id)
-                        Stop.Kind.Event -> hit.event?.let(saved::toggleEvent)
-                    }
-                }
             }
             Column(Modifier.weight(1f)) {
-                Text(hit.name, style = MaterialTheme.typography.titleMedium)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(hit.name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                    ActivityStar(hit.kind, hit.id, hit.name, saved, hit.event)
+                }
                 Text(listOfNotNull(if (new) stringResource(Res.string.search_new) else null, kind, hit.area).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = c.inkSoft)
                 Spacer(Modifier.height(3.dp))
                 Text(price, style = Cozy.data)

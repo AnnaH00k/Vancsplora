@@ -159,7 +159,7 @@ internal fun Credits() = Column(Modifier.padding(top = 14.dp)) {
     LinkAction(stringResource(Res.string.stream_credit_justwatch), "https://www.justwatch.com/ca")
 }
 
-/** One movie or series and where it is in Canada. A tap opens its page at TMDB, and Save puts it into the reader's video store. */
+/** One movie or series and where it is in Canada. A tap opens its page at TMDB, and the star puts it into the reader's video store. */
 @Composable
 private fun TitleRow(title: Title, saved: Saved) {
     val c = Cozy.colors
@@ -181,7 +181,7 @@ private fun TitleRow(title: Title, saved: Saved) {
                 Spacer(Modifier.height(4.dp))
                 Where(title.offers)
             }
-            SaveToggle(title.name, film != null, Modifier.width(52.dp)) { if (film == null) saved.keepFilm(title.asFilm(VancouverTime.now().date)) else drop(film) }
+            SaveToggle(title.name, film != null) { if (film == null) saved.keepFilm(title.asFilm(VancouverTime.now().date)) else drop(film) }
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(c.line))
     }

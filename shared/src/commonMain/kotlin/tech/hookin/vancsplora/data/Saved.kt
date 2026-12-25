@@ -79,6 +79,26 @@ class Saved(private val settings: Settings = Settings()) {
     }
     fun dropFilm(id: String) { films = films.filter { it.id != id }; storeAll(FILMS, Film.serializer(), films) }
 
+    /** Whether the star of this is filled. */
+    fun keeps(kind: Stop.Kind, id: String): Boolean = when (kind) {
+        Stop.Kind.Trip -> id in trips
+        Stop.Kind.Idea -> id in ideas
+        Stop.Kind.Event -> events.any { it.id == id }
+    }
+
+    /** Keeps or lets go of a thing to do. An event is kept whole, so keeping one needs its [event] listing. */
+    fun toggle(kind: Stop.Kind, id: String, event: CityEvent? = null) {
+        when (kind) {
+            Stop.Kind.Trip -> toggleTrip(id)
+            Stop.Kind.Idea -> toggleIdea(id)
+            Stop.Kind.Event -> (event ?: events.find { it.id == id })?.let(::toggleEvent)
+        }
+    }
+
+    /** Puts [place] among the favourites, or takes it out. */
+    fun toggleFavourite(place: Place) = keepLists(lists.toggled(PlaceList.FAVOURITES, place))
+    fun isFavourite(place: Place): Boolean = place in lists.first()
+
     /** Events kept for later, whole, because listings disappear. */
     var events by mutableStateOf(loadAll(EVENTS, CityEvent.serializer())); private set
     fun keeps(event: CityEvent): Boolean = events.any { it.id == event.id }
