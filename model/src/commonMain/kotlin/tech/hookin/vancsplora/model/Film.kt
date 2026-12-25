@@ -57,9 +57,12 @@ private val ARTICLES = Regex("^(the|a|an|der|die|das|le|la|les) (?=.)")
 /** What it is sorted by: "The Matrix" stands under M, as in any store. */
 private val Film.sortName: String get() = name.lowercase().replace(ARTICLES, "")
 
-/** What stands where, without empty shelves, each by name and then year. */
+/** The order of the spines on a shelf: by name and then year. */
+fun inStoreOrder(films: List<Film>): List<Film> = films.sortedWith(compareBy<Film>({ it.sortName }, { it.year ?: Int.MAX_VALUE }).thenBy { it.id })
+
+/** What stands where when sorted by genre, without empty shelves. */
 fun shelves(films: List<Film>): List<Pair<Genre, List<Film>>> =
-    films.groupBy { it.shelf }.toList().sortedBy { it.first }.map { (shelf, all) -> shelf to all.sortedWith(compareBy<Film>({ it.sortName }, { it.year ?: Int.MAX_VALUE }).thenBy { it.id }) }
+    films.groupBy { it.shelf }.toList().sortedBy { it.first }.map { (shelf, all) -> shelf to inStoreOrder(all) }
 
 /** Something to watch tonight out of [films], what is still unseen first, and not [last] again when there is a choice. */
 fun surprise(films: List<Film>, last: String? = null, random: Random = Random): Film? {

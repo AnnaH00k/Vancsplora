@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -126,6 +127,9 @@ private val STAGE_HEIGHT = 300.dp
 /** Turned a little, so that one sees it is a thing and not a picture. */
 private const val REST = 16f
 private const val WIDE_OPEN = 158f
+private val SPINE_GAP = 2.dp
+/** Wood left free at both ends of a board. */
+private val BOARD_END = 12.dp
 
 /** The pictures on the cases, the last few of them. Without the internet the drawn cover stays. */
 private class Covers(private val live: Live) {
@@ -159,14 +163,15 @@ private class Places {
 }
 
 /**
- * The reader's own video store: a wooden shelf for each genre with the spines side by side. A tap pulls a case out, and
- * then it can be turned, opened, rated and put back.
+ * The reader's own video store: one wooden bookcase with all the spines side by side, or, sorted by genre, a shelf for
+ * each genre. A tap pulls a case out, and then it can be turned, opened, rated and put back.
  */
 @Composable
 fun VideoStoreScreen(live: Live, saved: Saved, onSearch: () -> Unit) {
     var state by rememberSaveable { mutableStateOf<Film.State?>(null) }
     var picked by rememberSaveable { mutableStateOf<String?>(null) }
     var last by rememberSaveable { mutableStateOf<String?>(null) }
+    var byGenre by rememberSaveable { mutableStateOf(false) }
     val shown = remember(saved.films, state) { saved.films.filter { state == null || it.state == state } }
     val shelves = remember(shown) { shelves(shown) }
     val places = remember { Places() }
@@ -179,29 +184,40 @@ fun VideoStoreScreen(live: Live, saved: Saved, onSearch: () -> Unit) {
     val tilt = rememberTilt(on = !still && saved.films.isNotEmpty())
     val film = picked?.let { id -> saved.films.find { it.id == id } }
 
-    fun surpriseMe() {
-        if (rolling) return
-        val lucky = surprise(shown, last) ?: return
-        last = lucky.id
-        rolling = true
-        scope.launch {
-            try {
-                // First to the shelf, then along it. The shelf is only there to be moved once it is on the page.
-                val shelf = shelves.indexOfFirst { (_, films) -> films.any { it.id == lucky.id } }
-                if (still) list.scrollToItem(shelf + 1) else list.animateScrollToItem(shelf + 1)
-                withFrameNanos {}
-                val (genre, films) = shelves[shelf]
-                val at = films.indexOfFirst { it.id == lucky.id }
-                rows[genre]?.let { row -> (at - 2).coerceAtLeast(0).let { if (still) row.scrollToItem(it) else row.animateScrollToItem(it) } }
-                withFrameNanos {}
-                picked = lucky.id
-            } finally {
-                rolling = false
+    BoxWithConstraints(Modifier.fillMaxSize().clipToBounds().onGloballyPositioned { places.room = it }) {
+        // All together they fill board after board, so none is out of sight to the side.
+        val wood = minOf(maxWidth, 1000.dp) - 40.dp
+        val spine = SPINE_HEIGHT * CaseShape.DEPTH
+        val perBoard = ((wood - BOARD_END * 2 + SPINE_GAP) / (spine + SPINE_GAP)).toInt().coerceAtLeast(1)
+        // What is left over goes to both ends, so a full board stands in the middle.
+        val end = ((wood - (spine + SPINE_GAP) * perBoard + SPINE_GAP) / 2).coerceAtLeast(0.dp)
+        val boards = remember(shown, perBoard) { inStoreOrder(shown).chunked(perBoard) }
+
+        fun surpriseMe() {
+            if (rolling) return
+            val lucky = surprise(shown, last) ?: return
+            last = lucky.id
+            rolling = true
+            scope.launch {
+                try {
+                    // First to the shelf, then along it. The shelf is only there to be moved once it is on the page.
+                    val shelf = if (byGenre) shelves.indexOfFirst { (_, films) -> films.any { it.id == lucky.id } }
+                    else boards.indexOfFirst { films -> films.any { it.id == lucky.id } }
+                    if (still) list.scrollToItem(shelf + 1) else list.animateScrollToItem(shelf + 1)
+                    withFrameNanos {}
+                    if (byGenre) {
+                        val (genre, films) = shelves[shelf]
+                        val at = films.indexOfFirst { it.id == lucky.id }
+                        rows[genre]?.let { row -> (at - 2).coerceAtLeast(0).let { if (still) row.scrollToItem(it) else row.animateScrollToItem(it) } }
+                        withFrameNanos {}
+                    }
+                    picked = lucky.id
+                } finally {
+                    rolling = false
+                }
             }
         }
-    }
 
-    Box(Modifier.fillMaxSize().clipToBounds().onGloballyPositioned { places.room = it }) {
         // While a case is in the hand, a screen reader must not wander along the shelves behind it.
         Box(if (film != null) Modifier.clearAndSetSemantics {} else Modifier) {
             Page(list) {
@@ -227,13 +243,20 @@ fun VideoStoreScreen(live: Live, saved: Saved, onSearch: () -> Unit) {
                             }
                         }
                         if (shown.isEmpty()) Text(stringResource(Res.string.store_none), Modifier.padding(top = 18.dp), style = MaterialTheme.typography.bodyLarge)
+                        else SecondaryButton(stringResource(if (byGenre) Res.string.store_mixed else Res.string.store_by_genre), Modifier.padding(top = 10.dp)) { byGenre = !byGenre }
                     }
                 }
-                shelves.forEach { (genre, films) ->
+                if (byGenre) shelves.forEach { (genre, films) ->
                     block(top = 22, key = genre.name) {
                         val row = rememberLazyListState()
                         DisposableEffect(row) { rows[genre] = row; onDispose { if (rows[genre] === row) rows.remove(genre) } }
                         Shelf(genre, films, row, places, tilt, picked) { picked = it }
+                    }
+                } else boards.forEachIndexed { i, films ->
+                    // No space between the boards: together they are one bookcase.
+                    block(top = if (i == 0) 22 else 0, key = "board $i") {
+                        if (i == 0) ShelfName(stringResource(Res.string.store_all_shelf), shown.size)
+                        Board(films, end, first = i == 0, last = i == boards.lastIndex, places, tilt, picked) { picked = it }
                     }
                 }
                 if (saved.films.isNotEmpty()) block(top = 18, key = "credits") { Credits() }
@@ -248,32 +271,57 @@ private val WOOD = Color(0xFF4E2927)
 private val DARK = Color(0xFF240403)
 private val LIGHT = Color(0xFFF6EEDC)
 
-/** One board with its cases. The wood keeps its colour at night, like the cases. */
+@Composable
+private fun ShelfName(name: String, count: Int) = Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), verticalAlignment = Alignment.Bottom) {
+    Text(name, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+    Text("$count", style = Cozy.data, color = Cozy.colors.inkSoft)
+}
+
+/** The shelf of one genre, to be pushed along. The wood keeps its colour at night, like the cases. */
 @Composable
 private fun Shelf(genre: Genre, films: List<Film>, row: LazyListState, places: Places, tilt: State<Offset>, out: String?, onPick: (String) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), verticalAlignment = Alignment.Bottom) {
-        Text(stringResource(genre.label), Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleLarge)
-        Text("${films.size}", style = Cozy.data, color = Cozy.colors.inkSoft)
-    }
+    ShelfName(stringResource(genre.label), films.size)
     Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.small)) {
         LazyRow(
-            Modifier.fillMaxWidth().drawBehind {
-                drawRect(WOOD)
-                drawRect(DARK, alpha = 0.5f)
-                // Dark at the top, where the next board keeps the light away.
-                drawRect(Brush.verticalGradient(0f to DARK.copy(alpha = 0.6f), 0.35f to Color.Transparent))
-            }.padding(top = 16.dp),
-            row, contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(2.dp),
+            Modifier.fillMaxWidth().backWall(), row,
+            contentPadding = PaddingValues(horizontal = BOARD_END), horizontalArrangement = Arrangement.spacedBy(SPINE_GAP),
         ) {
             items(films, key = { it.id }) { film -> Spine(film, places, tilt, film.id == out) { onPick(film.id) } }
         }
-        Canvas(Modifier.fillMaxWidth().height(16.dp)) {
-            drawRect(WOOD)
-            drawRect(LIGHT, size = Size(size.width, 1.5.dp.toPx()), alpha = 0.3f)
-            for (i in 1..3) drawLine(DARK, Offset(size.width * (i * 0.13f % 0.4f), size.height * i / 4), Offset(size.width * (0.55f + i * 0.14f), size.height * i / 4), 1.dp.toPx(), alpha = 0.35f)
-            drawRect(Brush.verticalGradient(0f to Color.Transparent, 1f to DARK.copy(alpha = 0.45f)))
-        }
+        Plank()
     }
+}
+
+/** One board of the bookcase that holds everything. */
+@Composable
+private fun Board(films: List<Film>, end: Dp, first: Boolean, last: Boolean, places: Places, tilt: State<Offset>, out: String?, onPick: (String) -> Unit) {
+    val square = CornerSize(0.dp)
+    var shape = MaterialTheme.shapes.small
+    if (!first) shape = shape.copy(topStart = square, topEnd = square)
+    if (!last) shape = shape.copy(bottomStart = square, bottomEnd = square)
+    Column(Modifier.fillMaxWidth().clip(shape)) {
+        Row(Modifier.fillMaxWidth().backWall().padding(horizontal = end), horizontalArrangement = Arrangement.spacedBy(SPINE_GAP)) {
+            films.forEach { film -> key(film.id) { Spine(film, places, tilt, film.id == out) { onPick(film.id) } } }
+        }
+        Plank()
+    }
+}
+
+/** The dark wood behind the cases, with room above them. */
+private fun Modifier.backWall() = drawBehind {
+    drawRect(WOOD)
+    drawRect(DARK, alpha = 0.5f)
+    // Dark at the top, where the next board keeps the light away.
+    drawRect(Brush.verticalGradient(0f to DARK.copy(alpha = 0.6f), 0.35f to Color.Transparent))
+}.padding(top = 16.dp)
+
+/** What the cases stand on. */
+@Composable
+private fun Plank() = Canvas(Modifier.fillMaxWidth().height(16.dp)) {
+    drawRect(WOOD)
+    drawRect(LIGHT, size = Size(size.width, 1.5.dp.toPx()), alpha = 0.3f)
+    for (i in 1..3) drawLine(DARK, Offset(size.width * (i * 0.13f % 0.4f), size.height * i / 4), Offset(size.width * (0.55f + i * 0.14f), size.height * i / 4), 1.dp.toPx(), alpha = 0.35f)
+    drawRect(Brush.verticalGradient(0f to Color.Transparent, 1f to DARK.copy(alpha = 0.45f)))
 }
 
 @Composable

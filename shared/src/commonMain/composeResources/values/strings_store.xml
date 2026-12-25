@@ -5,13 +5,16 @@
     <string name="store_intro">Everything you want to watch, and everything you have seen. Pull out a case to rate it or to remember your episode.</string>
     <string name="store_open">Go to your video store</string>
     <string name="store_find">Find movies and series</string>
-    <string name="store_empty">The shelves are still empty. Search for a movie or series and choose Save, and it stands here.</string>
+    <string name="store_empty">The shelves are still empty. Search for a movie or series and tap its star, and it stands here.</string>
     <string name="store_profile_empty">Your shelves are still empty. Save a movie or series under Streaming.</string>
     <plurals name="store_count">
         <item quantity="one">%1$d movie or series on your shelves</item>
         <item quantity="other">%1$d movies and series on your shelves</item>
     </plurals>
     <string name="store_surprise">Surprise me</string>
+    <string name="store_by_genre">Sort by genre</string>
+    <string name="store_mixed">Mix them all together</string>
+    <string name="store_all_shelf">All together</string>
     <string name="store_filter_all">All</string>
     <string name="store_to_watch">To watch</string>
     <string name="store_watching">Watching</string>

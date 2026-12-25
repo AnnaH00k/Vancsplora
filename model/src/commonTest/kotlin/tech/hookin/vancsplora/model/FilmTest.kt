@@ -19,6 +19,12 @@ class FilmTest {
     }
 
     @Test
+    fun mixedTheyStandByNameWhateverTheirGenre() {
+        val films = listOf(film("1", Genre.Crime, name = "Zodiac"), film("2", Genre.Comedy, name = "The Mask"), film("3", Genre.Horror, name = "Alien"))
+        assertEquals(listOf("Alien", "The Mask", "Zodiac"), inStoreOrder(films).map { it.name })
+    }
+
+    @Test
     fun shelvesAreSortedLikeInAStore() {
         val found = shelves(listOf(
             film("1", Genre.Crime, name = "Zodiac"), film("2", Genre.Comedy, name = "The Mask"), film("3", Genre.Comedy, name = "Amelie"),
