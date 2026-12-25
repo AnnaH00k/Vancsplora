@@ -23,7 +23,7 @@ android {
         applicationId = "tech.hookin.vancsplora"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 1
+        versionCode = 2
         versionName = "1.0"
         mapOf("PROJECT" to "projectId", "APP" to "appId", "KEY" to "apiKey", "SENDER" to "senderId").forEach { (field, name) ->
             buildConfigField("String", "FCM_$field", "\"${firebase(name).filter { it.isLetterOrDigit() || it in "-_:." }}\"")
