@@ -10,6 +10,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -43,15 +45,21 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
@@ -302,7 +310,26 @@ private fun InHand(film: Film, saved: Saved, live: Live, covers: Covers, places:
     var gap by remember(film.id) { mutableStateOf(places.spines[film.id]) }
     val poster by produceState(covers.known(film.poster), film.poster) { value = covers.get(film.poster) }
     val printed by animateFloatAsState(if (poster == null) 0f else 1f, tween(if (still) 0 else 450))
-    val art = rememberCaseArt(film, backText(film))
+    /** What the server says about it. The first is whether it has answered. */
+    val story by produceState<Pair<Boolean, TitleStory?>>(false to null, film.id) {
+        val found = live.story(film.id)
+        value = true to found
+        // Kept with the movie, so that it can be read without the internet, too.
+        found?.about?.take(Film.LONGEST_ABOUT)?.let { words -> saved.films.find { it.id == film.id && it.about != words }?.let { saved.keepFilm(it.copy(about = words)) } }
+    }
+    val videos = story.second?.trailers.orEmpty().filter(Api.TRAILER_KEY::matches)
+    val about = film.about ?: story.second?.about
+    val art = rememberCaseArt(film, backText(film), about ?: if (story.first) stringResource(if (story.second == null) Res.string.store_about_offline else Res.string.store_no_about) else null)
+    /** 0 while the trailer is still in the disc, 1 when its screen stands above the case. */
+    val screen = remember(film.id) { Animatable(0f) }
+    var playing by remember(film.id) { mutableStateOf(false) }
+    val screenIsUp by remember(film.id) { derivedStateOf { screen.value == 1f } }
+    val screenIsOut by remember(film.id) { derivedStateOf { screen.value > 0f } }
+    var slot by remember { mutableStateOf<Rect?>(null) }
+    val spin = remember(film.id) { mutableFloatStateOf(0f) }
+    /** Only looked at when someone taps, so it need not be a state. */
+    val seen = remember(film.id) { object { var disc: Disc? = null; var tap: Offset? = null } }
+    val scroll = rememberScrollState()
 
     suspend fun Animatable<Float, *>.go(to: Float, millis: Int) { if (still) snapTo(to) else animateTo(to, tween(millis, easing = FastOutSlowInEasing)) }
 
@@ -310,10 +337,39 @@ private fun InHand(film: Film, saved: Saved, live: Live, covers: Covers, places:
         if (!still) touch.performHapticFeedback(HapticFeedbackType.LongPress)
         out.go(1f, 900)
     }
+    // The disc turns slowly while it waits, and fast while the trailer comes out of it. Then it rests, to save the battery.
+    LaunchedEffect(film.id, isOpen, screenIsUp, still) {
+        if (!isOpen || screenIsUp || still) return@LaunchedEffect
+        var last = withFrameNanos { it }
+        while (true) withFrameNanos { now ->
+            spin.floatValue = (spin.floatValue + ((now - last) / 1e9f).coerceAtMost(0.05f) * (36f + 1000f * screen.value)).mod(360f)
+            last = now
+        }
+    }
+    suspend fun stop() {
+        playing = false
+        screen.go(0f, 450)
+    }
+    fun play() {
+        if (playing || leaving || videos.isEmpty()) return
+        playing = true
+        scope.launch {
+            if (!still) touch.performHapticFeedback(HapticFeedbackType.LongPress)
+            // The player may only start where it can be seen.
+            launch { if (still) scroll.scrollTo(0) else scroll.animateScrollTo(0) }
+            if (!isOpen) {
+                turn.go(nearestFront(turn.value), 400)
+                isOpen = true
+                lid.go(WIDE_OPEN, 600)
+            }
+            if (playing) screen.go(1f, 1300)
+        }
+    }
     fun putBack() {
         if (leaving) return
         leaving = true
         scope.launch {
+            stop()
             isOpen = false
             lid.go(0f, 260)
             // The shelf may have moved, or the case has changed its place by what was said about it.
@@ -324,6 +380,7 @@ private fun InHand(film: Film, saved: Saved, live: Live, covers: Covers, places:
         }
     }
     fun flip() = scope.launch {
+        stop()
         if (isOpen) { isOpen = false; lid.go(0f, 260) }
         turn.go(((turn.value / 180).roundToInt() + 1) * 180f, 600)
     }
@@ -331,11 +388,16 @@ private fun InHand(film: Film, saved: Saved, live: Live, covers: Covers, places:
         // The lid is at the front, so that comes round first.
         val half = (turn.value / 180).roundToInt()
         if (half % 2 != 0) { turn.go((half + 1) * 180f, 500); return@launch }
+        // A screen reader or a keyboard taps nowhere in particular. For them there is a button under the case.
+        val onDisc = isOpen && videos.isNotEmpty() && seen.tap?.let { tap -> stage?.let { seen.disc?.contains(it.topLeft + tap) } } == true
+        seen.tap = null
+        if (onDisc) { if (playing) stop() else play(); return@launch }
+        stop()
         isOpen = !isOpen
         if (isOpen && !still) touch.performHapticFeedback(HapticFeedbackType.LongPress)
         lid.go(if (isOpen) WIDE_OPEN else 0f, 600)
     }
-    BackHandler { putBack() }
+    BackHandler { if (playing) scope.launch { stop() } else putBack() }
 
     val drag = rememberDraggableState { dx ->
         scope.launch { (turn.value + dx * 0.35f).let { to -> turn.snapTo(if (isOpen) to.coerceIn(nearest(turn.value) - 30, nearest(turn.value) + 30) else to) } }
@@ -348,25 +410,49 @@ private fun InHand(film: Film, saved: Saved, live: Live, covers: Covers, places:
                     val to = if (isOpen) nearest(turn.value) else nearest(turn.value + (speed * 0.06f).coerceIn(-200f, 200f))
                     if (still) turn.snapTo(to) else turn.animateTo(to, spring(Spring.DampingRatioLowBouncy, Spring.StiffnessLow), speed * 0.35f)
                 })
+                .pointerInput(film.id) { awaitEachGesture { seen.tap = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial).position } }
                 .clickable(remember { MutableInteractionSource() }, null, onClickLabel = stringResource(if (isOpen) Res.string.store_case_shut else Res.string.store_case_open), role = Role.Button) { tapped() }
                 .semantics { contentDescription = caseName },
         )
     }
 
+    val under: @Composable () -> Unit = {
+        val trailer = when {
+            playing || !story.first || videos.isNotEmpty() -> null
+            story.second == null -> stringResource(Res.string.store_trailer_offline)
+            else -> stringResource(Res.string.store_trailer_none)
+        }
+        val hint = when {
+            playing -> Res.string.store_hint_playing
+            isOpen && videos.isNotEmpty() -> Res.string.store_hint_disc
+            else -> Res.string.store_hint
+        }
+        UnderTheCase(stringResource(hint), trailer, onPlay = if (videos.isEmpty() || playing) null else ::play) { flip() }
+    }
+    val window = LocalWindowInfo.current.containerSize.height
+    val wideOpen = if (LocalWide.current) 0f else with(LocalDensity.current) { 32.dp.toPx() }
+
     Box(Modifier.fillMaxSize()) {
         // The page fades in behind the case, and takes every touch from the shelves.
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = (out.value * 1.6f - 0.3f).coerceIn(0f, 1f) }.background(c.paper).pointerInput(Unit) {}) {
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Column(Modifier.widthIn(max = 1000.dp).fillMaxWidth()) {
                     Spacer(Modifier.windowInsetsPadding(WindowInsets.statusBars))
-                    TextAction(stringResource(Res.string.store_back), CozyIcons.Back, ::putBack)
+                    Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                        TextAction(stringResource(Res.string.store_back), CozyIcons.Back, ::putBack)
+                        if (playing) TextAction(stringResource(Res.string.store_trailer_close), CozyIcons.Clear) { scope.launch { stop() } }
+                    }
+                    // Always here, or the trailer would start anew when the phone is turned.
+                    if (playing || screenIsOut) Box(Modifier.screenAbove(window, if (LocalWide.current) 20.dp else 0.dp) { screen.value }.onGloballyPositioned { at -> places.of(at)?.let { slot = it } }) {
+                        if (playing && screenIsUp) Trailer(videos, stringResource(Res.string.store_trailer_sorry), stringResource(Res.string.store_trailer_link), Modifier.fillMaxSize().background(DARK))
+                    }
                     if (LocalWide.current) Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
-                        Column(Modifier.weight(1f)) { stageBox(Modifier.fillMaxWidth()); UnderTheCase { flip() } }
-                        Column(Modifier.weight(1f)) { Controls(film, saved, live) }
+                        Column(Modifier.weight(1f)) { stageBox(Modifier.fillMaxWidth()); under() }
+                        Column(Modifier.weight(1f)) { Controls(film, about, saved, live) }
                     } else {
                         stageBox(Modifier.fillMaxWidth())
-                        UnderTheCase { flip() }
-                        Controls(film, saved, live)
+                        under()
+                        Controls(film, about, saved, live)
                     }
                     Spacer(Modifier.height(40.dp))
                 }
@@ -382,7 +468,7 @@ private fun InHand(film: Film, saved: Saved, live: Live, covers: Covers, places:
             val opened = lid.value / WIDE_OPEN
             // An open case is twice as wide.
             val full = minOf(STAGE_HEIGHT.toPx(), to.width * 0.86f / CaseShape.WIDTH)
-            val room = minOf(full, to.width / (2.15f * CaseShape.WIDTH))
+            val room = minOf(full, (to.width + wideOpen) / (2.1f * CaseShape.WIDTH))
             val inHand = full + (room - full) * opened
             // On the shelf the spine is half a case nearer to the reader than the middle, and looks that much larger.
             val onShelf = if (gap == null) full * 0.8f else SPINE_HEIGHT.toPx() * (1 - CaseShape.WIDTH / 2 / CaseShape.EYE)
@@ -395,12 +481,27 @@ private fun InHand(film: Film, saved: Saved, live: Live, covers: Covers, places:
             // With its gap out of sight there is nowhere to fly to, so it only fades.
             if (gap == null && fly < 0.5f) return@Canvas
             drawCaseShadow(centre, height, fly, opened)
-            drawCase(shape, art, centre, poster, printed, shine = (lean.x + (yaw - REST) / 90).coerceIn(-1.4f, 1.4f))
+            drawCase(shape, art, centre, poster, printed, shine = (lean.x + (yaw - REST) / 90).coerceIn(-1.4f, 1.4f), spin = spin.floatValue, sign = if (playing) DiscSign.Stop else if (videos.isEmpty()) DiscSign.None else DiscSign.Play)
+            val disc = shape.disc(centre).also { seen.disc = it }
+            slot?.let { drawGrowing(disc, it, screen.value) }
         }
     }
 }
 
 private fun nearest(turned: Float) = (turned / 180).roundToInt() * 180f
+private fun nearestFront(turned: Float) = (turned / 360).roundToInt() * 360f
+
+/**
+ * Room for the trailer, which opens as far as [out] says. It is as wide as the page and on a phone goes to the edges, but
+ * never higher than leaves the case in sight in a window [window] pixels high, with [gap] under it. YouTube's player needs 200 each way.
+ */
+private fun Modifier.screenAbove(window: Int, gap: Dp, out: () -> Float) = layout { content, room ->
+    val widest = room.maxWidth + (if (room.maxWidth < 760.dp.roundToPx()) 40.dp.roundToPx() else 0)
+    val height = (widest * 9 / 16).coerceAtMost(window * 9 / 20).coerceAtLeast(200.dp.roundToPx())
+    val width = (height * 16 / 9).coerceAtMost(widest)
+    val placed = content.measure(Constraints.fixed(width, height))
+    layout(room.maxWidth, ((height + gap.roundToPx()) * out()).roundToInt()) { placed.place((room.maxWidth - width) / 2, 0) }
+}
 
 @Composable
 private fun backText(film: Film): String = listOfNotNull(
@@ -408,17 +509,26 @@ private fun backText(film: Film): String = listOfNotNull(
 ).joinToString("\n")
 
 @Composable
-private fun UnderTheCase(onFlip: () -> Unit) = Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-    Quiet(stringResource(Res.string.store_hint))
-    TextAction(stringResource(Res.string.store_turn), CozyIcons.Turn, onFlip)
+private fun UnderTheCase(hint: String, trailer: String?, onPlay: (() -> Unit)?, onFlip: () -> Unit) = Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+    Quiet(hint)
+    Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+        onPlay?.let { TextAction(stringResource(Res.string.store_trailer), CozyIcons.Play, it) }
+        TextAction(stringResource(Res.string.store_turn), CozyIcons.Turn, onFlip)
+    }
+    trailer?.let { Quiet(it, Modifier.padding(bottom = 14.dp)) }
 }
 
 @Composable
-private fun Controls(film: Film, saved: Saved, live: Live) {
+private fun Controls(film: Film, about: String?, saved: Saved, live: Live) {
     val c = Cozy.colors
     val drop = rememberTakeOff(saved)
     Text(film.name, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
     Text(listOfNotNull(stringResource(film.kind.label), film.year?.toString(), stringResource(film.shelf.label)).joinToString(" · "), Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyMedium, color = c.inkSoft)
+
+    about?.let {
+        Heading(stringResource(Res.string.store_about))
+        Text(it, Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodyLarge)
+    }
 
     Heading(stringResource(Res.string.store_rating))
     Row(Modifier.selectableGroup()) {

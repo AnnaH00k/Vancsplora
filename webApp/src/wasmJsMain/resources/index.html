@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <!-- Only this site and our API. Compose needs wasm-unsafe-eval to start its WebAssembly. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://datadino.tailcb612b.ts.net/vancsplora/ https://api.vancsplora.fyi http://localhost:8080; img-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <!-- Only this site and our API, and YouTube's player once someone asks for a trailer. Compose needs wasm-unsafe-eval to start its WebAssembly. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://datadino.tailcb612b.ts.net/vancsplora/ https://api.vancsplora.fyi http://localhost:8080; frame-src https://www.youtube-nocookie.com; img-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Vancsplora: settle in, get out, Vancouver</title>

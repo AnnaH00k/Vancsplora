@@ -63,6 +63,9 @@ class Live(
     /** The picture on the front of a movie or series, a JPEG. */
     suspend fun poster(name: String): ByteArray? = if (!Api.POSTER_NAME.matches(name)) null else ask("${Api.POSTER}/$name") { it.bodyAsBytes() }
 
+    /** What a movie or series is about, and its trailers. Null when the server does not answer. */
+    suspend fun story(id: String): TitleStory? = if (!Api.TITLE_ID.matches(id)) null else fetch("${Api.STORY}/$id")?.let { decode(TitleStory.serializer(), it) }
+
     private suspend fun <T> keep(path: String, type: KSerializer<T>, vararg query: Pair<String, String?>): Answer<T>? {
         val text = fetch(path, *query)
         val fresh = text?.let { decode(type, it) }

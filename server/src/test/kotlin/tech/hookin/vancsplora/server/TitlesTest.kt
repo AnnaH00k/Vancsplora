@@ -89,6 +89,39 @@ class TitlesTest {
     }
 
     @Test
+    fun aStoryHasItsWordsAndTheRealTrailerFirst() = runBlocking<Unit> {
+        fun video(key: String, type: String, name: String = "", official: Boolean = true, site: String = "YouTube", day: String = "2014-01-01") =
+            "{\"key\":\"$key\",\"site\":\"$site\",\"type\":\"$type\",\"name\":\"$name\",\"official\":$official,\"published_at\":\"$day\"}"
+        val videos = listOf(
+            video("teaser00001", "Teaser"), video("vimeo000001", "Trailer", site = "Vimeo"), video("redband0001", "Trailer", name = "Official Red Band Trailer"),
+            video("anniversary", "Trailer", day = "2025-01-01"), video("thetrailer1", "Trailer"), video("fanmade0001", "Trailer", official = false),
+            video("behindscene", "Featurette"), video("x\\\"><script>", "Trailer"),
+        )
+        val tmdb = Tmdb(offers = { "{\"overview\":\" A hotel\\nand its concierge. \",\"videos\":{\"results\":[${videos.joinToString(",")}]}}" })
+        val titles = titles(tmdb)
+        assertEquals(TitleStory("A hotel and its concierge.", listOf("thetrailer1", "anniversary", "fanmade0001")), titles.story("movie-120467"))
+        titles.story("movie-120467")
+        assertEquals("/3/movie/120467", tmdb.asked.single().url.encodedPath)
+        titles.story("series-7")
+        assertEquals("/3/tv/7", tmdb.asked.last().url.encodedPath)
+        assertEquals(TitleStory(), titles(Tmdb(offers = { "{\"overview\":\"\"}" })).story("movie-1"))
+    }
+
+    @Test
+    fun onlyARealIdIsAskedFor() {
+        val tmdb = Tmdb(offers = { if ("404" in it) null else "{\"overview\":\"Words.\"}" })
+        api(titles(tmdb)) {
+            assertEquals(TitleStory("Words."), Api.json.decodeFromString(client.get("${Api.STORY}/movie-1").bodyAsText()))
+            for (bad in listOf("movie-", "person-1", "movie-1x", "movie-1%2F..%2F2", "movie-12345678901")) assertEquals(HttpStatusCode.NotFound, client.get("${Api.STORY}/$bad").status, bad)
+            val failed = client.get("${Api.STORY}/movie-404")
+            assertEquals(HttpStatusCode.BadGateway, failed.status)
+            assertFalse(KEY in failed.bodyAsText())
+        }
+        assertEquals(2, tmdb.asked.size)
+        api(null) { assertEquals(HttpStatusCode.ServiceUnavailable, client.get("${Api.STORY}/movie-1").status) }
+    }
+
+    @Test
     fun onlyCanadaCounts() = runBlocking<Unit> {
         val tmdb = Tmdb(offers = { path ->
             when (path) {

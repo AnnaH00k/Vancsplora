@@ -53,6 +53,7 @@ class FilmTest {
         assertNull(film("a").rated(4).rated(4).rating)
         assertFalse(film("a").copy(rating = 6).isSound)
         assertFalse(film("a").copy(episode = 0).isSound)
+        assertFalse(film("a").copy(about = "x".repeat(Film.LONGEST_ABOUT + 1)).isSound)
     }
 
     @Test

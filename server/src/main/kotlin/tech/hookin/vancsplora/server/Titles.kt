@@ -42,6 +42,7 @@ class Titles(
     private val gate = Semaphore(8)
     private val pages = Recent<Pair<String, Int>, TitlePage>(100, 1.days, time)
     private val offers = Recent<String, Offers>(3_000, 1.days, time)
+    private val stories = Recent<String, TitleStory>(1_000, 1.days, time)
 
     /** Up to twenty movies and twenty series a page, the closest names first. Throws [Busy] or [FetchProblem]. */
     suspend fun find(typed: String, page: Int): TitlePage {
@@ -83,6 +84,14 @@ class Titles(
         null
     }
 
+    /** What one title is about, and its trailers. [id] is a [Title.id]. Throws [FetchProblem]. */
+    suspend fun story(id: String): TitleStory = stories[id] ?: run {
+        val kind = TitleKind.entries.first { id.startsWith(it.name.lowercase() + "-") }
+        // Without the language of the videos only those marked as Canadian English would come, which is next to none.
+        val query = mapOf("language" to "en-CA", "append_to_response" to "videos", "include_video_language" to "en,null")
+        ask("/3/${kind.path}/${id.substringAfter('-')}", query, 4.seconds, ::readStory).also { stories[id] = it }
+    }
+
     private suspend fun <T> ask(path: String, query: Map<String, String>, limit: Duration, read: (InputStream) -> T): T = try {
         gate.withPermit { out.fetch(Outbound.TMDB, path, query + ("api_key" to key), maxBytes = 1_000_000, limit = limit, read = read) }
     } catch (e: CancellationException) {
@@ -121,6 +130,14 @@ internal class TmdbTitle(
     @SerialName("poster_path") val poster: String? = null,
 )
 
+@Serializable internal class TmdbStory(val overview: String? = null, val videos: TmdbVideos = TmdbVideos())
+@Serializable internal class TmdbVideos(val results: List<TmdbVideo> = emptyList())
+@Serializable
+internal class TmdbVideo(
+    val key: String, val site: String = "", val type: String = "", val name: String = "", val official: Boolean = false,
+    @SerialName("published_at") val published: String? = null,
+)
+
 @Serializable internal class TmdbOffers(val results: Map<String, TmdbCountry> = emptyMap())
 @Serializable
 internal class TmdbCountry(
@@ -134,6 +151,23 @@ internal class TmdbCountry(
 
 @OptIn(ExperimentalSerializationApi::class)
 internal fun readFound(from: InputStream): TmdbFound = Api.json.decodeFromStream(from)
+
+@OptIn(ExperimentalSerializationApi::class)
+internal fun readStory(from: InputStream): TitleStory {
+    val story = Api.json.decodeFromStream<TmdbStory>(from)
+    return TitleStory(clean(story.overview, Film.LONGEST_ABOUT), trailers(story.videos.results))
+}
+
+/**
+ * The real trailer first, then teasers. The oldest one is that of the movie itself or of the first season, not of an
+ * anniversary. A red band trailer is only for adults who sign in, and does not play in an app.
+ */
+internal fun trailers(from: List<TmdbVideo>): List<String> = from
+    .filter { it.site == "YouTube" && it.type in KINDS_OF_TRAILER && Api.TRAILER_KEY.matches(it.key) }
+    .sortedWith(compareBy({ "red band" in it.name.lowercase() }, { KINDS_OF_TRAILER.indexOf(it.type) }, { !it.official }, { it.published ?: "9" }))
+    .map { it.key }.distinct().take(3)
+
+private val KINDS_OF_TRAILER = listOf("Trailer", "Teaser")
 
 /** Only Canada counts here. A title that is missing there is nowhere to be had. */
 @OptIn(ExperimentalSerializationApi::class)

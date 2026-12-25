@@ -26,6 +26,8 @@ data class Film(
     /** The episode of a series to go on with. Null before the first. */
     val season: Int? = null,
     val episode: Int? = null,
+    /** What it is about, from [TitleStory]. Kept, so that it is there without the internet. */
+    val about: String? = null,
 ) {
     @Serializable enum class State { ToWatch, Watching, Seen }
 
@@ -33,6 +35,7 @@ data class Film(
         const val MOST_STARS = 5
         /** No series has more, and a slipped finger should not count up forever. */
         const val MOST_EPISODES = 9_999
+        const val LONGEST_ABOUT = 1_200
     }
 }
 
@@ -80,4 +83,5 @@ fun Film.rated(stars: Int): Film {
 }
 
 /** Whether every phone can show it. */
-val Film.isSound: Boolean get() = name.isNotBlank() && (rating == null || rating in 1..Film.MOST_STARS) && listOfNotNull(season, episode).all { it in 1..Film.MOST_EPISODES }
+val Film.isSound: Boolean get() = name.isNotBlank() && (rating == null || rating in 1..Film.MOST_STARS) && listOfNotNull(season, episode).all { it in 1..Film.MOST_EPISODES } &&
+    (about?.length ?: 0) <= Film.LONGEST_ABOUT

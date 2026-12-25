@@ -17,6 +17,7 @@ import kotlinx.serialization.json.Json
  *   and the server snaps it again, so a home address never leaves the device.
  * - [TITLES] `?q=cinderella&page=1` → [TitlePage]: movies and series, and where they can be watched in Canada
  * - [POSTER]`/abc123.jpg` → the picture on the front of a movie or series, a JPEG. The name is [Title.poster].
+ * - [STORY]`/movie-120467` → [TitleStory]: what a movie or series is about, and its trailers. The id is [Title.id].
  * - [CATALOGUE] `?have=3` → [Catalogue], without its lists when the app already has that version or a newer one
  * - [HEALTH] → [Health]
  *
@@ -31,6 +32,7 @@ object Api {
     const val GEOCODE = "/v1/geocode"
     const val TITLES = "/v1/titles"
     const val POSTER = "/v1/poster"
+    const val STORY = "/v1/title"
     const val CATALOGUE = "/v1/catalogue"
 
     /** Degrees. A grid of about 550 m north to south and 360 m east to west: fine for sorting, too coarse to find a house. */
@@ -47,6 +49,10 @@ object Api {
 
     /** What a [Title.poster] looks like. Anything else is never asked for. */
     val POSTER_NAME = Regex("[A-Za-z0-9]{8,64}\\.jpg")
+    /** What a [Title.id] looks like. */
+    val TITLE_ID = Regex("(movie|series)-[0-9]{1,10}")
+    /** What a video at YouTube is called. It goes into a web address, so nothing else is let through. */
+    val TRAILER_KEY = Regex("[A-Za-z0-9_-]{11}")
 
     val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
 }

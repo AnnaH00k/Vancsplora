@@ -221,6 +221,16 @@ fun Application.api(
                 } ?: return@read call.problem(HttpStatusCode.NotFound, "There is no such poster.")
                 call.picture(picture)
             }
+            read("${Api.STORY}/{id}") {
+                val id = call.parameters["id"]?.takeIf(Api.TITLE_ID::matches) ?: return@read call.problem(HttpStatusCode.NotFound, "There is nothing here.")
+                val titles = titles ?: return@read call.problem(HttpStatusCode.ServiceUnavailable, "The search for movies and series is switched off.")
+                val story = try {
+                    titles.story(id)
+                } catch (_: FetchProblem) {
+                    return@read call.problem(HttpStatusCode.BadGateway, "What it is about could not be fetched. Try again later.")
+                }
+                call.send(TitleStory.serializer(), story, 60.minutes)
+            }
             read(Api.CATALOGUE) {
                 val have = number("have", 0..1_000_000) ?: 0
                 val all = data.catalogue()

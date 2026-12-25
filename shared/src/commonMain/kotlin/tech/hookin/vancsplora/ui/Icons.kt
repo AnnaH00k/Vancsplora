@@ -33,6 +33,8 @@ object CozyIcons {
     val StarFull = line("StarFull", "M12 3.8 L14.5 9.2 L20.3 9.9 L16 13.9 L17.1 19.7 L12 16.8 L6.9 19.7 L8 13.9 L3.7 9.9 L9.5 9.2 Z", full = true)
     /** Round to the other side. */
     val Turn = line("Turn", "M19 12 A7 7 0 1 1 16.5 6.6 M16.8 2.8 V7 H12.6")
+    /** Starts a trailer. */
+    val Play = line("Play", "M8 5.5 L18.5 12 L8 18.5 Z")
     val Minus = line("Minus", "M5 12 H19")
 
     private fun line(name: String, path: String, full: Boolean = false): ImageVector =

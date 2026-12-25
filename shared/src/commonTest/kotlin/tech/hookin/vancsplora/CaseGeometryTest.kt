@@ -1,9 +1,16 @@
 package tech.hookin.vancsplora
 
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import kotlin.math.abs
 import kotlin.test.*
 import tech.hookin.vancsplora.ui.shelf.CaseShape
+import tech.hookin.vancsplora.ui.shelf.Disc
+import tech.hookin.vancsplora.ui.shelf.disc
+import tech.hookin.vancsplora.ui.shelf.growing
+import tech.hookin.vancsplora.ui.trailerPage
 import tech.hookin.vancsplora.ui.shelf.Side
 import tech.hookin.vancsplora.ui.Tilting
 
@@ -49,6 +56,36 @@ class CaseGeometryTest {
         val open = case(0f, open = 150f)
         assertTrue(open.inside.isSeen && !open.cover.isSeen)
         assertTrue(open.cover.seen(1f, 0f).x < open.front.seen(0f, 0f).x)
+    }
+
+    @Test
+    fun theDiscIsInTheHalfThatStays() {
+        val centre = Offset(300f, 200f)
+        val disc = case(0f, open = 158f).disc(centre)
+        near(centre, disc.at)
+        assertTrue(centre in disc && centre + Offset(0f, 50f) in disc)
+        // The corners of its half and the page on the left are not the disc.
+        assertFalse(centre + Offset(-60f, -85f) in disc)
+        assertFalse(centre + Offset(-120f, 0f) in disc)
+    }
+
+    @Test
+    fun theTrailerGrowsOutOfTheDisc() {
+        val disc = Disc(Offset(300f, 600f), 80f)
+        val to = Rect(0f, 100f, 390f, 319f)
+        val spot = growing(disc, to, 0f)
+        near(disc.at, Offset((spot.left + spot.right) / 2, (spot.top + spot.bottom) / 2))
+        assertTrue(spot.width < disc.radius && abs(spot.topLeftCornerRadius.x - spot.width / 2) < 0.01f, "$spot")
+        assertEquals(RoundRect(to, CornerRadius.Zero), growing(disc, to, 1f))
+        val sizes = (0..10).map { growing(disc, to, it / 10f).width }
+        assertEquals(sizes.sorted(), sizes)
+    }
+
+    @Test
+    fun thePageOfThePlayerTakesOnlyKeys() {
+        val page = trailerPage(listOf("M7lc1UVf-VE", "\"];alert(1)//"), "Sorry <you>", "Go")
+        assertTrue("var videos = [\"M7lc1UVf-VE\"]" in page && "watch?v=M7lc1UVf-VE" in page)
+        assertFalse("alert" in page || "<you>" in page)
     }
 
     @Test

@@ -38,6 +38,17 @@
     <string name="store_case_shut">Close the case</string>
     <string name="store_turn">Turn it over</string>
     <string name="store_hint">Drag to turn it, tap to open it.</string>
+    <string name="store_hint_disc">Tap the disc for the trailer.</string>
+    <string name="store_hint_playing">Tap the disc again to close the trailer.</string>
+    <string name="store_about">What it is about</string>
+    <string name="store_no_about">Nobody has written down yet what it is about.</string>
+    <string name="store_about_offline">What it is about cannot be reached right now.</string>
+    <string name="store_trailer">Play the trailer</string>
+    <string name="store_trailer_close">Close the trailer</string>
+    <string name="store_trailer_none">There is no trailer for it.</string>
+    <string name="store_trailer_offline">The trailer cannot be reached right now.</string>
+    <string name="store_trailer_sorry">This trailer does not play in the app.</string>
+    <string name="store_trailer_link">Watch it at YouTube</string>
     <string name="store_drop">Take off the shelf</string>
     <string name="store_drop_ask">Your rating and your episode go with it.</string>
     <string name="genre_comedy">Comedy</string>

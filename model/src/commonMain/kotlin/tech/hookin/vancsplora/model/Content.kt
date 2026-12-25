@@ -225,6 +225,15 @@ data class Title(
     val poster: String? = null,
 )
 
+/** What the open case of a movie or series shows. */
+@Serializable
+data class TitleStory(
+    /** A few sentences in English. */
+    val about: String? = null,
+    /** Videos at YouTube, the best one first. The others are for when that one may not be shown in an app. */
+    val trailers: List<String> = emptyList(),
+)
+
 /** Where a title can be watched in Canada. */
 @Serializable
 data class Offers(

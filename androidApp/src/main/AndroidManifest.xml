@@ -24,10 +24,12 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Vancsplora">
-        <!-- Compose changes between light and dark by itself, without starting the screen again. -->
+        <!-- The player for trailers is the only web page in the app. It reports nothing about itself to Google. -->
+        <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
+        <!-- Compose changes between light and dark by itself, without starting the screen again. Turned on its side it stays, too, or a trailer would start anew. -->
         <activity
             android:name=".MainActivity"
-            android:configChanges="uiMode"
+            android:configChanges="uiMode|orientation|screenSize|smallestScreenSize|screenLayout"
             android:exported="true"
             android:launchMode="singleTask">
             <intent-filter>
